@@ -130,5 +130,15 @@
   preview.addEventListener("load",paint);
   window.addEventListener("resize",()=>{if(active&&!tiled)paint();});
   by("avPlus").onclick=()=>zoom(1.5);by("avMinus").onclick=()=>zoom(1/1.5);by("avFit").onclick=fit;by("avHD").onclick=()=>loadSharper(true);by("avClose").onclick=shut;button.onclick=open;
+  // Tap the image to inspect; do not intercept normal browser swipe gestures.
+  const stage=by("stage");let tapStart=null,swiped=false;
+  stage.addEventListener("pointerdown",e=>{if(!e.isPrimary){swiped=true;return;}tapStart={x:e.clientX,y:e.clientY};swiped=false;},{passive:true});
+  stage.addEventListener("pointermove",e=>{if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>16)swiped=true;},{passive:true});
+  stage.addEventListener("pointerup",e=>{if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>16)swiped=true;tapStart=null;},{passive:true});
+  stage.addEventListener("pointercancel",()=>{swiped=true;tapStart=null;},{passive:true});
+  stage.onclick=e=>{if(swiped&&e.detail!==0){swiped=false;return;}swiped=false;if(current)open();};
+  stage.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(current)open();}});
+  by("caption").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});
+
   document.addEventListener("keydown",e=>{if(!active)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();shut();return;}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","=","-","0"].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(e.key==="+"||e.key==="=")zoom(1.5);else if(e.key==="-")zoom(1/1.5);else if(e.key==="0")fit();else if(tiled&&viewer){const d=.08/viewer.viewport.getZoom();viewer.viewport.panBy(new window.OpenSeadragon.Point(e.key==="ArrowLeft"?-d:e.key==="ArrowRight"?d:0,e.key==="ArrowUp"?-d:e.key==="ArrowDown"?d:0));viewer.viewport.applyConstraints();}else{x+=e.key==="ArrowLeft"?60:e.key==="ArrowRight"?-60:0;y+=e.key==="ArrowUp"?60:e.key==="ArrowDown"?-60:0;paint();}}},true);
 })();
