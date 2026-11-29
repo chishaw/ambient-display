@@ -189,6 +189,9 @@ function jewishCalendarSummary(items,now,h){
  function holiday(x){return x.category==='holiday'&&!/^Erev\b/i.test(x.title||'')&&!/^(Chanukah|Hanukkah):\s*\d+\s+Candle/i.test(x.title||'')}
  function dayItems(ms){var k=jewishKey(ms);return items.filter(function(x){return x.date===k&&holiday(x)&&x.yomtov===true})}
  function isShabbat(ms){return new Date(ms).getUTCDay()===6}
+ function parasha(ms){if(!isShabbat(ms))return '';var k=jewishKey(ms),p=items.find(function(x){return x.category==='parashat'&&x.date===k});return p?'Parashat '+p.title.replace(/^Parashat?\s+|^Parshat?\s+/i,''):''}
+ function blockParasha(first,last){var a=[];for(var k=first;k<=last;k+=jewishDayMs){var p=parasha(k);if(p)a.push(p)}return a.join(' / ')}
+ 
  function isWork(ms){return isShabbat(ms)||dayItems(ms).length>0}
  function timed(cat,k){return items.filter(function(x){return x.category===cat&&typeof x.date==='string'&&x.date.slice(0,10)===k&&x.date.length>10&&Number.isFinite(Date.parse(x.date))}).sort(function(a,b){return Date.parse(a.date)-Date.parse(b.date)})}
  function block(ms){
@@ -197,12 +200,12 @@ function jewishCalendarSummary(items,now,h){
   for(var j=0;j<6&&isWork(last+jewishDayMs);j++)last+=jewishDayMs;
   var start=timed('candles',jewishKey(first-jewishDayMs))[0],end=timed('havdalah',jewishKey(last)).slice(-1)[0],names=[],sh=false;
   for(var k=first;k<=last;k+=jewishDayMs){if(isShabbat(k))sh=true;dayItems(k).forEach(function(x){var n=x.title.replace(/\s+(I|II|III|IV|V|VI|VII|VIII)$/,'');if(names.indexOf(n)<0)names.push(n)})}
-  if(sh)names.unshift('Shabbat');return {first:first,last:last,start:start?Date.parse(start.date):null,end:end?Date.parse(end.date):null,name:names.join(' / ')||'Yom Tov'};
+  if(sh)names.unshift('Shabbat');var reading=blockParasha(first,last);return {first:first,last:last,start:start?Date.parse(start.date):null,end:end?Date.parse(end.date):null,name:(names.join(' / ')||'Yom Tov')+(reading?' · '+reading:'')};
  }
  var blocks=[];[civil-jewishDayMs,civil,civil+jewishDayMs,civil+2*jewishDayMs].forEach(function(ms){var b=block(ms);if(b&&!blocks.some(function(x){return x.first===b.first}))blocks.push(b)});
  var active=blocks.find(function(b){return b.start!==null&&b.end!==null&&t>=b.start&&t<b.end}),upcoming=blocks.find(function(b){return b.start!==null&&b.start>t&&b.start-t<=24*3600000}),b=active||upcoming;
  if(b){result.push(b.name+(active?' · ends '+jewishTime(b.end,now):' · candle lighting '+jewishTime(b.start,now)+(b.end!==null?' · ends '+jewishTime(b.end,now):' · end time unavailable')))}
- else if(isWork(day)){result.push((isShabbat(day)?'Shabbat':'')+(dayItems(day).length?(isShabbat(day)?' / ':'')+dayItems(day).map(function(x){return x.title}).join(', '):'')+' · observance times unavailable')}
+ else if(isWork(day)){result.push((isShabbat(day)?'Shabbat':'')+(dayItems(day).length?(isShabbat(day)?' / ':'')+dayItems(day).map(function(x){return x.title}).join(', '):'')+(parasha(day)?' · '+parasha(day):'')+' · observance times unavailable')}
  var names=items.filter(function(x){return x.date===key&&((holiday(x)&&!x.yomtov)||x.category==='roshchodesh')}).map(function(x){return x.title});
  // Hanukkah candle events are evening events on their Gregorian date; the Hebrew date gives the festival itself.
  var chan=false;
@@ -230,12 +233,12 @@ function jewishCalendarSummary(items,now,h){
 }
 function jewishFeedValid(h){return jewishFeed&&jewishFeed.start<=jewishKey(h.civil-7*jewishDayMs)&&jewishFeed.end>=jewishKey(h.civil+7*jewishDayMs)}
 function jewishFetch(h,force){
- if(!jewishFeed){try{var saved=JSON.parse(localStorage.getItem('weather-hebcal-v1')||'null');if(saved&&Array.isArray(saved.items))jewishFeed=saved}catch(e){}}
+ if(!jewishFeed){try{var saved=JSON.parse(localStorage.getItem('weather-hebcal-v2')||'null');if(saved&&Array.isArray(saved.items))jewishFeed=saved}catch(e){}}
  if(jewishBusy||(!force&&jewishFeedValid(h))||(!force&&Date.now()-jewishAttempt<300000))return;
  jewishBusy=true;jewishAttempt=Date.now();var start=jewishKey(h.civil-14*jewishDayMs),end=jewishKey(h.civil+45*jewishDayMs);
- var url='https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=on&mf=on&c=on&i=off&b=18&M=on&geo=zip&zip=60035&start='+start+'&end='+end;
+ var url='https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=on&mf=on&s=on&c=on&i=off&b=18&M=on&geo=zip&zip=60035&start='+start+'&end='+end;
  var ctrl=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(function(){if(ctrl)ctrl.abort()},15000);
- fetch(url,ctrl?{signal:ctrl.signal}:{}).then(function(r){if(!r.ok)throw Error('Calendar feed');return r.json()}).then(function(x){if(!Array.isArray(x.items)||!x.range||x.range.start>start||x.range.end<end)throw Error('Invalid calendar range');jewishFeed={start:x.range.start,end:x.range.end,items:x.items.filter(function(y){return y&&typeof y.date==='string'&&typeof y.title==='string'}).map(function(y){return {title:y.title,date:y.date,category:y.category,subcat:y.subcat,yomtov:y.yomtov,title_orig:y.title_orig,memo:y.category==='zmanim'?y.memo:undefined}})};jewishError=false;try{localStorage.setItem('weather-hebcal-v1',JSON.stringify(jewishFeed))}catch(e){} }).catch(function(){jewishError=true}).then(function(){clearTimeout(tm);jewishBusy=false;hebrewLastMinute=-1;updateHebrewDate()})
+ fetch(url,ctrl?{signal:ctrl.signal}:{}).then(function(r){if(!r.ok)throw Error('Calendar feed');return r.json()}).then(function(x){if(!Array.isArray(x.items)||!x.range||x.range.start>start||x.range.end<end)throw Error('Invalid calendar range');jewishFeed={start:x.range.start,end:x.range.end,items:x.items.filter(function(y){return y&&typeof y.date==='string'&&typeof y.title==='string'}).map(function(y){return {title:y.title,date:y.date,category:y.category,subcat:y.subcat,yomtov:y.yomtov,title_orig:y.title_orig,memo:y.category==='zmanim'?y.memo:undefined}})};jewishError=false;try{localStorage.setItem('weather-hebcal-v2',JSON.stringify(jewishFeed))}catch(e){} }).catch(function(){jewishError=true}).then(function(){clearTimeout(tm);jewishBusy=false;hebrewLastMinute=-1;updateHebrewDate()})
 }
 function updateHebrewDate(){
  var b=document.getElementById('cel-hebrew-date');if(!b)return;
