@@ -17,22 +17,24 @@ var catalogTTL=7*86400000,catalog={};
 function validMeta(m){return m&&typeof m.image==='string'&&/^https:\/\/upload\.wikimedia\.org\//.test(m.image)&&/public domain|^pd$|cc0|cc by(?:-sa)? [234]/i.test(m.license||'')}
 try{catalog=JSON.parse(load('catalog.v1','{}'))||{};Object.keys(catalog).forEach(function(k){var v=catalog[k];if(v&&Date.now()-v.at<catalogTTL&&validMeta(v.m))metadata[k]=v.m;else delete catalog[k]})}catch(e){catalog={}}
 function remember(s,m){if(!validMeta(m))return;catalog[s[1]]={at:Date.now(),m:m};var keys=Object.keys(catalog).sort(function(a,b){return catalog[b].at-catalog[a].at});keys.slice(100).forEach(function(k){delete catalog[k]});save('catalog.v1',JSON.stringify(catalog));save('last.'+$('collection').value,s[1])}
-function forget(k){delete metadata[k];delete catalog[k];save('catalog.v1',JSON.stringify(catalog))}
+function forget(k){if(!direct[k])delete metadata[k];delete catalog[k];save('catalog.v1',JSON.stringify(catalog))}
+// Verified direct image URLs: no archive metadata request on first paint.
+var direct={
+"Shtetl Belzyce Jewish people.jpg":{image:"https://upload.wikimedia.org/wikipedia/commons/8/82/Shtetl_Belzyce_Jewish_people.jpg",license:"Public domain",author:"Unknown",description:"The Jewish community of Bełżyce, Poland, in 1915.",source:"https://commons.wikimedia.org/wiki/File:Shtetl_Belzyce_Jewish_people.jpg"},
+"Aerial View of Suburban Chicago, Green Bay Rd. at Ravinia, South Highland Park, 1925 (NBY 5289).jpg":{image:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Aerial_View_of_Suburban_Chicago%2C_Green_Bay_Rd._at_Ravinia%2C_South_Highland_Park%2C_1925_%28NBY_5289%29.jpg/1229px-Aerial_View_of_Suburban_Chicago%2C_Green_Bay_Rd._at_Ravinia%2C_South_Highland_Park%2C_1925_%28NBY_5289%29.jpg",license:"Public domain",author:"Chicago Aerial Survey",description:"Aerial survey of Ravinia, South Highland Park, 1925. Newberry Library, print 3063.",source:"https://commons.wikimedia.org/wiki/File:Aerial_View_of_Suburban_Chicago,_Green_Bay_Rd._at_Ravinia,_South_Highland_Park,_1925_(NBY_5289).jpg"},
+"LOC matpc.08602":{image:"https://cdn.loc.gov/service/pnp/matpc/08600/08602r.jpg",license:"No known restrictions on publication",author:"American Colony / Matson collection",description:"Glass negative of Jaffa Gate, Jerusalem, from the Matson collection.",source:"https://www.loc.gov/pictures/item/2019699443/"}
+};
+seeds.push(["middle","LOC matpc.08602","Jaffa Gate","Jerusalem","1898–1946","American Colony / Matson collection","Library of Congress"]);
+Object.keys(direct).forEach(function(k){metadata[k]=direct[k]});
 function startup(){
- refill();var last=load('last.'+$('collection').value,'');
- var index=queue.findIndex(function(s){return s[1]===last&&metadata[s[1]]});
- if(index<0)index=queue.findIndex(function(s){return !!metadata[s[1]]});
- if(index>=0){queue.unshift(queue.splice(index,1)[0]);advance(1);return}
- // One batched archive lookup replaces sequential per-record metadata requests.
- var batch=queue.slice(0,6),token=generation;if(!batch.length){advance(1);return}
- var endpoint='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1280&titles='+encodeURIComponent(batch.map(function(s){return 'File:'+s[1]}).join('|'));
- busy=true;
- Promise.race([fetch(endpoint).then(function(r){if(!r.ok)throw Error('Archive unavailable');return r.json()}),new Promise(function(_,no){setTimeout(function(){no(Error('Archive timeout'))},5000)})]).then(function(r){
- if(token!==generation)return;
- var pages=Object.values(r.query.pages||{});batch.forEach(function(s){var p=pages.find(function(p){return p.title&&p.title.replace(/_/g,' ')==='File:'+s[1].replace(/_/g,' ')});if(!p||!p.imageinfo||!p.imageinfo[0])return;var i=p.imageinfo[0],m=i.extmetadata||{},v={image:i.thumburl||i.url,license:val(m,'LicenseShortName'),author:val(m,'Artist'),description:val(m,'ImageDescription'),credit:val(m,'Credit'),date:val(m,'DateTimeOriginal'),source:i.descriptionurl||url(s)};if(validMeta(v)){metadata[s[1]]=v;catalog[s[1]]={at:Date.now(),m:v}}});
- save('catalog.v1',JSON.stringify(catalog));
- var i=queue.findIndex(function(s){return !!metadata[s[1]]});if(i>=0)queue.unshift(queue.splice(i,1)[0]);
- }).catch(function(){}).then(function(){if(token===generation){busy=false;advance(1)}})
+ refill();
+ var starters=queue.filter(function(s){return direct[s[1]]});
+ if(!starters.length){advance(1);return}
+ busy=true;var token=generation,done=false,pending=starters.length;
+ starters.forEach(function(s){var m=direct[s[1]];imageLoad(m,null).then(function(){
+ if(done||token!==generation)return;done=true;
+ queue=queue.filter(function(x){return x[1]!==s[1]});$('photo').src=m.image;display(s,m);ready[s[1]]=m;history=[s];pos=0;busy=false;$('status').textContent='';schedule();preload()
+ }).catch(function(){if(done||token!==generation)return;if(--pending===0){done=true;busy=false;advance(1)}})})
 }
 function schedule(){clearTimeout(timer);if(!paused&&!busy&&$('panel').hidden)timer=setTimeout(function(){advance(1)},Number($('interval').value)*1000)}
 function display(s,m){current=s;$('photo').alt=s[2];$('title').textContent=s[2];$('subtitle').textContent=[s[3],s[4]||m.date].filter(Boolean).join(' · ');$('credit').textContent=[s[5]||m.author,s[6],m.license].filter(Boolean).join(' · ');$('detailTitle').textContent=s[2];$('description').textContent=m.description||'The archival record contains no additional description.';$('provenance').textContent=[s[3],s[4]||m.date,s[5]||m.author,s[6],m.license].filter(Boolean).join(' · ');$('source').href=m.source;$('count').textContent=seeds.filter(function(x){return $('collection').value==='all'||x[0]===$('collection').value}).length+' selected archive records in this collection.'}
@@ -83,5 +85,5 @@ function arm(){clearTimeout(hideTimer);hideTimer=setTimeout(close,60000)}
 function openPanel(){$('panel').hidden=false;clearTimeout(timer);arm()}
 function toggle(){if($('panel').hidden)openPanel();else close()}
 $('stage').onclick=toggle;$('caption').onclick=toggle;[$('stage'),$('caption')].forEach(function(e){e.onkeydown=function(k){if(k.key==='Enter'||k.key===' '){k.preventDefault();toggle()}}});
-$('close').onclick=close;$('panel').addEventListener('pointerdown',arm);$('panel').addEventListener('keydown',arm);$('next').onclick=function(){advance(1);arm()};$('prev').onclick=function(){if(pos>0)advance(-1);arm()};$('pause').onclick=function(){paused=!paused;this.textContent=paused?'Play':'Pause';schedule()};$('collection').onchange=function(){save('collection',this.value);generation++;prefetchSlots={};busy=false;queue=[];history=[];pos=-1;advance(1)};$('interval').onchange=function(){save('interval',this.value);schedule()};$('theme').onclick=function(){document.body.classList.toggle('dark');save('theme',document.body.classList.contains('dark')?'dark':'light')};document.addEventListener('keydown',function(e){if(e.key==='Escape')close();if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft'&&pos>0)advance(-1)});startup();
+$('close').onclick=close;$('panel').addEventListener('pointerdown',arm);$('panel').addEventListener('keydown',arm);$('next').onclick=function(){advance(1);arm()};$('prev').onclick=function(){if(pos>0)advance(-1);arm()};$('pause').onclick=function(){paused=!paused;this.textContent=paused?'Play':'Pause';schedule()};$('collection').onchange=function(){save('collection',this.value);generation++;prefetchSlots={};busy=false;queue=[];history=[];pos=-1;startup()};$('interval').onchange=function(){save('interval',this.value);schedule()};$('theme').onclick=function(){document.body.classList.toggle('dark');save('theme',document.body.classList.contains('dark')?'dark':'light')};document.addEventListener('keydown',function(e){if(e.key==='Escape')close();if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft'&&pos>0)advance(-1)});startup();
 </script></body></html>
