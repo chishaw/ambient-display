@@ -185,7 +185,7 @@ function jewishKey(ms){return new Date(ms).toISOString().slice(0,10)}
 function jewishDay(s){return Date.parse(s.slice(0,10)+'T00:00:00Z')}
 function jewishTime(ms,base){var d=new Date(ms);return local(d,{hour:'numeric',minute:'2-digit',...(local(d,{year:'numeric',month:'numeric',day:'numeric'})!==local(base,{year:'numeric',month:'numeric',day:'numeric'})?{weekday:'short'}:{})})}
 function jewishCalendarSummary(items,now,h){
- var civil=h.civil,day=civil+(h.after?jewishDayMs:0),today=jewishKey(civil),key=jewishKey(day),t=now.getTime(),result=[],special=[],work={};
+ var civil=h.civil,day=civil+(h.after?jewishDayMs:0),today=jewishKey(civil),key=jewishKey(day),t=now.getTime(),result=[];
  function holiday(x){return x.category==='holiday'&&!/^Erev\b/i.test(x.title||'')&&!/^(Chanukah|Hanukkah):\s*\d+\s+Candle/i.test(x.title||'')}
  function dayItems(ms){var k=jewishKey(ms);return items.filter(function(x){return x.date===k&&holiday(x)&&x.yomtov===true})}
  function isShabbat(ms){return new Date(ms).getUTCDay()===6}
@@ -212,7 +212,18 @@ function jewishCalendarSummary(items,now,h){
  if(chan&&names.every(function(x){return !/chanukah|hanukkah/i.test(x)}))names.push('Chanukah');
  var fast=items.filter(function(x){return x.category==='zmanim'&&x.subcat==='fast'&&x.date.length>10&&Number.isFinite(Date.parse(x.date))}).sort(function(a,b){return Date.parse(a.date)-Date.parse(b.date)});
  for(var f=0;f<fast.length;f++){if(!/fast begins/i.test(fast[f].title_orig||fast[f].title))continue;var e=fast.slice(f+1).find(function(x){return /fast ends/i.test(x.title_orig||x.title)});if(!e)continue;var fs=Date.parse(fast[f].date),fe=Date.parse(e.date);if(fe-fs>30*3600000||t>=fe||fs-t>24*3600000)continue;result.push((e.memo||fast[f].memo||'Fast')+' · '+(t>=fs?'fast ends '+jewishTime(fe,now):'fast begins '+jewishTime(fs,now)+' · ends '+jewishTime(fe,now)));break}
- names=Array.from(new Set(names));if(names.length)result.push(names.join(' / '));
+ names=Array.from(new Set(names));
+ function calendarSunset(ms){return hebrewCalendar(new Date(ms+18*3600000)).sunset.getTime()}
+ if(chan&&firstCandle&&lastDay){
+  names=names.filter(function(x){return !/chanukah|hanukkah/i.test(x)});
+  result.push('Chanukah · calendar festival ends '+jewishTime(calendarSunset(jewishDay(lastDay.date)),now)+' (sunset, approx.)');
+ }else if(firstCandle&&lastDay&&firstCandle.date.slice(0,10)===today&&!h.after){
+  result.push('Chanukah begins at sunset '+jewishTime(h.sunset.getTime(),now)+' (approx.)');
+ }
+ var ordinary=items.filter(function(x){return x.date===key&&((holiday(x)&&!x.yomtov&&x.subcat!=='fast')||x.category==='roshchodesh')&&!/chanukah|hanukkah/i.test(x.title)});
+ if(names.length)result.push(names.join(' / ')+(ordinary.length?' · calendar day ends '+jewishTime(calendarSunset(day),now)+' (sunset, approx.)':''));
+ if(!names.length&&!chan&&!b){var tomorrow=jewishKey(day+jewishDayMs),next=items.filter(function(x){return x.date===tomorrow&&holiday(x)&&!x.yomtov&&x.subcat!=='fast'&&!/chanukah|hanukkah/i.test(x.title)});if(next.length&&calendarSunset(day)-t>=0&&calendarSunset(day)-t<=12*3600000)result.push(next.map(function(x){return x.title}).join(' / ')+' begins at sunset '+jewishTime(calendarSunset(day),now)+' (approx.)')}
+
  var nextCandle=candleEvents.find(function(x){return x.date.slice(0,10)===today&&x.date.length>10&&Number.isFinite(Date.parse(x.date))&&Date.parse(x.date)>t});
  if(nextCandle)result.push(nextCandle.title.replace(/:\s*\d+:\d+.*$/,'')+' · '+jewishTime(Date.parse(nextCandle.date),now));
  return result.join('  ·  ');
