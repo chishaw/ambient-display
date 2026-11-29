@@ -145,7 +145,45 @@ body[data-mode=standard]>header .muted,.obs-head .obs-sub{font:1.05vw/1.3 Arial,
 @media(orientation:landscape){body[data-mode=standard] main{overflow-y:auto;justify-content:safe space-evenly}body[data-mode=standard] #clock,body[data-mode=standard] .temp{font-size:7.1vw}body[data-mode=standard][data-expanded=true] #clock,body[data-mode=standard][data-expanded=true] .temp{font-size:4.8vw}}
 @media(orientation:portrait){#display-nav{gap:2px}#display-nav button{padding:8px 3px;font-size:11px}#display-nav button:first-child,#nav-refresh{min-width:30px}body[data-mode=standard]>header h1,.obs-head h2{font-size:22px}body[data-mode=standard]>header .muted,.obs-head .obs-sub{font-size:12px}}
 #cel-hebrew-date{max-width:91vw;line-height:1.35;overflow-wrap:anywhere}
-</style></head><body><nav id="display-nav" hidden aria-label="Weather and Wisdom displays"><button type="button" data-display="minimal" aria-label="Return to minimal display" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v12h5v-7h3v7h5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button type="button" data-display="standard">Forecast</button><button type="button" data-display="observatory">Weather Observatory</button><button type="button" data-display="celestial">Celestial Observatory</button><button type="button" id="nav-refresh" aria-label="Refresh current screen" title="Refresh current screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.7 7M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav><header><div><h1 id="forecast-title">Highland Park, Illinois</h1><div class="muted"><span id="forecast-location">Highland Park, Illinois · </span><span id="date"></span></div></div><div id="moon" class="moon" role="img" aria-label="Approximate moon phase"></div></header><button id="alerts" type="button" aria-haspopup="dialog" data-level="unavailable"><span id="nws-banner-text" role="status" aria-live="polite">Checking NWS alerts…</span><span aria-hidden="true">Details ›</span></button><div id="nws-modal" hidden role="dialog" aria-modal="true" aria-labelledby="nws-title"><article><button id="nws-close" class="obs-button" type="button">Close ×</button><h2 id="nws-title">National Weather Service alerts</h2><p id="nws-status"></p><div id="nws-items"></div><p><a href="https://www.weather.gov/lot/" target="_blank" rel="noopener">NWS Chicago official information</a> · This display is not a replacement for NOAA Weather Radio or emergency alerts.</p></article></div><main><div class="hero"><div><button id="clock" title="Tap to change display mode">—</button></div><div><div class="temp-row"><span id="minimal-icon" aria-hidden="true"></span><div id="temp" class="temp" role="button" tabindex="0" aria-label="Change display mode" title="Tap to change display mode">—</div></div><div id="condition" class="condition">Loading weather…</div><div id="range" class="muted"></div><div id="windchill" class="muted"></div></div></div><p id="minimal-summary" role="status">Loading local weather…</p><div id="details" class="details section standard"></div><section class="section standard"><h2>Next 12 hours</h2><div id="hourly" class="strip"></div><svg id="trend" viewBox="0 0 500 80" preserveAspectRatio="none" aria-label="Hourly temperature trend"></svg></section><div class="expanders"><details><summary>10-day forecast</summary><div class="expanded"><div id="daily" class="strip"></div></div></details></div></main><section id="observatory" aria-label="Weather Observatory">
+
+#display-nav{grid-template-columns:auto .8fr 1.3fr 1.3fr .85fr auto}
+#world{display:none;flex:1;min-height:0;flex-direction:column;gap:1.2vh}
+body[data-mode=world]>header,body[data-mode=world]>main,body[data-mode=world]>footer{display:none}
+body[data-mode=world] #world{display:flex}
+body[data-mode=world]{overflow:hidden}
+#world-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.1vh 1.1vw;flex:1;min-height:0;overflow:auto;align-content:start}
+.world-card{border:1px solid var(--line);padding:1.1vh 1vw;min-width:0;display:flex;flex-direction:column;gap:.45vh;justify-content:space-between;min-height:27vh}
+.world-cityhead h3{font:normal clamp(18px,2vw,30px)/1.15 Georgia,serif;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.world-region,.world-date,.world-condition,.world-sun-times{font:clamp(10px,1.06vw,15px)/1.2 Arial,sans-serif;color:var(--muted)}
+.world-clock{font:normal clamp(23px,3.15vw,48px)/1.1 Georgia,serif;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.world-sky{display:flex;align-items:center;gap:.55vw;font:clamp(11px,1.1vw,16px)/1.1 Arial,sans-serif;color:var(--muted)}
+.world-sky-icon{color:var(--accent);font:clamp(18px,2.1vw,30px)/1 Georgia,serif}
+.world-track{height:8px;background:#736e67;position:relative;border-radius:4px;flex-shrink:0}
+.world-dayband{position:absolute;top:0;height:100%;background:#c9a367;border-radius:4px}
+.world-marker{position:absolute;top:-3px;width:3px;height:14px;background:var(--ink);border:1px solid var(--paper);box-sizing:content-box;transform:translateX(-50%)}
+.world-weather{display:flex;align-items:baseline;gap:.5vw;justify-content:space-between;flex-wrap:wrap}
+.world-current{font:normal clamp(20px,2.5vw,38px)/1 Georgia,serif;color:var(--ink)}
+.world-hilo{font:clamp(10px,1.1vw,16px)/1.3 Arial,sans-serif;color:var(--muted)}
+.world-actions{display:flex;gap:8px}
+.world-button{background:transparent;border:1px solid var(--line);color:var(--accent);font:clamp(12px,1.15vw,17px)/1.2 Arial,sans-serif;padding:8px 10px;cursor:pointer;border-radius:3px}
+.world-button:disabled{opacity:.35;cursor:default}
+#world-editor{position:fixed;inset:0;z-index:60;background:#38332d66;display:flex;align-items:center;justify-content:center;padding:3vw}
+#world-editor article{background:var(--paper);border:1px solid var(--accent);width:min(850px,94vw);max-height:87vh;overflow:auto;padding:clamp(14px,2vw,28px);color:var(--ink);box-sizing:border-box}
+#world-editor h3{font:normal 1.8em Georgia,serif;color:var(--accent);margin:0}
+#world-editor h4{font:normal 1.3em Georgia,serif;color:var(--accent);margin:1em 0 .5em}
+#world-edit-close{float:right}
+#world-storage{font:14px Arial,sans-serif;color:var(--muted)}
+.world-edit-row{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--line);padding:7px 0}
+.world-edit-name{flex:1;min-width:0}
+.world-edit-name small{display:block;font:11px Arial,sans-serif;overflow-wrap:anywhere}
+.world-input{background:transparent;color:var(--ink);border:1px solid var(--line);font:16px Arial,sans-serif;padding:8px;width:100%;box-sizing:border-box}
+#world-search-form{display:flex;gap:6px;align-items:center}
+#world-query{flex:1;min-width:0}
+#world-results{display:grid;gap:5px;margin:8px 0}
+#world-results button{text-align:left}
+@media(orientation:portrait){#world-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}.world-card{min-height:175px}.world-edit-row{flex-wrap:wrap}.world-edit-name{flex-basis:100%}#world-search-form{flex-wrap:wrap}#world-query{flex-basis:100%}}
+@media(orientation:landscape){#world-grid{grid-auto-rows:minmax(27vh,1fr)}}
+</style></head><body><nav id="display-nav" hidden aria-label="Weather and Wisdom displays"><button type="button" data-display="minimal" aria-label="Return to minimal display" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v12h5v-7h3v7h5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button type="button" data-display="standard">Forecast</button><button type="button" data-display="observatory">Weather Observatory</button><button type="button" data-display="celestial">Celestial Observatory</button><button type="button" data-display="world">World</button><button type="button" id="nav-refresh" aria-label="Refresh current screen" title="Refresh current screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.7 7M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav><header><div><h1 id="forecast-title">Highland Park, Illinois</h1><div class="muted"><span id="forecast-location">Highland Park, Illinois · </span><span id="date"></span></div></div><div id="moon" class="moon" role="img" aria-label="Approximate moon phase"></div></header><button id="alerts" type="button" aria-haspopup="dialog" data-level="unavailable"><span id="nws-banner-text" role="status" aria-live="polite">Checking NWS alerts…</span><span aria-hidden="true">Details ›</span></button><div id="nws-modal" hidden role="dialog" aria-modal="true" aria-labelledby="nws-title"><article><button id="nws-close" class="obs-button" type="button">Close ×</button><h2 id="nws-title">National Weather Service alerts</h2><p id="nws-status"></p><div id="nws-items"></div><p><a href="https://www.weather.gov/lot/" target="_blank" rel="noopener">NWS Chicago official information</a> · This display is not a replacement for NOAA Weather Radio or emergency alerts.</p></article></div><main><div class="hero"><div><button id="clock" title="Tap to change display mode">—</button></div><div><div class="temp-row"><span id="minimal-icon" aria-hidden="true"></span><div id="temp" class="temp" role="button" tabindex="0" aria-label="Change display mode" title="Tap to change display mode">—</div></div><div id="condition" class="condition">Loading weather…</div><div id="range" class="muted"></div><div id="windchill" class="muted"></div></div></div><p id="minimal-summary" role="status">Loading local weather…</p><div id="details" class="details section standard"></div><section class="section standard"><h2>Next 12 hours</h2><div id="hourly" class="strip"></div><svg id="trend" viewBox="0 0 500 80" preserveAspectRatio="none" aria-label="Hourly temperature trend"></svg></section><div class="expanders"><details><summary>10-day forecast</summary><div class="expanded"><div id="daily" class="strip"></div></div></details></div></main><section id="observatory" aria-label="Weather Observatory">
 <div class="obs-head"><div><h2>The Weather Observatory</h2><div class="obs-sub">Highland Park, Illinois · <span id="obs-time">—</span></div></div><div hidden><button id="obs-refresh" type="button">Refresh</button> <button id="obs-next" type="button">Display 3 / 4 →</button></div></div>
 <div class="obs-grid">
 <section class="obs-panel"><h3>Surface atmosphere</h3><div id="obs-surface" class="obs-note">Loading local atmospheric data…</div></section>
@@ -167,6 +205,11 @@ body[data-mode=standard]>header .muted,.obs-head .obs-sub{font:1.05vw/1.3 Arial,
 <div id="cel-culture-icon" aria-hidden="true">✧</div><div><div id="cel-culture-label">The Heavens &amp; Humanity</div><button class="cel-link" id="cel-culture-title" type="button">Loading cultural almanac…</button><div id="cel-culture-summary"></div></div>
 </section><div class="obs-sources"><span><a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> · local calculations · chart conventions: Western tropical / whole sign · Jewish calendar: <a href="https://www.hebcal.com/">Hebcal</a> (CC BY 4.0)</span><span><button class="cel-link" id="cel-guide" type="button">How to read this sky chart</button></span></div>
 <div id="cel-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cel-modal-title"><article><button id="cel-close" class="obs-button" type="button">Close ×</button><h3 id="cel-modal-title"></h3><p id="cel-modal-text"></p></article></div>
+</section><section id="world" aria-label="World Time and Weather">
+<div class="obs-head"><div><h2>World Time &amp; Weather</h2><div class="obs-sub">Local clocks · daylight · weather around the world</div></div><div class="world-actions"><button class="world-button" id="world-units" type="button" aria-label="Switch temperature units">°F / °C</button><button class="world-button" id="world-edit" type="button">Edit cities</button></div></div>
+<div id="world-grid" aria-live="off"></div>
+<div class="obs-sources"><span><a href="https://open-meteo.com/">Open-Meteo</a> · Local dates and model temperatures · daylight estimated from solar position</span><span id="world-status" role="status">Waiting for weather data</span></div>
+<div id="world-editor" hidden role="dialog" aria-modal="true" aria-labelledby="world-edit-title"><article><button id="world-edit-close" class="world-button" type="button">Done ×</button><h3 id="world-edit-title">Your world cities</h3><p id="world-storage"></p><div id="world-edit-list"></div><h4 id="world-search-label">Add a city</h4><form id="world-search-form"><input id="world-query" class="world-input" aria-label="Search for city" placeholder="City, country" autocomplete="off" maxlength="100"><button class="world-button" type="submit">Search</button><button class="world-button" id="world-add-mode" type="button">Add instead</button></form><div id="world-results" role="status"></div><button id="world-reset" type="button" class="world-button">Restore original cities</button></article></div>
 </section><footer><span id="updated">Connecting to weather sources…</span><span><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://weather.gov/">NWS</a></span><div class="links" hidden><button id="mode">Standard</button><button id="refresh">Refresh</button></div></footer><script>
 'use strict';var lat=42.1817,lon=-87.8003,tz='America/Chicago';var $=function(id){return document.getElementById(id)};function local(d,o){return new Intl.DateTimeFormat('en-US',Object.assign({timeZone:tz},o)).format(d)}
 function hebrewCalendar(now){
@@ -296,28 +339,28 @@ function alerts(){if(nwsBusy)return;nwsBusy=true;var ctrl=typeof AbortController
 $('refresh').onclick=function(){updateWeather();alerts()};updateWeather();alerts();setInterval(updateWeather,600000);setInterval(alerts,300000);
 
 var mode='minimal',timer,idleTimer,lastDetail='standard';
-var validDetails=['standard','observatory','celestial'];
+var validDetails=['standard','observatory','celestial','world'];
 try{var stored=localStorage.getItem('weather-last-detail');if(validDetails.indexOf(stored)>=0)lastDetail=stored}catch(e){}
 var panels=Array.from(document.querySelectorAll('details')),navButtons=Array.from(document.querySelectorAll('#display-nav [data-display]'));
-function readingOpen(){return ['obs-explain','cel-modal','nws-modal'].some(function(id){var x=$(id);return x&&!x.hidden})}
+function readingOpen(){return ['obs-explain','cel-modal','nws-modal','world-editor'].some(function(id){var x=$(id);return x&&!x.hidden})}
 function resetIdle(){clearTimeout(idleTimer);if(mode!=='minimal'&&!readingOpen())idleTimer=setTimeout(function(){if(!readingOpen())setMode('minimal')},600000)}
 function resetTimer(){document.body.dataset.expanded=String(panels.some(function(p){return p.open}));clearTimeout(timer);if(mode==='standard'&&panels.some(function(p){return p.open}))timer=setTimeout(function(){if(!readingOpen())panels.forEach(function(p){p.open=false})},60000)}
 function setMode(m){
  if(m!=='minimal'&&validDetails.indexOf(m)<0)m='standard';
- ['obs-explain','cel-modal','nws-modal'].forEach(function(id){var x=$(id);if(x)x.hidden=true});
+ ['obs-explain','cel-modal','nws-modal','world-editor'].forEach(function(id){var x=$(id);if(x)x.hidden=true});
  mode=m;document.body.dataset.mode=m;updateHebrewDate();
  if(m!=='minimal'){lastDetail=m;try{localStorage.setItem('weather-last-detail',m)}catch(e){}}
  $('display-nav').hidden=m==='minimal';$('forecast-title').textContent=m==='standard'?'Weather Forecast':'Highland Park, Illinois';
  navButtons.forEach(function(b){if(b.dataset.display===m)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  var label=m==='minimal'?'Open last information screen':'Return to minimal display';$('clock').title=label;$('clock').setAttribute('aria-label',label);$('temp').title=label;$('temp').setAttribute('aria-label',label);
  panels.forEach(function(p){p.open=false});resetTimer();resetIdle();
- if(m==='observatory'){$('obs-time').textContent=local(new Date(),{hour:'numeric',minute:'2-digit',hour12:true});window.dispatchEvent(new Event('observatory-open'))}if(m==='celestial')window.dispatchEvent(new Event('celestial-open'));
+ if(m==='observatory'){$('obs-time').textContent=local(new Date(),{hour:'numeric',minute:'2-digit',hour12:true});window.dispatchEvent(new Event('observatory-open'))}if(m==='celestial')window.dispatchEvent(new Event('celestial-open'));if(m==='world')window.dispatchEvent(new Event('world-open'));
 }
 panels.forEach(function(p){p.addEventListener('toggle',function(){resetTimer()})});
 ['pointerdown','touchstart','keydown','wheel'].forEach(function(event){document.addEventListener(event,function(){resetTimer();resetIdle()},{passive:true})});
 function ambientTap(){setMode(mode==='minimal'?lastDetail:'minimal')}
 navButtons.forEach(function(b){b.onclick=function(){if(b.dataset.display!==mode)setMode(b.dataset.display)}});
-$('nav-refresh').onclick=function(){if(mode==='observatory')$('obs-refresh').click();else if(mode==='celestial'){$('cel-refresh').click();try{jewishFetch(hebrewCalendar(new Date()),true)}catch(e){}alerts()}else{updateWeather();alerts()}};
+$('nav-refresh').onclick=function(){if(mode==='observatory')$('obs-refresh').click();else if(mode==='celestial'){$('cel-refresh').click();try{jewishFetch(hebrewCalendar(new Date()),true)}catch(e){}alerts()}else if(mode==='world'){window.dispatchEvent(new Event('world-refresh'));alerts()}else{updateWeather();alerts()}};
 $('clock').onclick=ambientTap;$('temp').onclick=ambientTap;$('temp').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();ambientTap()}};
 setMode('minimal');
 </script><script>(function observatoryEngine(){
@@ -481,4 +524,4 @@ function render(){
 function load(){if(A){render();return}if(loading)return;loading=true;by('cel-refresh').disabled=true;var tag=document.createElement('script'),finished=false;tag.src='https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js';function fail(){if(finished)return;finished=true;loading=false;tag.remove();by('cel-time').textContent='Astronomy library unavailable · tap Refresh sky';by('cel-positions').textContent='Unable to load the calculation library. Weather screens remain available.';by('cel-refresh').disabled=false}var timer=setTimeout(fail,20000);tag.onload=function(){if(finished)return;if(!window.Astronomy){fail();return}finished=true;clearTimeout(timer);loading=false;A=window.Astronomy;render()};tag.onerror=function(){clearTimeout(timer);fail()};document.head.appendChild(tag)}
 by('cel-next').onclick=function(){close();setMode('minimal')};by('cel-refresh').onclick=function(){cultureLoad();load()};by('cel-close').onclick=close;by('cel-guide').onclick=function(){modal('guide')};by('cel-modal').onclick=function(e){if(e.target===by('cel-modal'))close()};by('celestial').addEventListener('click',function(e){var b=e.target.closest('[data-cel]');if(b)modal(b.dataset.cel)});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!by('cel-modal').hidden)close()});
 window.addEventListener('celestial-open',function(){close();cultureState=null;cultureHide();cultureRender();cultureLoad();load()});setInterval(function(){if(document.body.dataset.mode==='celestial'&&by('cel-modal').hidden&&Date.now()-last>60000&&A)render()},15000);
-})();</script></body></html>
+})();</script><script src="./world.js?v=1"></script></body></html>
