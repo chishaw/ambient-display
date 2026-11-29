@@ -90,7 +90,7 @@ body[data-mode=celestial] #celestial{display:flex}
 #hebrew-date{font:1.25vw/1.4 Georgia,serif;color:var(--accent);margin-top:.35vh}
 body[data-mode=minimal] #hebrew-date{font-size:clamp(13px,1.5vw,23px)}
 #cel-hebrew-date{color:var(--accent);font:1.12vw/1.25 Georgia,serif}
-#cel-culture{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.2vw;border-top:1px solid var(--line);padding:.65vh 0;flex-shrink:0;min-width:0}
+#cel-culture{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1.2vw;border-top:1px solid var(--line);padding:.65vh 0;flex-shrink:0;min-width:0}
 #cel-culture-icon{font:2.65vw Georgia,serif;color:var(--accent);min-width:4vw;text-align:center}
 #cel-culture-label{font:600 .85vw Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 #cel-culture-title{font:normal 1.65vw Georgia,serif;display:block;padding:.2vh 0}
@@ -144,8 +144,8 @@ body[data-mode=minimal]:has(#alerts:not([hidden])) main{gap:5vh}
 <div class="cel-grid"><div class="cel-wheel"><svg id="cel-wheel" viewBox="0 0 440 440" role="img" aria-label="Tropical zodiac wheel and current celestial longitudes"></svg><div class="cel-status">Tropical zodiac · whole-sign houses · tap the table for meanings</div></div>
 <div class="cel-data"><h3>Celestial positions</h3><div class="cel-row cel-status"><span>Body</span><span>Tropical sign</span><span>House</span><span>Altitude</span></div><div id="cel-positions" class="cel-status">Loading astronomy calculations…</div><h3>Current aspects · within 5°</h3><div id="cel-aspects" class="cel-aspects"></div><div id="cel-extra" class="cel-status"></div></div></div>
 <div class="cel-bottom"><section><h3>In the observable sky</h3><p id="cel-science">Waiting for calculations.</p></section><section><h3>Traditional symbolic reading</h3><p id="cel-meaning">Waiting for calculations.</p><div class="cel-status">Cultural symbolism, not scientific prediction or a personal horoscope.</div></section></div>
-<section id="cel-culture" aria-label="The Heavens and Humanity">
-<div id="cel-culture-icon" aria-hidden="true">✧</div><div><div id="cel-culture-label">The Heavens &amp; Humanity</div><button class="cel-link" id="cel-culture-title" type="button">Loading cultural almanac…</button><div id="cel-culture-summary"></div></div><div id="cel-culture-actions"><button id="cel-culture-next" type="button" class="obs-button">Another story →</button></div>
+<section id="cel-culture" hidden aria-label="The Heavens and Humanity">
+<div id="cel-culture-icon" aria-hidden="true">✧</div><div><div id="cel-culture-label">The Heavens &amp; Humanity</div><button class="cel-link" id="cel-culture-title" type="button">Loading cultural almanac…</button><div id="cel-culture-summary"></div></div>
 </section><div class="obs-sources"><span><a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> · local calculations · chart conventions: Western tropical / whole sign</span><span><button class="cel-link" id="cel-guide" type="button">How to read this sky chart</button></span></div>
 <div id="cel-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cel-modal-title"><article><button id="cel-close" class="obs-button" type="button">Close ×</button><h3 id="cel-modal-title"></h3><p id="cel-modal-text"></p></article></div>
 </section><footer><span id="updated">Connecting to weather sources…</span><span><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://weather.gov/">NWS</a></span><div class="links"><button id="mode">Standard</button><button id="refresh">Refresh</button></div></footer><script>
@@ -311,24 +311,26 @@ function link(id,txt,cl){return '<button type="button" class="cel-link '+(cl||''
 function modal(id){var e=entries[id];if(!e)return;focusBack=document.activeElement;by('cel-modal-title').textContent=e.t;by('cel-modal-text').textContent=e.b;by('cel-modal').hidden=false;by('cel-close').focus()}
 function close(){by('cel-modal').hidden=true;if(focusBack&&document.contains(focusBack))focusBack.focus();focusBack=null}
 
-var cultureStories=[],cultureLoading=false,cultureChoice=null,cultureManual=false,cultureState=null,cultureIndex=0,cultureDay=null;
-function cultureLoad(){if(cultureStories.length||cultureLoading)return;cultureLoading=true;fetch('./celestial-stories.json').then(function(r){if(!r.ok)throw Error('Story feed unavailable');return r.json()}).then(function(list){if(!Array.isArray(list)||!list.length)throw Error('Empty story collection');cultureStories=list;cultureLoading=false;cultureRender()}).catch(function(){cultureLoading=false;by('cel-culture-title').textContent='Cultural almanac temporarily unavailable';by('cel-culture-summary').textContent='Refresh sky to retry.'})}
+var cultureStories=[],cultureLoading=false,cultureState=null;
+function cultureHide(){by('cel-culture').hidden=true;delete entries.culture}
+function cultureLoad(){if(cultureStories.length||cultureLoading)return;cultureLoading=true;fetch('./celestial-stories.json').then(function(r){if(!r.ok)throw Error('Story feed unavailable');return r.json()}).then(function(list){if(!Array.isArray(list)||!list.length)throw Error('Empty story collection');cultureStories=list;cultureLoading=false;cultureRender()}).catch(function(){cultureLoading=false;cultureHide()})}
 function cultureRender(){
- if(!cultureStories.length)return;
- var day=local(new Date(),{year:'numeric',month:'numeric',day:'numeric'});if(cultureDay!==day){cultureDay=day;cultureManual=false}
+ cultureHide();if(!cultureStories.length)return;
  var st=cultureState,match=[],h=null;try{h=hebrewCalendar(new Date())}catch(e){}
+ if(st&&Date.now()-st.time>180000)st=null;
  function add(rule,reason){var x=cultureStories.find(function(a){return a.rule===rule});if(x)match.push({story:x,reason:reason})}
  if(st&&st.marsJupiter<=5)add('mars-jupiter','Current conjunction window · '+st.marsJupiter.toFixed(1)+'° in longitude');
  if(h&&(h.day===1||h.day===30))add('hebrew-month','Current Hebrew calendar date · Rosh Chodesh');
  if(st&&Math.abs(st.phase-180)<=15)add('full-moon','Current lunar phase · near full Moon');
- if(st&&st.venusWest&&st.venusElong>=15)add('venus-morning','Current sky · Venus west of the Sun');
+ if(st&&st.venusWest&&st.venusElong>=15&&st.venusAlt>5&&st.sunAlt>=-18&&st.sunAlt<0&&st.sunAz<180)add('venus-morning','Current morning twilight · Venus above the horizon');
  if(st&&st.sunAlt< -6&&st.jupiterAlt>10)add('jupiter-night','Current sky · Jupiter above the horizon');
  if(st&&st.sunAlt< -6&&st.saturnAlt>10)add('saturn-night','Current sky · Saturn above the horizon');
- if(!cultureManual){var pool=match.length?match:cultureStories.filter(function(a){return a.rule==='almanac'}).map(function(a){return {story:a,reason:'Daily cultural almanac · not a current sky event'}});if(!pool.length)return;var ordinal=h?Math.floor(h.civil/86400000):Math.floor(Date.now()/86400000);cultureChoice=match.length?match[0]:pool[((ordinal%pool.length)+pool.length)%pool.length];cultureIndex=cultureStories.indexOf(cultureChoice.story)}
- if(!cultureChoice)return;var x=cultureChoice.story;by('cel-culture-icon').textContent=x.symbol;by('cel-culture-label').textContent='The Heavens & Humanity · '+x.tag;by('cel-culture-title').textContent=x.title;by('cel-culture-summary').textContent=cultureChoice.reason+' · '+x.summary;
+ if(!match.length)return;
+ var choice=match[0],x=choice.story;by('cel-culture-icon').textContent=x.symbol;by('cel-culture-label').textContent='The Heavens & Humanity · '+x.tag;by('cel-culture-title').textContent=x.title;by('cel-culture-summary').textContent=choice.reason+' · '+x.summary;
  put('culture',x.title,x.tag+'\n\nASTRONOMY\n'+x.science+'\n\nCULTURAL CONNECTION\n'+x.culture+'\n\nTRADITIONAL SYMBOLISM\n'+x.symbolism+'\n\nA MOMENT OF REFLECTION\n'+x.reflection);
+ by('cel-culture').hidden=false;
 }
-by('cel-culture-title').onclick=function(){modal('culture')};by('cel-culture-next').onclick=function(){if(!cultureStories.length){cultureLoad();return}cultureManual=true;cultureIndex=(cultureIndex+1)%cultureStories.length;cultureChoice={story:cultureStories[cultureIndex],reason:'From the cultural collection · not necessarily a current event'};cultureRender()};
+by('cel-culture-title').onclick=function(){modal('culture')};
 function longitude(n,d){return wrap(A.Ecliptic(A.GeoVector(A.Body[n],d,true)).elon)}
 function ascendant(d){var th=A.SiderealTime(d)*15*rad+lon*rad,phi=lat*rad,eps=23.436*rad;var x=Math.cos(phi)*Math.cos(th), y=Math.cos(phi)*Math.sin(th)*Math.cos(eps)+Math.sin(phi)*Math.sin(eps);var l=Math.atan2(-x,y);if(-Math.sin(th)*Math.cos(l)+Math.cos(th)*Math.sin(l)*Math.cos(eps)<0)l+=Math.PI;return wrap(l/rad)}
 function formatTime(t){return t?local(t.date,{weekday:'short',hour:'numeric',minute:'2-digit'}):'not within 2 days'}
@@ -361,10 +363,10 @@ function render(){
  by('cel-science').textContent='The '+phaseName.toLowerCase()+' Moon is in the astronomical constellation '+con.name+'; its closest planet in this display is '+closePlanet.n+' ('+closePlanet.a.toFixed(1)+'° apart geocentrically). '+(above.length?above.join(', ')+' above the geometric horizon approximately; actual visibility depends on daylight and clouds.':'No listed planets above the local horizon.');
  by('cel-meaning').textContent='Moon in '+signs[moon.z]+', house '+moon.h+': traditionally, emotion and instinct meet '+themes[moon.z]+' in the realm of '+houses[moon.h-1]+'. '+(featured?featured.p.n+' '+featured.a.n.toLowerCase()+' '+featured.q.n+' symbolizes '+featured.a.m+'. ':'')+'Reflection: how might these themes inspire a thoughtful moment today?';
  put('guide','Reading the celestial chart','The outer wheel divides the tropical ecliptic into twelve 30° signs. Planet symbols mark geocentric ecliptic longitudes; crowded markers are shifted inward along radial lines. The green line marks the approximate Ascendant. The numbered inner ring shows whole-sign houses.\n\nTap a planet, sign, house, altitude, aspect, or lunar summary to read its meaning.\n\nAstronomy describes measurable positions and motions. Astrology gives them traditional cultural and symbolic associations; it is not scientifically established as predictive.\n\n℞ means apparent retrograde motion. Positive altitude means above the horizon, not necessarily visible.');
- cultureState={marsJupiter:Math.abs(delta(p[4].l,p[5].l)),phase:phase,venusWest:delta(p[3].l,sun.l)<0,venusElong:Math.abs(delta(p[3].l,sun.l)),sunAlt:sun.alt,jupiterAlt:p[5].alt,saturnAlt:p[6].alt};cultureRender();cultureLoad();draw(p,asc,aspects);last=Date.now();by('cel-refresh').disabled=false;
- }catch(e){by('cel-time').textContent='Calculation error · tap Refresh sky';by('cel-positions').textContent='Sky calculations unavailable. No positions are substituted.';by('cel-refresh').disabled=false;console.error(e)}
+ cultureState={time:Date.now(),venusAlt:p[3].alt,sunAz:sun.az,marsJupiter:Math.abs(delta(p[4].l,p[5].l)),phase:phase,venusWest:delta(p[3].l,sun.l)<0,venusElong:Math.abs(delta(p[3].l,sun.l)),sunAlt:sun.alt,jupiterAlt:p[5].alt,saturnAlt:p[6].alt};cultureRender();cultureLoad();draw(p,asc,aspects);last=Date.now();by('cel-refresh').disabled=false;
+ }catch(e){cultureState=null;cultureRender();by('cel-time').textContent='Calculation error · tap Refresh sky';by('cel-positions').textContent='Sky calculations unavailable. No positions are substituted.';by('cel-refresh').disabled=false;console.error(e)}
 }
 function load(){if(A){render();return}if(loading)return;loading=true;by('cel-refresh').disabled=true;var tag=document.createElement('script'),finished=false;tag.src='https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js';function fail(){if(finished)return;finished=true;loading=false;tag.remove();by('cel-time').textContent='Astronomy library unavailable · tap Refresh sky';by('cel-positions').textContent='Unable to load the calculation library. Weather screens remain available.';by('cel-refresh').disabled=false}var timer=setTimeout(fail,20000);tag.onload=function(){if(finished)return;if(!window.Astronomy){fail();return}finished=true;clearTimeout(timer);loading=false;A=window.Astronomy;render()};tag.onerror=function(){clearTimeout(timer);fail()};document.head.appendChild(tag)}
 by('cel-next').onclick=function(){close();setMode('minimal')};by('cel-refresh').onclick=function(){cultureLoad();load()};by('cel-close').onclick=close;by('cel-guide').onclick=function(){modal('guide')};by('cel-modal').onclick=function(e){if(e.target===by('cel-modal'))close()};by('celestial').addEventListener('click',function(e){var b=e.target.closest('[data-cel]');if(b)modal(b.dataset.cel)});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!by('cel-modal').hidden)close()});
-window.addEventListener('celestial-open',function(){close();cultureManual=false;cultureRender();cultureLoad();load()});setInterval(function(){if(document.body.dataset.mode==='celestial'&&by('cel-modal').hidden&&Date.now()-last>60000&&A)render()},15000);
+window.addEventListener('celestial-open',function(){close();cultureState=null;cultureHide();cultureRender();cultureLoad();load()});setInterval(function(){if(document.body.dataset.mode==='celestial'&&by('cel-modal').hidden&&Date.now()-last>60000&&A)render()},15000);
 })();</script></body></html>
