@@ -9,7 +9,7 @@
   document.head.appendChild(style);
   const overlay=document.createElement("section");
   overlay.id="archiveViewer";overlay.hidden=true;overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Archival image viewer");
-  overlay.innerHTML='<div id="avBar"><span id="avTitle"></span><button id="avMinus" aria-label="Zoom out">−</button><button id="avPlus" aria-label="Zoom in">+</button><button id="avFit">Fit</button><button id="avHD" hidden>Load original</button><a id="avOriginal" target="_blank" rel="noopener">Original / download</a><a id="avRecord" target="_blank" rel="noopener">Archive</a><button id="avClose">Close ✕</button></div><div id="avCanvas"><img id="avPreview" alt="" draggable="false"><div id="avTiles"></div></div><div id="avNote" role="status" aria-live="polite"></div>';
+  overlay.innerHTML='<div id="avBar"><span id="avTitle"></span><button id="avMinus" aria-label="Zoom out">−</button><button id="avPlus" aria-label="Zoom in">+</button><button id="avFit">Fit</button><button id="avHD" hidden>Maximum detail</button><button id="avClose">Close ✕</button></div><div id="avCanvas"><img id="avPreview" alt="" draggable="false"><div id="avTiles"></div></div><div id="avNote" role="status" aria-live="polite"></div>';
   document.body.appendChild(overlay);
   const canvas=by("avCanvas"),preview=by("avPreview"),tiles=by("avTiles"),note=by("avNote");
   const CDN="https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/openseadragon.min.js";
@@ -48,9 +48,9 @@
     attempted=true;
     if(loader){loader.onload=loader.onerror=null;loader.src="";loader=null;}
     const token=session,im=new Image();loader=im;
-    message(force?"Loading original image…":"Loading sharper image…");
-    im.onload=()=>{if(!active||token!==session||tiled||loader!==im)return;preview.src=url;loader=null;message(force?"Original image loaded · pinch or drag":"Sharper image loaded · pinch or drag");};
-    im.onerror=()=>{if(!active||token!==session||loader!==im)return;loader=null;message("Higher resolution unavailable · use Archive or Original / download");};
+    message(force?"Loading maximum detail…":"Loading sharper image…");
+    im.onload=()=>{if(!active||token!==session||tiled||loader!==im)return;preview.src=url;loader=null;message(force?"Maximum detail loaded · pinch or drag":"Sharper image loaded · pinch or drag");};
+    im.onerror=()=>{if(!active||token!==session||loader!==im)return;loader=null;message("Higher resolution unavailable · continue exploring the available image");};
     im.src=url;
   }
   function zoom(mult,px,py){
@@ -80,7 +80,7 @@
     message("Preview ready · connecting to archive deep zoom…");
     loadLibrary().then(OSD=>{
       if(!active||token!==session)return;
-      function fail(){if(!active||token!==session)return;stopTiles();message("Tile service unavailable · preview zoom remains available");if(scale>1.15)loadSharper(false);}
+      function fail(){if(!active||token!==session)return;stopTiles();preview.style.visibility="visible";by("avHD").hidden=!asset.full;message("Tile service unavailable · preview zoom remains available");if(scale>1.15)loadSharper(false);}
       try{
         const v=OSD({element:tiles,showNavigationControl:false,showNavigator:false,showSequenceControl:false,animationTime:0.2,blendTime:0.08,maxImageCacheCount:60,imageLoaderLimit:3,timeout:10000,visibilityRatio:0.8,constrainDuringPan:true,maxZoomPixelRatio:2,gestureSettingsMouse:{clickToZoom:false,dblClickToZoom:true},gestureSettingsTouch:{pinchToZoom:true,dragToPan:true,clickToZoom:false,dblClickToZoom:true}});
         viewer=v;
@@ -108,7 +108,7 @@
     active=true;const token=++session;wasPaused=paused;paused=true;clearTimeout(timer);++serial;loading=false;by("status").textContent="";close();
     asset=sources(row);attempted=false;scale=1;x=y=0;points.clear();previous=null;
     by("avTitle").textContent=row[2];preview.alt=row[2];preview.style.visibility="visible";preview.src=by("photo").currentSrc||row[7];
-    by("avRecord").href=asset.record;by("avOriginal").href=asset.original;by("avHD").hidden=!asset.full;
+    by("avHD").hidden=!asset.full;
     overlay.hidden=false;paint();message("Pinch or use + / − to explore · drag to pan");
     by("avClose").focus();
     if(asset.iiif)openTiles(token);
