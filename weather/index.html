@@ -636,7 +636,7 @@ function eventTime(x){return x&&x.date?local(x.date,{month:'short',day:'numeric'
 function seasonalData(now){
  var minute=Math.floor(now.getTime()/60000);if(seasonCache&&seasonCache.minute===minute)return seasonCache;
  var cycle=29.530588853,age=((now.getTime()-Date.UTC(2000,0,6,18,14))/86400000%cycle+cycle)%cycle,z={minute:minute,angle:360*age/cycle,approx:true},A=window.Astronomy;
- if(A){try{var a=A.MoonPhase(now);if(num(a)){z.angle=a;z.approx=false}}catch(e){}try{z.full=eventTime(A.SearchMoonPhase(180,now,35))}catch(e){}}
+ if(A){try{var a=A.MoonPhase(now);if(num(a)){z.angle=a;z.approx=false}}catch(e){}try{z.full=eventTime(A.SearchMoonPhase(180,now,35))}catch(e){}try{var q=A.SearchMoonQuarter(now),name=['New moon','First quarter','Full moon','Last quarter'][q.quarter];if(name&&q.time&&q.time.date instanceof Date&&Number.isFinite(q.time.date.getTime()))z.quarter=name+' · '+local(q.time.date,{month:'short',day:'numeric'})}catch(e){}}
  seasonCache=z;return z
 }
 function seasonMoon(angle,approx){
@@ -648,7 +648,7 @@ function renderSeason(d,di,daylight,prev){
  var z=seasonalData(new Date());
  by('obs-season').innerHTML='<div class="season-layout"><div class="season-sun">'+grid([
  metric('Sunrise / sunset',di>=0?hour(d.sunrise[di])+' / '+hour(d.sunset[di]):'—','Local modeled sunrise and sunset; may be absent during polar day or night.'),
- metric('Daylight / change',duration(daylight)+' · '+signed(diff(daylight,prev),'m'),'Daylight length and change from yesterday.')])+'</div><div class="season-lunar">'+seasonMoon(z.angle,z.approx)+metric('Next full moon',z.full||'—','Next full moon in local time.')+'</div></div>'
+ metric('Daylight / change',duration(daylight)+' · '+signed(diff(daylight,prev),'m'),'Daylight length and change from yesterday.')])+'</div><div class="season-lunar">'+seasonMoon(z.angle,z.approx)+metric('Next full moon',z.full||'—','Next full moon in local time.')+metric('Next lunar quarter',z.quarter||'—','Next principal lunar phase: new moon, first quarter, full moon or last quarter, dated in the selected city’s time zone.')+'</div></div>'
 }
 function refresh(force){
  syncLakeSeason();if(busy||(!force&&Date.now()-last<600000))return;busy=true;by('obs-refresh').disabled=true;seasonLoad();
