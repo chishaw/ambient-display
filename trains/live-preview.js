@@ -10,12 +10,12 @@ const dateFmt=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:
 const clockDate=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const dayFmt=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short'});
 let schedule=null, geometry=null, live=null, lastPollError='', scheduleError='', active=[], liveBusy=false, scheduleBusy=false, lastPoll=0;
-const history=new Map(), speedByKey=new Map(), previousEta=new Map();
+const history=new Map(), speedByKey=new Map(), previousEta=new Map(), midnightCache=new Map();
 function parts(t){return Object.fromEntries(dateFmt.formatToParts(new Date(t)).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]))}
 function dateKey(t){const q=parts(t);return String(q.year)+String(q.month).padStart(2,'0')+String(q.day).padStart(2,'0')}
 function utcDay(k){return Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8))}
 function addDay(k,n){return new Date(utcDay(k)+n*86400000).toISOString().slice(0,10).replace(/-/g,'')}
-function midnight(k){const noon=utcDay(k)+18*3600000,q=parts(noon),offset=Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute,q.second)-noon;return utcDay(k)-offset}
+function midnight(k){if(midnightCache.has(k))return midnightCache.get(k);const noon=utcDay(k)+18*3600000,q=parts(noon),offset=Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute,q.second)-noon;let result=utcDay(k)-offset;if(midnightCache.size>30)midnightCache.clear();midnightCache.set(k,result);return result}
 function stamp(k,s){if(!/^\d{1,3}:\d{2}:\d{2}$/.test(s||''))return null;const [h,m,x]=s.split(':').map(Number);return midnight(k)+(h*3600+m*60+x)*1000}
 function validDate(k){return /^\d{8}$/.test(k||'')}
 function activeService(service,k){if(!schedule||!validDate(k))return false;const ex=schedule.exceptions.find(e=>e.service_id===service&&e.date===k);if(ex)return String(ex.exception_type)==='1';let weekday=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][new Date(utcDay(k)).getUTCDay()];return schedule.calendar.some(c=>c.service_id===service&&k>=c.start_date&&k<=c.end_date&&String(c[weekday])==='1')}
@@ -40,6 +40,7 @@ function buildGeometry(s){
 }
 function setSchedule(s){if(!validSchedule(s))throw Error('Worker schedule unavailable');let g=buildGeometry(s);schedule=s;geometry=g;scheduleError='';try{localStorage.setItem('ravinia-live-schedule-v4',JSON.stringify(s))}catch(e){}}
 try{let saved=JSON.parse(localStorage.getItem('ravinia-live-schedule-v4')||'null');if(validSchedule(saved))setSchedule(saved)}catch(e){}
+if(!schedule&&window.RAVINIA_BUNDLED_SCHEDULE){try{setSchedule(window.RAVINIA_BUNDLED_SCHEDULE)}catch(e){scheduleError='Bundled schedule unavailable'}}
 async function get(path){let ctrl=typeof AbortController!=='undefined'?new AbortController():null,timer=ctrl?setTimeout(()=>ctrl.abort(),20000):null;try{let res=await fetch(API+path,{cache:'no-store',...(ctrl?{signal:ctrl.signal}:{})});if(!res.ok)throw Error('HTTP '+res.status);return await res.json()}finally{if(timer)clearTimeout(timer)}}
 async function loadSchedule(){if(scheduleBusy)return;scheduleBusy=true;try{setSchedule(await get('/schedule'))}catch(e){scheduleError='Schedule unavailable: '+e.message}finally{scheduleBusy=false;render()}}
 async function loadLive(){if(liveBusy)return;liveBusy=true;try{let data=await get('/live');if(!data||data.version!==4||!data.feeds)throw Error('Deploy Worker v4 first');live=data;lastPoll=now();lastPollError='';updateSpeed()}catch(e){lastPollError=e.message}finally{liveBusy=false;render()}}
@@ -82,7 +83,7 @@ function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locat
 function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir));return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
 function label(t){return t.stopsHere?'Stops here':'Passes through'}
 function countdown(t){if(t.time==null)return 'ETA unavailable';let n=Math.ceil((t.time-now())/60000);return n<=0?'Due now':n+' min'}
-function arrivalCard(s,dir){let a=approaching(s,dir),t=a[0];let title=dir===-1?'← NORTHBOUND':'SOUTHBOUND →', color=dir===-1?'north':'south';let html='<article class="panel"><div class="meta '+color+'">'+title+'</div>';if(!t)return html+'<h2>No upcoming train data</h2></article>';html+='<div class="big">'+esc(countdown(t))+'</div><div>Train '+esc(t.id)+' · '+label(t)+'</div><small>'+esc(t.source)+(t.time!=null?' · '+fmt(t.time):'')+'</small>'+(t.sched!=null?'<small class="adultonly" style="display:block">Scheduled '+(t.stopsHere?'':'pass ~')+fmt(t.sched)+'</small>':'');let next=a.find(q=>q.stopsHere!==t.stopsHere)||a[1];if(next)html+='<hr><div>Train '+esc(next.id)+' · '+label(next)+' · '+esc(countdown(next))+'</div><small>'+esc(next.source)+'</small>';return html+'</article>'}
+function arrivalCard(s,dir,a){let t=a[0];let title=dir===-1?'← NORTHBOUND':'SOUTHBOUND →', color=dir===-1?'north':'south';let html='<article class="panel"><div class="meta '+color+'">'+title+'</div>';if(!t)return html+'<h2>No upcoming train data</h2></article>';html+='<div class="big">'+esc(countdown(t))+'</div><div>Train '+esc(t.id)+' · '+label(t)+'</div><small>'+esc(t.source)+(t.time!=null?' · '+fmt(t.time):'')+'</small>'+(t.sched!=null?'<small class="adultonly" style="display:block">Scheduled '+(t.stopsHere?'':'pass ~')+fmt(t.sched)+'</small>':'');let next=a.find(q=>q.stopsHere!==t.stopsHere)||a[1];if(next)html+='<hr><div>Train '+esc(next.id)+' · '+label(next)+' · '+esc(countdown(next))+'</div><small>'+esc(next.source)+'</small>';return html+'</article>'}
 function commuteTrips(sid,dir){if(!schedule)return [];const from=dir===-1?'OTC':sid,to=dir===-1?sid:'OTC',today=dateKey(now()),out=[];
  for(let offset of [-1,0,1,2]){let k=addDay(today,offset);for(let [id,trip] of Object.entries(schedule.trips)){if(direction(trip)!==dir||!activeService(trip.service,k))continue;let i=trip.stops.findIndex(r=>r[0]===from),j=trip.stops.findIndex(r=>r[0]===to);if(i<0||j<=i)continue;let a=trip.stops[i],b=trip.stops[j];if(Number(a[3])===1||Number(b[4])===1)continue;let dep=scheduled(a,k,'departure'),arr=scheduled(b,k,'arrival');if(dep==null||arr==null||arr<dep)continue;let u=updateFor(id,k),cancel=cancelled(u)||skipped(u,from)||skipped(u,to);let pd=eventTime(u,a,k,'departure'),pa=eventTime(u,b,k,'arrival');if((pd==null?dep:pd)<now())continue;out.push({id:trainNo(id),dep,arr,pd,pa,cancel})}}
  return out.sort((a,b)=>(a.pd==null?a.dep:a.pd)-(b.pd==null?b.dep:b.pd)).slice(0,5)
@@ -102,13 +103,13 @@ render=function(){
  let pos=feedFresh('positions'),pred=feedFresh('tripupdates');
  $('status').textContent=!schedule?'LIVE SETUP · LOADING SCHEDULE':pos&&pred?'LIVE GPS + PREDICTIONS':pos?'LIVE GPS · SCHEDULE FALLBACK':pred?'LIVE PREDICTIONS · GPS UNAVAILABLE':'SCHEDULE ONLY · LIVE FEED UNAVAILABLE';
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;
- $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?clockDate.format(new Date(schedule.checkedAt)):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
+ $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
  alertBox.textContent=alertsHtml();
  if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Waiting for official schedule from Worker v4.';else{$('cards').innerHTML='<article class="panel"><h2>Waiting for official schedule</h2><p>Deploy Worker v4 to enable live tracking.</p></article>';svg()}$('lesson').textContent='';return}
  active=buildActive();trains=active;
  if(p.mode==='commute'){commuteLive();return}
- svg();$('cards').innerHTML=arrivalCard(s,-1)+arrivalCard(s,1);
- let all=approaching(s,-1).concat(approaching(s,1)).filter(t=>t.time!=null).sort((a,b)=>a.time-b.time),nearest=all[0];
+ svg();const north=approaching(s,-1),south=approaching(s,1);$('cards').innerHTML=arrivalCard(s,-1,north)+arrivalCard(s,1,south);
+ let all=north.concat(south).filter(t=>t.time!=null).sort((a,b)=>a.time-b.time),nearest=all[0];
  $('lesson').textContent=nearest?({en:'Next train: ',he:'הרכבת הבאה: ',es:'Próximo tren: '}[p.language]||'')+countdown(nearest):'';
  liveNotify(s,all);
 };
@@ -117,5 +118,5 @@ const gps=document.createElement('button');gps.textContent='Use my GPS location'
 const segment=$('segment');segment.parentElement.appendChild(gps);
 gps.onclick=()=>{if(!geometry||!navigator.geolocation){alert('GPS or route geometry unavailable.');return}gps.disabled=true;navigator.geolocation.getCurrentPosition(q=>{gps.disabled=false;let z=geometry.project(q.coords.latitude,q.coords.longitude);if(!z||z.error>2){alert('This location is more than two miles from the UP-N railway.');return}let x=geometry.toX(z.mile),i=stations.findIndex((st,j)=>j<stations.length-1&&x>=st.x&&x<=stations[j+1].x);if(i<0)return;$('segment').value=String(i);$('fraction').value=String(Math.round((x-stations[i].x)/(stations[i+1].x-stations[i].x)*100));alert('Nearest rail point selected. Enter a name and save. GPS is not sent to the server.')},()=>{gps.disabled=false;alert('Location permission or GPS unavailable.')},{enableHighAccuracy:false,timeout:12000,maximumAge:30000})};
 const requestedMode=new URLSearchParams(location.search).get('mode');mode(['adult','commute','wood','model'].includes(requestedMode)?requestedMode:p.mode);
-loadSchedule().then(loadLive);setInterval(loadLive,30000);setInterval(loadSchedule,30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&now()-lastPoll>30000)loadLive()});
+loadSchedule();loadLive();setInterval(loadLive,30000);setInterval(loadSchedule,30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&now()-lastPoll>30000)loadLive()});
 })();
