@@ -1,0 +1,121 @@
+/* Ravinia Railway live preview v6. Loaded only when live=1. */
+(function(){
+'use strict';
+if(new URLSearchParams(location.search).get('live')!=='1')return;
+const API='https://ravinia-railway.cubland.workers.dev';
+const mapIds=['KENOSHA','WINTHROP','ZION','WAUKEGAN','NCHICAGO','GRTLAKES','LAKEBLUFF','LKFOREST','FTSHERIDAN','HIGHWOOD','HIGHLANDPK','RAVINIA','BRAESIDE','GLENCOE','HUBARDWOOD','WINNETKA','INDIANHILL','KENILWORTH','WILMETTE','CENTRALST','EVANSTON','MAINST','ROGERPK','PETERSON','RAVENSWOOD','CLYBOURN','OTC'];
+const idFor=Object.fromEntries(stations.map((s,i)=>[s.id,mapIds[i]]));
+const TZ='America/Chicago';
+const dateFmt=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const clockDate=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const dayFmt=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short'});
+let schedule=null, geometry=null, live=null, lastPollError='', scheduleError='', active=[], liveBusy=false, scheduleBusy=false, lastPoll=0;
+const history=new Map(), speedByKey=new Map(), previousEta=new Map();
+function parts(t){return Object.fromEntries(dateFmt.formatToParts(new Date(t)).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]))}
+function dateKey(t){const q=parts(t);return String(q.year)+String(q.month).padStart(2,'0')+String(q.day).padStart(2,'0')}
+function utcDay(k){return Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8))}
+function addDay(k,n){return new Date(utcDay(k)+n*86400000).toISOString().slice(0,10).replace(/-/g,'')}
+function midnight(k){const noon=utcDay(k)+18*3600000,q=parts(noon),offset=Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute,q.second)-noon;return utcDay(k)-offset}
+function stamp(k,s){if(!/^\d{1,3}:\d{2}:\d{2}$/.test(s||''))return null;const [h,m,x]=s.split(':').map(Number);return midnight(k)+(h*3600+m*60+x)*1000}
+function validDate(k){return /^\d{8}$/.test(k||'')}
+function activeService(service,k){if(!schedule||!validDate(k))return false;const ex=schedule.exceptions.find(e=>e.service_id===service&&e.date===k);if(ex)return String(ex.exception_type)==='1';let weekday=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][new Date(utcDay(k)).getUTCDay()];return schedule.calendar.some(c=>c.service_id===service&&k>=c.start_date&&k<=c.end_date&&String(c[weekday])==='1')}
+function trainNo(id){const m=/^UP-N_UN(\d+)_/.exec(id||'');return m?m[1]:'?'}
+function fresh(ts,limit=150){return Number.isFinite(ts)&&ts>0&&now()/1000-ts<=limit&&now()/1000-ts>=-30}
+function feedFresh(name){const f=live&&live.feeds&&live.feeds[name];return !!(f&&f.ok&&f.incrementality===0&&fresh(f.timestamp,name==='alerts'?300:150))}
+function validLive(){return live&&live.version===4&&live.feeds}
+function dateLabel(ts){return ts?clockDate.format(new Date(ts*1000)):'unavailable'}
+function validSchedule(s){return s&&s.version===4&&s.trips&&s.stops&&s.stops.RAVINIA&&s.stops.OTC&&s.shapes&&Array.isArray(s.calendar)&&Array.isArray(s.exceptions)}
+function xy(lat,lon){return [lon*69.093*Math.cos(42.2*Math.PI/180),lat*69.093]}
+function buildGeometry(s){
+ let path=s.shapes['UP-N_IB_1']||Object.values(s.shapes)[0];if(!Array.isArray(path)||path.length<2)throw Error('No route shape');
+ if(path[0][0]<path[path.length-1][0])path=path.slice().reverse();
+ let pts=path.map(q=>xy(q[0],q[1])),dist=[0];
+ for(let i=1;i<pts.length;i++)dist.push(dist[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+ function project(lat,lon){if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;let q=xy(lat,lon),best=null;for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;if(!l)continue;let f=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l)),error=Math.hypot(q[0]-a[0]-f*dx,q[1]-a[1]-f*dy);if(!best||error<best.error)best={mile:dist[i-1]+f*(dist[i]-dist[i-1]),error}}return best}
+ let stopMiles={};for(let [id,q] of Object.entries(s.stops)){let z=project(q.lat,q.lon);if(z)stopMiles[id]=z.mile}
+ let anchors=stations.map((st,i)=>({x:st.x,mile:stopMiles[mapIds[i]]})).filter(a=>Number.isFinite(a.mile));
+ if(anchors.length<2||anchors.some((a,i)=>i&&a.mile<=anchors[i-1].mile))throw Error('Station geometry mismatch');
+ function interp(v,from,to){if(v<=anchors[0][from])return anchors[0][to];for(let i=1;i<anchors.length;i++){const a=anchors[i-1],b=anchors[i];if(v<=b[from])return a[to]+(b[to]-a[to])*(v-a[from])/(b[from]-a[from])}return anchors[anchors.length-1][to]}
+ return {project,stopMiles,toX:m=>interp(m,'mile','x'),toMile:x=>interp(x,'x','mile')};
+}
+function setSchedule(s){if(!validSchedule(s))throw Error('Worker schedule unavailable');let g=buildGeometry(s);schedule=s;geometry=g;scheduleError='';try{localStorage.setItem('ravinia-live-schedule-v4',JSON.stringify(s))}catch(e){}}
+try{let saved=JSON.parse(localStorage.getItem('ravinia-live-schedule-v4')||'null');if(validSchedule(saved))setSchedule(saved)}catch(e){}
+async function get(path){let ctrl=typeof AbortController!=='undefined'?new AbortController():null,timer=ctrl?setTimeout(()=>ctrl.abort(),20000):null;try{let res=await fetch(API+path,{cache:'no-store',...(ctrl?{signal:ctrl.signal}:{})});if(!res.ok)throw Error('HTTP '+res.status);return await res.json()}finally{if(timer)clearTimeout(timer)}}
+async function loadSchedule(){if(scheduleBusy)return;scheduleBusy=true;try{setSchedule(await get('/schedule'))}catch(e){scheduleError='Schedule unavailable: '+e.message}finally{scheduleBusy=false;render()}}
+async function loadLive(){if(liveBusy)return;liveBusy=true;try{let data=await get('/live');if(!data||data.version!==4||!data.feeds)throw Error('Deploy Worker v4 first');live=data;lastPoll=now();lastPollError='';updateSpeed()}catch(e){lastPollError=e.message}finally{liveBusy=false;render()}}
+function keyFor(t){return (t.tripId||'')+'|'+(t.startDate||'')+'|'+(t.vehicleId||'')}
+function updateSpeed(){if(!geometry||!feedFresh('positions'))return;const seen=new Set();for(let t of live.trains||[]){if(!fresh(t.timestamp,150))continue;let z=geometry.project(t.latitude,t.longitude);if(!z||z.error>.5)continue;let key=keyFor(t),old=history.get(key);seen.add(key);if(old&&t.timestamp>old.timestamp){let dt=t.timestamp-old.timestamp,spd=Math.abs(z.mile-old.mile)*3600/dt;if(dt>=8&&dt<=180&&spd<=90)speedByKey.set(key,{speed:spd,ts:t.timestamp});else speedByKey.delete(key)}if(!old||t.timestamp>old.timestamp)history.set(key,{mile:z.mile,timestamp:t.timestamp})}for(let k of history.keys())if(!seen.has(k)){history.delete(k);speedByKey.delete(k)}}
+function updateFor(id,k){if(!feedFresh('tripupdates'))return null;let list=(live.trips||[]).filter(t=>t.tripId===id);let found=list.find(t=>t.startDate===k);if(!found&&k===dateKey(now())&&list.length===1&&!list[0].startDate)found=list[0];return found||null}
+function cancelled(u){return u&&(u.relationship===3||u.relationship===7)}
+function stopUpdate(u,id){return u&&u.stops&&u.stops.find(s=>s.stopId===id)}
+function skipped(u,id){let s=stopUpdate(u,id);return !!(s&&s.relationship===1)}
+function scheduled(row,k,kind){return stamp(k,kind==='departure'?(row[2]||row[1]):(row[1]||row[2]))}
+function eventTime(u,row,k,kind){let s=stopUpdate(u,row[0]);if(!s||s.relationship===1||s.relationship===2)return null;let ev=s[kind],base=scheduled(row,k,kind);if(ev&&Number.isFinite(ev.time)&&ev.time>0)return ev.time*1000;if(ev&&Number.isFinite(ev.delay)&&base!=null)return base+ev.delay*1000;return null}
+function arrTime(u,row,k){let a=eventTime(u,row,k,'arrival');if(a!=null)return {time:a,source:'Live arrival prediction'};let d=eventTime(u,row,k,'departure');return d==null?null:{time:d,source:'Live departure prediction'} }
+function direction(t){return t.direction===1?1:t.direction===0?-1:null}
+function rowsWithMiles(trip){return trip.stops.map(r=>({row:r,mile:geometry.stopMiles[r[0]]})).filter(q=>Number.isFinite(q.mile))}
+function tripSpan(trip,m){let rows=rowsWithMiles(trip);if(rows.length<2)return false;return m>=Math.min(rows[0].mile,rows[rows.length-1].mile)-.015&&m<=Math.max(rows[0].mile,rows[rows.length-1].mile)+.015}
+function bracket(trip,m){let r=rowsWithMiles(trip);for(let i=1;i<r.length;i++){let a=r[i-1],b=r[i];if(m>=Math.min(a.mile,b.mile)&&m<=Math.max(a.mile,b.mile)&&Math.abs(b.mile-a.mile)>.0001)return {a,b,f:(m-a.mile)/(b.mile-a.mile)}}return null}
+function scheduledPass(trip,k,m){let b=bracket(trip,m);if(!b)return null;let a=scheduled(b.a.row,k,'departure'),z=scheduled(b.b.row,k,'arrival');return a!=null&&z!=null&&z>=a?a+(z-a)*b.f:null}
+function locationTarget(s){let sid=idFor[s.id];return {sid:sid||null,mile:sid?geometry.stopMiles[sid]:geometry.toMile(s.x)}}
+function trainEstimate(t,target){
+ const {trip,k,u,mile,dir}=t;if(cancelled(u)||!tripSpan(trip,target.mile)||(target.mile-mile)*dir<-.10)return null;
+ let row=target.sid&&trip.stops.find(r=>r[0]===target.sid),stopsHere=!!(row&&!skipped(u,target.sid));
+ let sched=row?scheduled(row,k,'arrival'):scheduledPass(trip,k,target.mile);
+ if(stopsHere){let a=arrTime(u,row,k);if(a&&a.time>=now()-60000)return {...a,sched,stopsHere};}
+ // For a pass-through or a stop lacking a direct prediction, use actual GPS and a
+ // predicted downstream stop. Do not extrapolate beyond the train's route.
+ let distance=(target.mile-mile)*dir;
+ if(distance>=-.015){
+  let candidates=rowsWithMiles(trip).filter(q=>(q.mile-target.mile)*dir>.02&&(q.mile-mile)*dir>.05&&!skipped(u,q.row[0]));
+  for(let q of candidates){let a=arrTime(u,q.row,k);if(!a||a.time<=now())continue;let total=(q.mile-mile)*dir;if(total>20)break;let time=t.timestamp*1000+(a.time-t.timestamp*1000)*Math.max(0,distance)/total;if(time>=now()-15000&&time<=a.time)return {time,sched,stopsHere,source:stopsHere?'GPS + downstream estimate':'Estimated pass · GPS + prediction'};break}
+  let speed=t.speed;if(Number.isFinite(speed)&&speed>=10&&speed<=85&&distance<=3){let time=t.timestamp*1000+Math.max(0,distance)/speed*3600000;if(time>=now()-15000&&time<=now()+10*60000)return {time,sched,stopsHere,source:stopsHere?'GPS arrival estimate':'Estimated pass · GPS speed'}}
+ }
+ if(sched!=null&&sched>=now())return {time:sched,sched,stopsHere,source:stopsHere?'Scheduled only':'Scheduled pass estimate'};
+ return {time:null,sched,stopsHere,source:'Approaching · ETA unavailable'};
+}
+function buildActive(){if(!schedule||!geometry||!feedFresh('positions'))return [];let out=[];for(let v of live.trains||[]){let trip=schedule.trips[v.tripId];if(!trip||!fresh(v.timestamp,150))continue;let dir=direction(trip),k=v.startDate;if(!dir||!validDate(k))continue;let u=updateFor(v.tripId,k);if(cancelled(u))continue;let z=geometry.project(v.latitude,v.longitude);if(!z||z.error>.5)continue;let measured=speedByKey.get(keyFor(v)),speed=Number.isFinite(v.speedMph)&&v.speedMph>=0&&v.speedMph<=90?v.speedMph:measured&&fresh(measured.ts)?measured.speed:null;
+ out.push({...v,id:trainNo(v.tripId),key:keyFor(v),trip,k,u,dir,mile:z.mile,pos:geometry.toX(z.mile),speed,source:'Live GPS'});}
+ return out
+}
+function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locationTarget(s),out=[],today=dateKey(now());for(let k of [addDay(today,-1),today,addDay(today,1)])for(let [id,trip] of Object.entries(schedule.trips)){if(direction(trip)!==dir||!activeService(trip.service,k)||!tripSpan(trip,target.mile))continue;let u=updateFor(id,k);if(cancelled(u)||active.some(t=>t.tripId===id&&t.k===k))continue;let row=target.sid&&trip.stops.find(r=>r[0]===target.sid),stopsHere=!!(row&&!skipped(u,target.sid)),sched=row?scheduled(row,k,'arrival'):scheduledPass(trip,k,target.mile);if(sched==null)continue;let pred=stopsHere?arrTime(u,row,k):null,time=pred?pred.time:sched;if(time<now()-10000||time>now()+8*3600000)continue;out.push({id:trainNo(id),tripId:id,k,key:id+'|'+k,dir,time,sched,stopsHere,source:pred?pred.source:stopsHere?'Scheduled only':'Scheduled pass estimate',livePrediction:!!pred})}return out.sort((a,b)=>a.time-b.time)}
+function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir));return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
+function label(t){return t.stopsHere?'Stops here':'Passes through'}
+function countdown(t){if(t.time==null)return 'ETA unavailable';let n=Math.ceil((t.time-now())/60000);return n<=0?'Due now':n+' min'}
+function arrivalCard(s,dir){let a=approaching(s,dir),t=a[0];let title=dir===-1?'← NORTHBOUND':'SOUTHBOUND →', color=dir===-1?'north':'south';let html='<article class="panel"><div class="meta '+color+'">'+title+'</div>';if(!t)return html+'<h2>No upcoming train data</h2></article>';html+='<div class="big">'+esc(countdown(t))+'</div><div>Train '+esc(t.id)+' · '+label(t)+'</div><small>'+esc(t.source)+(t.time!=null?' · '+fmt(t.time):'')+'</small>'+(t.sched!=null?'<small class="adultonly" style="display:block">Scheduled '+(t.stopsHere?'':'pass ~')+fmt(t.sched)+'</small>':'');let next=a.find(q=>q.stopsHere!==t.stopsHere)||a[1];if(next)html+='<hr><div>Train '+esc(next.id)+' · '+label(next)+' · '+esc(countdown(next))+'</div><small>'+esc(next.source)+'</small>';return html+'</article>'}
+function commuteTrips(sid,dir){if(!schedule)return [];const from=dir===-1?'OTC':sid,to=dir===-1?sid:'OTC',today=dateKey(now()),out=[];
+ for(let offset of [-1,0,1,2]){let k=addDay(today,offset);for(let [id,trip] of Object.entries(schedule.trips)){if(direction(trip)!==dir||!activeService(trip.service,k))continue;let i=trip.stops.findIndex(r=>r[0]===from),j=trip.stops.findIndex(r=>r[0]===to);if(i<0||j<=i)continue;let a=trip.stops[i],b=trip.stops[j];if(Number(a[3])===1||Number(b[4])===1)continue;let dep=scheduled(a,k,'departure'),arr=scheduled(b,k,'arrival');if(dep==null||arr==null||arr<dep)continue;let u=updateFor(id,k),cancel=cancelled(u)||skipped(u,from)||skipped(u,to);let pd=eventTime(u,a,k,'departure'),pa=eventTime(u,b,k,'arrival');if((pd==null?dep:pd)<now())continue;out.push({id:trainNo(id),dep,arr,pd,pa,cancel})}}
+ return out.sort((a,b)=>(a.pd==null?a.dep:a.pd)-(b.pd==null?b.dep:b.pd)).slice(0,5)
+}
+function commuteLive(){let alt=$('alternatives').checked;$('commuteStation').hidden=!alt;let sid=alt?['RAVINIA','BRAESIDE','HIGHLANDPK'][Number($('commuteStation').value)-2]||'RAVINIA':'RAVINIA',name=sid==='HIGHLANDPK'?'Highland Park':sid==='BRAESIDE'?'Braeside':'Ravinia';
+ function table(dir){let rows=commuteTrips(sid,dir).map(t=>{let delta=t.pd==null?null:Math.round((t.pd-t.dep)/60000),status=t.cancel?'Canceled / skipped':delta==null?'Scheduled':delta===0?'On time':delta>0?'+'+delta+' min':delta+' min';return '<tr><td><strong>'+fmt(t.dep)+'</strong><small class="commute-id">Train '+esc(t.id)+' · '+dayFmt.format(t.dep)+'</small></td><td>'+(t.cancel?'—':t.pd==null?'—':fmt(t.pd))+'</td><td>'+(t.cancel?'—':fmt(t.pa==null?t.arr:t.pa)+(t.pa==null?'<small class="commute-id">Scheduled</small>':'<small class="commute-id">Predicted</small>'))+'</td><td class="muted">'+esc(status)+'</td></tr>'}).join('');
+ return '<article class="commute-panel"><div class="meta '+(dir===-1?'north':'south')+'">'+(dir===-1?'← NORTHBOUND':'SOUTHBOUND →')+'</div><h2>'+(dir===-1?'Ogilvie → '+name:name+' → Ogilvie')+'</h2><table><thead><tr><th>Scheduled</th><th>Predicted</th><th>Arrival</th><th>Status</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">No upcoming trips in available schedule.</td></tr>')+'</tbody></table></article>'}
+ $('departures').innerHTML='<div class="meta commute-warning">'+(feedFresh('tripupdates')?'SCHEDULE + LIVE PREDICTIONS WHERE PROVIDED':'SCHEDULE ONLY · LIVE PREDICTIONS UNAVAILABLE')+'</div><div class="commute-grid">'+table(-1)+table(1)+'</div>';
+}
+function alertsHtml(){if(!feedFresh('alerts'))return 'Service alerts unavailable';let t=now()/1000,list=(live.alerts||[]).filter(a=>!a.periods.length||a.periods.some(p=>(p.start==null||p.start<=t)&&(p.end==null||p.end>=t)));if(!list.length)return 'No active UP-N alerts in feed';return list.map(a=>{let h=a.header.find(x=>x.language==='en')||a.header[0],d=a.description.find(x=>x.language==='en')||a.description[0];return [h&&h.text,d&&d.text].filter(Boolean).join(' — ')}).filter(Boolean).join(' • ')}
+const alertBox=document.createElement('div');alertBox.id='liveAlerts';alertBox.className='meta';alertBox.style.cssText='font-size:11px;margin-top:4px;max-height:4em;overflow:auto';$('note').after(alertBox);
+function detailLive(id){let t=active.find(t=>t.id===id);if(!t)return;if(document.body.classList.contains('kids')){sound(true);return}let e=trainEstimate(t,locationTarget(point()));let stops=t.trip.stops.map(r=>schedule.stops[r[0]]?.name||r[0]).join(' → ');$('detailTitle').textContent='Train '+id+' · '+t.trip.destination;$('detailBody').innerHTML='<p>Direction: '+(t.dir===-1?'Northbound':'Southbound')+'</p><p>GPS reported: '+esc(dateLabel(t.timestamp))+'</p><p>Speed: '+(t.speed==null?'Not available':Math.round(t.speed)+' mph'+(t.speedMph==null?' (estimated from successive GPS positions)':''))+'</p><p>Observation point: '+(e?esc(label(e)+' · '+(e.time==null?'ETA unavailable':fmt(e.time))+' · '+e.source):'Not approaching this point')+'</p><p>Scheduled stopping pattern: '+esc(stops)+'</p>';$('details').showModal()}
+detail=detailLive;commute=commuteLive;$('alternatives').onchange=commuteLive;$('commuteStation').onchange=commuteLive;
+function liveNotify(s,all){if((!p.chime&&!p.voice)||quiet())return;let levels=p.alerts.split(',').map(Number).filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);for(let t of all.filter(t=>t.livePrediction&&t.time!=null)){let n=(t.time-now())/60000,k=s.id+'|'+t.key,old=previousEta.get(k);previousEta.set(k,n);let level=levels.find(v=>n<=v&&n>=v-.35&&(old==null||old>v||n>=v-.08)&&!announced.has(k+':'+v));if(level==null)continue;announced.add(k+':'+level);if(p.chime)sound(false);if(p.voice&&'speechSynthesis'in window){let phrases=p.language==='he'?(level?'רכבת בעוד '+level+' דקות':'רכבת צפויה עכשיו'):p.language==='es'?(level?'Tren en '+level+' minutos':'Tren esperado ahora'):(level?'Train expected in '+level+' minutes':'Train expected now');let u=new SpeechSynthesisUtterance(phrases);u.lang=p.language==='he'?'he-IL':p.language==='es'?'es-US':'en-US';speechSynthesis.speak(u)}}if(previousEta.size>500)previousEta.clear();if(announced.size>1000)announced.clear()}
+render=function(){
+ let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
+ let pos=feedFresh('positions'),pred=feedFresh('tripupdates');
+ $('status').textContent=!schedule?'LIVE SETUP · LOADING SCHEDULE':pos&&pred?'LIVE GPS + PREDICTIONS':pos?'LIVE GPS · SCHEDULE FALLBACK':pred?'LIVE PREDICTIONS · GPS UNAVAILABLE':'SCHEDULE ONLY · LIVE FEED UNAVAILABLE';
+ let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;
+ $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?clockDate.format(new Date(schedule.checkedAt)):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
+ alertBox.textContent=alertsHtml();
+ if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Waiting for official schedule from Worker v4.';else{$('cards').innerHTML='<article class="panel"><h2>Waiting for official schedule</h2><p>Deploy Worker v4 to enable live tracking.</p></article>';svg()}$('lesson').textContent='';return}
+ active=buildActive();trains=active;
+ if(p.mode==='commute'){commuteLive();return}
+ svg();$('cards').innerHTML=arrivalCard(s,-1)+arrivalCard(s,1);
+ let all=approaching(s,-1).concat(approaching(s,1)).filter(t=>t.time!=null).sort((a,b)=>a.time-b.time),nearest=all[0];
+ $('lesson').textContent=nearest?({en:'Next train: ',he:'הרכבת הבאה: ',es:'Próximo tren: '}[p.language]||'')+countdown(nearest):'';
+ liveNotify(s,all);
+};
+// Optional private GPS-based observation point, never transmitted to the server.
+const gps=document.createElement('button');gps.textContent='Use my GPS location';gps.type='button';
+const segment=$('segment');segment.parentElement.appendChild(gps);
+gps.onclick=()=>{if(!geometry||!navigator.geolocation){alert('GPS or route geometry unavailable.');return}gps.disabled=true;navigator.geolocation.getCurrentPosition(q=>{gps.disabled=false;let z=geometry.project(q.coords.latitude,q.coords.longitude);if(!z||z.error>2){alert('This location is more than two miles from the UP-N railway.');return}let x=geometry.toX(z.mile),i=stations.findIndex((st,j)=>j<stations.length-1&&x>=st.x&&x<=stations[j+1].x);if(i<0)return;$('segment').value=String(i);$('fraction').value=String(Math.round((x-stations[i].x)/(stations[i+1].x-stations[i].x)*100));alert('Nearest rail point selected. Enter a name and save. GPS is not sent to the server.')},()=>{gps.disabled=false;alert('Location permission or GPS unavailable.')},{enableHighAccuracy:false,timeout:12000,maximumAge:30000})};
+const requestedMode=new URLSearchParams(location.search).get('mode');mode(['adult','commute','wood','model'].includes(requestedMode)?requestedMode:p.mode);
+loadSchedule().then(loadLive);setInterval(loadLive,30000);setInterval(loadSchedule,30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&now()-lastPoll>30000)loadLive()});
+})();
