@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2EBDD"><meta name="referrer" content="no-referrer"><title>Personal Photo Gallery · Ambient</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#F2EBDD;color:#38332D;font-family:Georgia,serif}#stage{position:fixed;inset:0;display:grid;place-items:center}#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .7s ease;pointer-events:none}#stage img.active{opacity:1}#status{z-index:1;text-align:center;padding:24px;line-height:1.5}#panel{position:fixed;z-index:3;bottom:0;left:0;right:0;background:#F2EBDD;padding:18px 24px;border-top:1px solid #96632F;box-shadow:0 -6px 30px #0002;max-height:90vh;overflow:auto}#panel[hidden],#explore[hidden],#status[hidden]{display:none}button,input,select{font:16px Arial,sans-serif;padding:10px;border:1px solid #96632F;border-radius:5px;background:#fff8;color:#38332D}button{cursor:pointer}label{display:block;margin:8px 0}input[type=password]{width:min(100%,540px)}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}h1{font-weight:400;margin:0 0 8px}#message{font:14px Arial,sans-serif;color:#795328;line-height:1.5}#explore{position:fixed;inset:0;z-index:4;background:#171717}#scroller{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#detail{display:block;object-fit:contain;width:100%;height:100%;transform-origin:center;pointer-events:none;-webkit-user-drag:none}#tools{position:absolute;top:10px;right:10px;display:flex;gap:5px;background:#F2EBDD;padding:5px;border-radius:5px}a{color:#96632F}@media(prefers-reduced-motion:reduce){#stage img{transition:none}}
+*{box-sizing:border-box}body{margin:0;background:#F2EBDD;color:#38332D;font-family:Georgia,serif}#stage{position:fixed;inset:0;display:grid;place-items:center;touch-action:manipulation}#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .7s ease;pointer-events:none}#stage img.active{opacity:1}#status{z-index:1;text-align:center;padding:24px;line-height:1.5}#panel{position:fixed;z-index:3;bottom:0;left:0;right:0;background:#F2EBDD;padding:18px 24px;border-top:1px solid #96632F;box-shadow:0 -6px 30px #0002;max-height:90vh;overflow:auto}#panel[hidden],#explore[hidden],#status[hidden]{display:none}button,input,select{font:16px Arial,sans-serif;padding:10px;border:1px solid #96632F;border-radius:5px;background:#fff8;color:#38332D}button{cursor:pointer}label{display:block;margin:8px 0}input[type=password]{width:min(100%,540px)}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}h1{font-weight:400;margin:0 0 8px}#message{font:14px Arial,sans-serif;color:#795328;line-height:1.5}#explore{position:fixed;inset:0;z-index:4;background:#171717}#scroller{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#detail{display:block;object-fit:contain;width:100%;height:100%;transform-origin:center;pointer-events:none;-webkit-user-drag:none}#tools{position:absolute;top:10px;right:10px;display:flex;gap:5px;background:#F2EBDD;padding:5px;border-radius:5px}a{color:#96632F}@media(prefers-reduced-motion:reduce){#stage img{transition:none}}
 </style></head><body>
 <main id="stage" aria-label="Photo slideshow"><img alt="" referrerpolicy="no-referrer"><img alt="" referrerpolicy="no-referrer"><div id="status" role="status">Personal Photo Gallery</div></main>
 <section id="panel" hidden><h1>Personal Photo Gallery</h1><div id="message" role="status"></div><div class="controls"><button id="next">Next photo</button><button id="pause">Pause</button><button id="zoom">Explore image</button><button id="refresh">Refresh album</button><label>Interval <select id="interval"><option value="15">15 sec</option><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></label><button id="close">Close</button></div>
@@ -25,7 +25,31 @@ function openPanel(){clearTimeout(timer);$('panel').hidden=false}
 function closePanel(){$('panel').hidden=true;schedule()}
 function retryAfter(ms){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>sync(false),ms)}
 async function sync(connecting=false){if(syncing||!token)return;syncing=true;const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),25000);try{const res=await fetch(endpoint,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal});if(!res.ok)throw Error(res.status===401?'Access token rejected': 'Connection returned '+res.status);const data=await res.json();const list=[...new Map((Array.isArray(data.photos)?data.photos:[]).filter(p=>p&&typeof p.url==='string'&&/^https:\/\/lh3\.googleusercontent\.com\/pw\/[A-Za-z0-9_-]+=w1920-h1200$/.test(p.url)).map(p=>[p.url,p])).values()];if(!list.length)throw Error('No photos found');photos=list;refill();$('message').textContent=photos.length+' photos found · Updated '+new Date().toLocaleTimeString();if(connecting){const saved=store(key,token);$('token').value='';$('setup').open=false;if(saved)closePanel();else $('message').textContent+=' · Browser storage unavailable; token must be re-entered after restart.'}if(!current||!photos.some(p=>p.url===current.url)){await next()}else{prime();schedule()}retryAfter(3600000)}catch(err){$('message').textContent='Album refresh failed: '+err.message;if(!current){$('status').textContent='Album unavailable — check connection settings';$('setup').open=true;openPanel()}retryAfter(300000)}finally{clearTimeout(timeout);syncing=false}}
-let start;stage.addEventListener('pointerdown',e=>start=[e.clientX,e.clientY]);stage.addEventListener('pointercancel',()=>start=null);stage.addEventListener('pointerup',e=>{if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<12)openPanel();start=null});
+// Single tap opens controls; double tap advances without showing controls.
+const tapWindow=320,tapSlop=32;
+let start=null,lastTap=null,tapTimer=null;
+function clearTap(){clearTimeout(tapTimer);tapTimer=null;lastTap=null}
+stage.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0){start=null;clearTap();return}
+  if(lastTap){clearTimeout(tapTimer);tapTimer=null}
+  start={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()};
+});
+stage.addEventListener('pointermove',e=>{
+  if(start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>=12){start=null;clearTap()}
+});
+stage.addEventListener('pointercancel',()=>{start=null;clearTap()});
+stage.addEventListener('pointerleave',()=>{if(start){start=null;clearTap()}});
+stage.addEventListener('pointerup',e=>{
+  const s=start;start=null;
+  if(!s||s.id!==e.pointerId||Math.hypot(e.clientX-s.x,e.clientY-s.y)>=12||performance.now()-s.time>500){clearTap();return}
+  if(!$('panel').hidden||!$('explore').hidden){clearTap();return}
+  const now=performance.now();
+  if(lastTap&&s.time-lastTap.time<=tapWindow&&now-lastTap.time<=tapWindow+180&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<=tapSlop){
+    clearTap();if(photos.length)next();else openPanel();return
+  }
+  clearTap();lastTap={time:now,x:e.clientX,y:e.clientY};
+  tapTimer=setTimeout(()=>{clearTap();if($('panel').hidden&&$('explore').hidden)openPanel()},tapWindow);
+});
 $('close').onclick=closePanel;$('next').onclick=next;$('refresh').onclick=()=>sync(false);$('interval').onchange=()=>{seconds=Number($('interval').value);store(delayKey,String(seconds));schedule()};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';schedule()};
 const viewer=$('scroller'),detail=$('detail');
 let panX=0,panY=0,gesture=null;
