@@ -237,7 +237,7 @@ body[data-mode=standard] #daily-forecast{flex-shrink:0}
 </div>
 <section class="obs-story"><h3 id="obs-story-title">The atmospheric story</h3><p id="obs-story">Waiting for current model data.</p><div class="obs-note" id="obs-concept"></div></section>
 <div id="obs-explain" hidden role="dialog" aria-modal="true" aria-labelledby="obs-explain-title"><article><button class="obs-button" id="obs-close" type="button">Close ×</button><h3 id="obs-explain-title">Understanding the weather</h3><p id="obs-explanation"></p></article></div>
-<div class="obs-sources"><span>Model estimates: <a href="https://open-meteo.com/">Open-Meteo</a> · AQ: CAMS ENSEMBLE<span id="local-buoy-source"> · <a href="https://www.ndbc.noaa.gov/station_page.php?station=45174">NOAA / Wilmette buoy</a> · <a href="https://www.weather.gov/marine/lotmz">NWS marine forecasts</a> · <a href="https://forecast.weather.gov/product.php?site=LOT&amp;issuedby=LOT&amp;product=OMR">Water temperatures</a></span> · <a href="https://www.weather.gov/">NWS</a></span><span><span id="obs-model-status">Loading atmospheric feed</span><span id="local-discussion"> · <a href="https://forecast.weather.gov/product.php?site=LOT&amp;issuedby=LOT&amp;product=AFD&amp;format=CI&amp;version=1&amp;glossary=1">NWS forecast discussion</a></span></span></div>
+<div class="obs-sources"><span>Model estimates: <a href="https://open-meteo.com/">Open-Meteo</a> · AQ: CAMS ENSEMBLE<span id="local-buoy-source"> · <a href="https://www.ndbc.noaa.gov/station_page.php?station=45174">NOAA / Wilmette buoy</a> · <a href="https://www.weather.gov/marine/lotmz">NWS marine forecasts</a> · <a href="https://forecast.weather.gov/product.php?site=LOT&amp;issuedby=LOT&amp;product=OMR">Water temperatures</a> · <a href="https://coastwatch.glerl.noaa.gov/statistics/average-surface-water-temperature-glsea/">GLSEA</a> · <a href="https://coastwatch.glerl.noaa.gov/statistics/great-lakes-ice-concentration/">Ice</a> · <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9087044">Water level</a></span> · <a href="https://www.weather.gov/">NWS</a></span><span><span id="obs-model-status">Loading atmospheric feed</span><span id="local-discussion"> · <a href="https://forecast.weather.gov/product.php?site=LOT&amp;issuedby=LOT&amp;product=AFD&amp;format=CI&amp;version=1&amp;glossary=1">NWS forecast discussion</a></span></span></div>
 </section><section id="celestial" aria-label="Celestial Observatory">
 <div class="obs-head"><div><h2>The Celestial Observatory</h2><div class="obs-sub"><button class="place-select" data-place-select type="button">Highland Park, Illinois</button> · <span id="cel-time">Waiting for sky calculations</span></div><div id="cel-hebrew-date" hidden aria-live="off"></div></div><div hidden><button id="cel-refresh" type="button">Refresh sky</button> <button id="cel-next" type="button">Display 4 / 4 →</button></div></div>
 <div class="cel-grid"><div class="cel-wheel"><svg id="cel-wheel" viewBox="0 0 440 440" role="img" aria-label="Tropical zodiac wheel and current celestial longitudes"></svg><div class="cel-status">Tropical zodiac · whole-sign houses · tap the table for meanings</div></div>
@@ -440,6 +440,32 @@ function lakeFallback(){return Promise.all([
  get('https://api.weather.gov/products/types/OMR/locations/LOT/latest').then(function(x){lakeReport=parseLakeReport(x);render()}).catch(function(){lakeReport=null;render()}),
  get('https://api.weather.gov/zones/forecast/LMZ740/forecast').catch(function(){return get('https://api.weather.gov/zones/marine/LMZ740/forecast')}).then(function(x){lakeMarine=parseMarine(x);render()}).catch(function(){lakeMarine=null;render()})
 ])}
+
+var lakeWide=null,lakeIce=null,lakeLevel=null,lakeExtraAt=0;
+function parseIce(t,now){var a=String(t).split(/\r?\n/).map(function(l){var p=l.trim().split(/\s+/);if(p.length!==9||!/^\d{4}$/.test(p[0])||!/^\d{1,3}$/.test(p[1]))return null;var time=Date.UTC(+p[0],0,+p[1]),v=Number(p[3]);return num(v)&&v>=0&&v<=100&&time<=now+86400000?{time:time,v:v}:null}).filter(Boolean).sort(function(a,b){return b.time-a.time});return a[0]||null}
+function parseLakeCSV(t,year,now){
+ var lines=String(t).split(/\r?\n/).filter(Boolean).map(function(l){return l.split(',').map(function(v){return v.trim().replace(/^"|"$/g,'')})}),head=-1,yi=-1,di=-1,ni=-1;
+ for(var j=0;j<Math.min(12,lines.length);j++){var h=lines[j];yi=h.findIndex(function(x){return x===String(year)||x===String(year)+' (F)'});di=h.findIndex(function(x){return /^(day|day of year|doy|julian day|date|day_of_year|julian)$/i.test(x)});ni=h.findIndex(function(x){return /average|mean|climatology|1995\s*[-–]\s*\d{4}/i.test(x)});if(yi>=0&&di>=0&&yi!==di){head=j;break}}
+ if(head<0)throw Error('Unrecognized NOAA CSV columns');
+ var data=lines.slice(head+1).map(function(p){var raw=p[di],time=/^\d{1,3}$/.test(raw)?Date.UTC(year,0,+raw):/^\d{4}-\d{2}-\d{2}$/.test(raw)?Date.parse(raw+'T00:00:00Z'):NaN,v=p[yi]!==undefined&&p[yi]!==''?Number(p[yi]):NaN,n=ni>=0&&p[ni]!==''?Number(p[ni]):NaN;return {time:time,v:v,n:num(n)&&n>=25&&n<=90?n:null}}).filter(function(x){return num(x.time)&&x.time<=now+86400000&&num(x.v)&&x.v>=25&&x.v<=90}).sort(function(a,b){return b.time-a.time});
+ if(!data.length)throw Error('No usable lake temperatures');var first=data[0],old=data.find(function(x){return Math.abs(first.time-x.time-7*86400000)<43200000});return {time:first.time,v:first.v,normal:first.n,change:old?first.v-old.v:null}
+}
+function parseLevel(x){var a=x.data;if(!Array.isArray(a)||!a.length)throw Error('Level unavailable');var r=a[a.length-1],v=r.v===''?NaN:Number(r.v),time=Date.parse(String(r.t).replace(' ','T')+'Z');if(!num(v)||v<560||v>610||!num(time))throw Error('Invalid level');return {time:time,v:v}}
+function lakeExtras(){if(!isHome||Date.now()-lakeExtraAt<3600000)return Promise.resolve();lakeExtraAt=Date.now();var y=new Date().getUTCFullYear(),m=new Date().getUTCMonth(),iceYear=m>=9?y+1:y;
+ return Promise.all([
+ get('https://apps.glerl.noaa.gov/coastwatch/webdata/statistic/csv/avgtemps-m_1995-'+y+'_F.csv','text').then(function(x){lakeWide=parseLakeCSV(x,y,Date.now());render()}).catch(function(){}),
+ get('https://apps.glerl.noaa.gov/coastwatch/webdata/statistic/ice/dat/g'+(iceYear-1)+'_'+iceYear+'_ice.dat','text').then(function(x){lakeIce=parseIce(x,Date.now());render()}).catch(function(){}),
+ get('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=latest&station=9087044&product=water_level&datum=IGLD&time_zone=gmt&units=english&format=json&application=ambient-display').then(function(x){lakeLevel=parseLevel(x);render()}).catch(function(){})
+ ])}
+function extraLakeMetrics(water,t,onshore){var w=lakeWide&&Date.now()-lakeWide.time<=4*86400000?lakeWide:null,ice=lakeIce&&Date.now()-lakeIce.time<=4*86400000?lakeIce:null,level=lakeLevel&&Date.now()-lakeLevel.time<=6*3600000?lakeLevel:null;
+ return grid([metric('Lake-wide water',w?out(w.v,'°F',1):'—','NOAA GLSEA satellite-derived lake-wide average surface temperature, not a Highland Park shoreline observation.'+(w?' Date '+new Date(w.time).toISOString().slice(0,10):'')),
+ metric('7-day lake trend',w?signed(w.change,'°F',1):'—','Difference between current and seven-days-earlier NOAA lake-wide averages.'),
+ metric('Lake seasonal average',w?out(w.normal,'°F',1):'—','NOAA historical lake-wide surface temperature comparison for this time of year.'),
+ metric('Lake-wide ice',ice?out(ice.v,'%',1):'—','NOAA GLERL lake-wide ice concentration. Does not indicate whether local ice is safe.'+(ice?' Date '+new Date(ice.time).toISOString().slice(0,10):'')),
+ metric('Calumet water level',level?out(level.v,' ft',2):'—','NOAA Calumet Harbor gauge, IGLD 1985 datum; regional elevation, not local beach depth.'+(level?' Time '+local(new Date(level.time),{hour:'numeric',minute:'2-digit'}):'')),
+ metric('Lake influence',num(water)&&num(t)?(water>t&&onshore?'Warm lake / onshore':onshore?'Onshore flow':'Offshore flow'):'—','A warm lake and onshore flow may supply heat and moisture. This is not a lake-effect forecast; instability, wind trajectory, ice and moisture also matter.')])+note('NOAA GLSEA / GLERL / CO-OPS · — means data unavailable or stale');
+}
+
 function renderLake(t,wd,onshore){
  if(!isHome)return;
  var report=lakeReport&&Date.now()-lakeReport.time<=48*3600000?lakeReport:null,marine=lakeMarine&&Date.now()-lakeMarine.time<=36*3600000?lakeMarine:null;
@@ -454,7 +480,7 @@ function renderLake(t,wd,onshore){
  if(report&&shore)extra+=note('NWS Chicago Shore report · '+local(new Date(report.time),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
  if(marine)extra+=grid([metric('Forecast waves',marine.wave||'See forecast','NWS nearshore forecast for LMZ740 (Winthrop Harbor to Wilmette Harbor). '+marine.name+': '+marine.text),metric('Forecast wind',marine.wind||'See forecast','NWS nearshore forecast, not a buoy observation. '+marine.name+': '+marine.text)])+note('NWS nearshore · '+marine.name+' · '+local(new Date(marine.time),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
  else extra+=note('Nearshore forecast unavailable; check NWS marine forecasts.');
- by('obs-lake').innerHTML=grid(cells)+extra;
+ by('obs-lake').innerHTML=grid(cells)+extra+extraLakeMetrics(water,t,onshore);
 }
 function aqLabel(x){return !num(x)?'—':x<=50?'Good':x<=100?'Moderate':x<=150?'Sensitive groups':x<=200?'Unhealthy':x<=300?'Very unhealthy':'Hazardous'}
 function aqLevel(x){if(!num(x)||x<0)return null;return x<=50?0:x<=100?1:x<=150?2:x<=200?3:x<=300?4:5}
@@ -574,9 +600,9 @@ function renderSeason(d,di,daylight,prev){
 function refresh(force){
  if(busy||(!force&&Date.now()-last<600000))return;busy=true;by('obs-refresh').disabled=true;seasonLoad();
  var main=get(base+'&past_days=2&forecast_days=1&hourly='+vars+'&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset').then(function(x){if(!x.hourly||!x.daily)throw Error('Invalid weather response');core=x;last=Date.now();errors.core=false;render();return normalFetch()}).catch(function(){errors.core=true;render()});
- var jobs=[main,recentFetch(),
+ var jobs=[main,recentFetch(),lakeExtras(),
  get('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+lat+'&longitude='+lon+'&timezone='+encodeURIComponent(tz)+'&forecast_days=1&hourly=us_aqi').then(function(x){air=x;errors.air=false;render()}).catch(function(){air=null;errors.air=true;render()}),
- (isHome?get('https://www.ndbc.noaa.gov/data/realtime2/45174.txt','text').then(function(x){lake=parseBuoy(x);render();if(!num(lake.water)||!num(lake.wave)||!num(lake.wind))return lakeFallback()}).catch(function(){lake=null;render();return lakeFallback()}):Promise.resolve())];
+ (isHome?get('https://www.ndbc.noaa.gov/data/realtime2/45174.txt','text').then(function(x){lake=parseBuoy(x);render();return lakeFallback()}).catch(function(){lake=null;render();return lakeFallback()}):Promise.resolve())];
  Promise.all(jobs).then(function(){busy=false;by('obs-refresh').disabled=false},function(){busy=false;by('obs-refresh').disabled=false});
 }
 by('obs-next').onclick=function(){setMode('celestial')};by('obs-refresh').onclick=function(){refresh(true);alerts()};var obsFocus=null;function closeObs(){by('obs-explain').hidden=true;if(obsFocus&&document.contains(obsFocus))obsFocus.focus();obsFocus=null;resetIdle();resetTimer()}
