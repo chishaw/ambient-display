@@ -25,10 +25,14 @@ function openPanel(){clearTimeout(timer);$('panel').hidden=false}
 function closePanel(){$('panel').hidden=true;schedule()}
 function retryAfter(ms){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>sync(false),ms)}
 async function sync(connecting=false){if(syncing||!token)return;syncing=true;const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),25000);try{const res=await fetch(endpoint,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal});if(!res.ok)throw Error(res.status===401?'Access token rejected': 'Connection returned '+res.status);const data=await res.json();const list=[...new Map((Array.isArray(data.photos)?data.photos:[]).filter(p=>p&&typeof p.url==='string'&&/^https:\/\/lh3\.googleusercontent\.com\/pw\/[A-Za-z0-9_-]+=w1920-h1200$/.test(p.url)).map(p=>[p.url,p])).values()];if(!list.length)throw Error('No photos found');photos=list;refill();$('message').textContent='';if(connecting){const saved=store(key,token);$('token').value='';$('setup').open=false;if(saved)closePanel();else $('message').textContent='Browser storage unavailable; token must be re-entered after restart.'}if(!current||!photos.some(p=>p.url===current.url)){await next()}else{prime();schedule()}retryAfter(3600000)}catch(err){$('message').textContent='Album refresh failed: '+err.message;if(!current){$('status').textContent='Album unavailable — check connection settings';$('setup').open=true;openPanel()}retryAfter(300000)}finally{clearTimeout(timeout);syncing=false}}
-// Single tap opens controls; double tap advances without showing controls.
+// Single tap advances; double tap toggles controls without advancing.
 const tapWindow=320,tapSlop=32;
 let start=null,lastTap=null,tapTimer=null;
 function clearTap(){clearTimeout(tapTimer);tapTimer=null;lastTap=null}
+function singleTap(){
+  if(!$('explore').hidden)return;
+  if(photos.length)next();else if($('panel').hidden)openPanel();
+}
 stage.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0){start=null;clearTap();return}
   if(lastTap){clearTimeout(tapTimer);tapTimer=null}
@@ -42,14 +46,16 @@ stage.addEventListener('pointerleave',()=>{if(start){start=null;clearTap()}});
 stage.addEventListener('pointerup',e=>{
   const s=start;start=null;
   if(!s||s.id!==e.pointerId||Math.hypot(e.clientX-s.x,e.clientY-s.y)>=12||performance.now()-s.time>500){clearTap();return}
-  if(!$('panel').hidden||!$('explore').hidden){clearTap();return}
+  if(!$('explore').hidden){clearTap();return}
   const now=performance.now();
   if(lastTap&&s.time-lastTap.time<=tapWindow&&now-lastTap.time<=tapWindow+180&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<=tapSlop){
-    clearTap();if(photos.length)next();else openPanel();return
+    clearTap();if($('panel').hidden)openPanel();else closePanel();return
   }
-  clearTap();lastTap={time:now,x:e.clientX,y:e.clientY};
-  tapTimer=setTimeout(()=>{clearTap();if($('panel').hidden&&$('explore').hidden)openPanel()},tapWindow);
+  if(lastTap){clearTap();singleTap()}
+  lastTap={time:now,x:e.clientX,y:e.clientY};
+  tapTimer=setTimeout(()=>{clearTap();singleTap()},tapWindow);
 });
+$('panel').addEventListener('pointerdown',()=>{start=null;clearTap()});
 $('close').onclick=closePanel;$('next').onclick=next;$('refresh').onclick=()=>sync(false);$('interval').onchange=()=>{seconds=Number($('interval').value);store(delayKey,String(seconds));schedule()};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';schedule()};
 const viewer=$('scroller'),detail=$('detail');
 let panX=0,panY=0,gesture=null;
