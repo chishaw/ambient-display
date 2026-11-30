@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Ravinia Railway",
+  "short_name": "Railway",
+  "start_url": "./?mode=adult",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2EBDD",
+  "theme_color": "#F2EBDD",
+  "icons": [
+    {
+      "src": "railway.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
