@@ -146,7 +146,7 @@ function commuteTrips(sid,dir){
  return out.sort((a,b)=>departAt(a)-departAt(b));
 }
 function alternativesFor(sid,dir,byStation){
- const base=byStation[sid].filter(t=>!t.cancel),first=base[0],fastest=base.reduce((best,t)=>!best||arriveAt(t)<arriveAt(best)?t:best,null);
+ const base=byStation[sid].filter(t=>!t.cancel),first=base[0],fastest=base.filter(t=>arriveAt(t)>=departAt(t)).reduce((best,t)=>!best||arriveAt(t)<arriveAt(best)?t:best,null);
  const candidates=Object.keys(byStation).filter(k=>k!==sid).flatMap(k=>byStation[k].filter(t=>!t.cancel));
  // Only compare within the next 24 hours; never suggest the same trip as an earlier train.
  const limit=now()+24*3600000;
@@ -155,7 +155,7 @@ function alternativesFor(sid,dir,byStation){
  // Compare arrival at Ogilvie for southbound only, with the fastest selected-station trip.
  const fast=dir===1&&fastest?candidates.filter(t=>departAt(t)<=limit&&t.key!==fastest.key&&arriveAt(t)>=departAt(t)&&arriveAt(fastest)-arriveAt(t)>=600000).sort((a,b)=>arriveAt(a)-arriveAt(b))[0]:null;
  const result=[];
- if(early)result.push({t:early,depGain:first?Math.floor((departAt(first)-departAt(early))/60000):null,arrGain:dir===1&&fastest?Math.floor((arriveAt(fastest)-arriveAt(early))/60000):null,base:first});
+ if(early)result.push({t:early,depGain:first?Math.floor((departAt(first)-departAt(early))/60000):null,arrGain:dir===1&&fastest&&arriveAt(early)>=departAt(early)?Math.floor((arriveAt(fastest)-arriveAt(early))/60000):null,base:first});
  if(fast){
   const existing=result.find(x=>x.t.key===fast.key&&x.t.sid===fast.sid);
   if(!existing)result.push({t:fast,depGain:first?Math.floor((departAt(first)-departAt(fast))/60000):null,arrGain:Math.floor((arriveAt(fastest)-arriveAt(fast))/60000),base:fastest});
@@ -180,8 +180,8 @@ function commuteLive(){
    if(dir===1&&arrGain!=null&&arrGain<0)benefits.push('Reaches Ogilvie '+Math.abs(arrGain)+' min later than fastest '+name+' option');
    if(depGain!=null&&depGain<0)benefits.push('Leaves '+Math.abs(depGain)+' min later');
    const skip=!t.served.includes(sid)?' · Skips '+name:'';
-   const allPred=t.pd!=null&&(!base||base.pd!=null)&&(dir===-1||t.pa!=null&&(!base||base.pa!=null));
-   return '<div class="commute-alternative"><div class="alt-heading">'+esc(benefits[0]||'Alternative train')+'</div><div><strong>'+esc(route)+'</strong> · Train '+esc(t.id)+esc(skip)+'</div><small>'+esc(when(departAt(t)))+' → '+esc(when(arriveAt(t)))+' · '+(allPred?'Live predictions':'Includes scheduled times')+'</small>'+benefits.slice(1).map(x=>'<small>'+esc(x)+'</small>').join('')+'<small>'+esc(dir===-1?'Different arrival station; allow time to reach your final destination.':'Allow time to reach '+other+' before departure.')+'</small><button type="button" data-alt-station="'+t.sid+'">View '+esc(other)+'</button></div>';
+   const allPred=t.pd!=null&&t.pa!=null&&(!base||base.pd!=null&&base.pa!=null),arrivalText=arriveAt(t)>=departAt(t)?when(arriveAt(t)):'Arrival unavailable';
+   return '<div class="commute-alternative"><div class="alt-heading">'+esc(benefits[0]||'Alternative train')+'</div><div><strong>'+esc(route)+'</strong> · Train '+esc(t.id)+esc(skip)+'</div><small>'+esc(when(departAt(t)))+' → '+esc(arrivalText)+' · '+(allPred?'Predicted train times':'Includes scheduled times')+'</small>'+benefits.slice(1).map(x=>'<small>'+esc(x)+'</small>').join('')+'<small>'+esc(dir===-1?'Different arrival station; allow time to reach your final destination.':'Allow time to reach '+other+' before departure.')+'</small><button type="button" data-alt-station="'+t.sid+'">View '+esc(other)+'</button></div>';
   }).join('');
   const rows=trips.slice(0,5).map(t=>{
    const delta=t.pd==null?null:Math.round((t.pd-t.dep)/60000),status=t.cancel?'Canceled / skipped':delta==null?'Scheduled':delta===0?'On time':delta>0?delta+' min late':Math.abs(delta)+' min early',cls=t.cancel||delta>0?'late':delta===0?'ontime':'muted';
