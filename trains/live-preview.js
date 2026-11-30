@@ -1,4 +1,4 @@
-/* Ravinia Railway v11. Live with official schedule fallback only. */
+/* Ravinia Railway v12. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -79,6 +79,35 @@ function buildActive(){if(!schedule||!geometry||!feedFresh('positions'))return [
  out.push({...v,id:trainNo(v.tripId),key:keyFor(v),trip,k,u,dir,mile:z.mile,pos:geometry.toX(z.mile),speed,source:'Live GPS'});}
  return out
 }
+// Schedule-based positions are display-only; never used as GPS or live ETA inputs.
+let timelineCache=null,timelineDay='',timelineSchedule=null;
+function scheduledMarkers(at){
+ if(!schedule||!geometry)return [];
+ const today=dateKey(at);
+ if(timelineSchedule!==schedule||timelineDay!==today){
+  timelineSchedule=schedule;timelineDay=today;timelineCache=[];
+  for(const k of [addDay(today,-1),today])for(const [id,trip] of Object.entries(schedule.trips)){
+   const dir=direction(trip);if(!dir||!activeService(trip.service,k))continue;
+   const points=rowsWithMiles(trip).map(q=>({mile:q.mile,arr:scheduled(q.row,k,'arrival'),dep:scheduled(q.row,k,'departure')})).filter(q=>q.arr!=null&&q.dep!=null);
+   if(points.length<2)continue;
+   const start=points[0].dep,end=points[points.length-1].arr;if(end<=start)continue;
+   timelineCache.push({id:trainNo(id),tripId:id,k,trip,dir,points,start,end});
+  }
+ }
+ const out=[];
+ for(const t of timelineCache){
+  if(at<t.start||at>=t.end||cancelled(updateFor(t.tripId,t.k)))continue;
+  let mile=null;
+  for(let i=1;i<t.points.length;i++){
+   const a=t.points[i-1],b=t.points[i];
+   if(at>=a.arr&&at<=a.dep){mile=a.mile;break}
+   if(at>=a.dep&&at<=b.arr&&b.arr>a.dep){mile=a.mile+(b.mile-a.mile)*(at-a.dep)/(b.arr-a.dep);break}
+  }
+  if(mile==null)continue;
+  out.push({id:t.id,tripId:t.tripId,k:t.k,trip:t.trip,dir:t.dir,mile,pos:geometry.toX(mile),estimated:true,source:'Scheduled position estimate'});
+ }
+ return out;
+}
 function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locationTarget(s),out=[],today=dateKey(now());for(let k of [-1,0,1,2].map(n=>addDay(today,n)))for(let [id,trip] of Object.entries(schedule.trips)){if(direction(trip)!==dir||!activeService(trip.service,k)||!tripSpan(trip,target.mile))continue;let u=updateFor(id,k);if(cancelled(u)||active.some(t=>t.tripId===id&&t.k===k))continue;let row=target.sid&&trip.stops.find(r=>r[0]===target.sid),stopsHere=!!(row&&!skipped(u,target.sid)),sched=row?scheduled(row,k,'arrival'):scheduledPass(trip,k,target.mile);if(sched==null)continue;let pred=stopsHere?arrTime(u,row,k):null,time=pred?pred.time:sched;if(time<now()-10000||time>now()+48*3600000)continue;out.push({id:trainNo(id),tripId:id,k,key:id+'|'+k,dir,time,sched,stopsHere,source:pred?pred.source:stopsHere?'Scheduled only':'Scheduled pass estimate',livePrediction:!!pred})}return out.sort((a,b)=>a.time-b.time)}
 function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir));return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
 function label(t){return t.stopsHere?'Stops here':'Passes through'}
@@ -101,18 +130,18 @@ function commuteLive(){let alt=$('alternatives').checked;$('commuteStation').hid
 }
 function alertsHtml(){if(!feedFresh('alerts'))return 'Service alerts unavailable';let t=now()/1000,list=(live.alerts||[]).filter(a=>!a.periods.length||a.periods.some(p=>(p.start==null||p.start<=t)&&(p.end==null||p.end>=t)));if(!list.length)return 'No active UP-N alerts in feed';return list.map(a=>{let h=a.header.find(x=>x.language==='en')||a.header[0],d=a.description.find(x=>x.language==='en')||a.description[0];return [h&&h.text,d&&d.text].filter(Boolean).join(' — ')}).filter(Boolean).join(' • ')}
 const alertDetails=document.createElement('details');alertDetails.id='alertDetails';const alertSummary=document.createElement('summary');alertSummary.textContent='Service alerts & data status';const alertBox=document.createElement('div');alertBox.id='liveAlerts';alertBox.className='meta';alertDetails.appendChild(alertSummary);alertDetails.appendChild(alertBox);$('note').after(alertDetails);alertDetails.appendChild($('note'));
-function detailLive(id){let t=active.find(t=>t.id===id);if(!t)return;if(document.body.classList.contains('kids')){sound(true);return}let e=trainEstimate(t,locationTarget(point()));let stops=t.trip.stops.map(r=>schedule.stops[r[0]]?.name||r[0]).join(' → ');$('detailTitle').textContent='Train '+id+' · '+t.trip.destination;$('detailBody').innerHTML='<p>Direction: '+(t.dir===-1?'Northbound':'Southbound')+'</p><p>GPS reported: '+esc(dateLabel(t.timestamp))+'</p><p>Speed: '+(t.speed==null?'Not available':Math.round(t.speed)+' mph'+(t.speedMph==null?' (estimated from successive GPS positions)':''))+'</p><p>Observation point: '+(e?esc(label(e)+' · '+(e.time==null?'ETA unavailable':fmt(e.time))+' · '+e.source):'Not approaching this point')+'</p><p>Scheduled stopping pattern: '+esc(stops)+'</p>';$('details').showModal()}
+function detailLive(id){let t=trains.find(t=>t.id===id);if(!t)return;if(document.body.classList.contains('kids')){sound(true);return}if(t.estimated){$('detailTitle').textContent='Train '+id+' · '+t.trip.destination;$('detailBody').innerHTML='<p><strong>Estimated position from official schedule</strong></p><p>Direction: '+(t.dir===-1?'Northbound':'Southbound')+'</p><p>No current GPS position. The train may be delayed, canceled or at a different location.</p><p>Scheduled stopping pattern: '+esc(t.trip.stops.map(r=>schedule.stops[r[0]]?.name||r[0]).join(' → '))+'</p>';$('details').showModal();return}let e=trainEstimate(t,locationTarget(point()));let stops=t.trip.stops.map(r=>schedule.stops[r[0]]?.name||r[0]).join(' → ');$('detailTitle').textContent='Train '+id+' · '+t.trip.destination;$('detailBody').innerHTML='<p>Direction: '+(t.dir===-1?'Northbound':'Southbound')+'</p><p>GPS reported: '+esc(dateLabel(t.timestamp))+'</p><p>Speed: '+(t.speed==null?'Not available':Math.round(t.speed)+' mph'+(t.speedMph==null?' (estimated from successive GPS positions)':''))+'</p><p>Observation point: '+(e?esc(label(e)+' · '+(e.time==null?'ETA unavailable':fmt(e.time))+' · '+e.source):'Not approaching this point')+'</p><p>Scheduled stopping pattern: '+esc(stops)+'</p>';$('details').showModal()}
 detail=detailLive;commute=commuteLive;$('alternatives').onchange=commuteLive;$('commuteStation').onchange=commuteLive;
 function liveNotify(s,all){if((!p.chime&&!p.voice)||quiet())return;let levels=p.alerts.split(',').map(Number).filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);for(let t of all.filter(t=>t.livePrediction&&t.time!=null)){let n=(t.time-now())/60000,k=s.id+'|'+t.key,old=previousEta.get(k);previousEta.set(k,n);let level=levels.find(v=>n<=v&&n>=v-.35&&(old==null||old>v||n>=v-.08)&&!announced.has(k+':'+v));if(level==null)continue;announced.add(k+':'+level);if(p.chime)sound(false);if(p.voice&&'speechSynthesis'in window){let phrases=p.language==='he'?(level?'רכבת בעוד '+level+' דקות':'רכבת צפויה עכשיו'):p.language==='es'?(level?'Tren en '+level+' minutos':'Tren esperado ahora'):(level?'Train expected in '+level+' minutes':'Train expected now');let u=new SpeechSynthesisUtterance(phrases);u.lang=p.language==='he'?'he-IL':p.language==='es'?'es-US':'en-US';speechSynthesis.speak(u)}}if(previousEta.size>500)previousEta.clear();if(announced.size>1000)announced.clear()}
 render=function(){
  let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
  let pos=feedFresh('positions'),pred=feedFresh('tripupdates');
- $('status').textContent=(!schedule?'SCHEDULE UNAVAILABLE':pos&&pred?'LIVE GPS + PREDICTIONS':pos?'LIVE GPS · SCHEDULE FALLBACK':pred?'LIVE PREDICTIONS · GPS UNAVAILABLE':liveBusy&&!lastPoll?'SCHEDULE ONLY · CONNECTING':'SCHEDULE ONLY · LIVE FEED UNAVAILABLE')+' · V11';
+ $('status').textContent=(!schedule?'SCHEDULE UNAVAILABLE':pos&&pred?'LIVE GPS + PREDICTIONS':pos?'LIVE GPS · SCHEDULE FALLBACK':pred?'LIVE PREDICTIONS · GPS UNAVAILABLE':liveBusy&&!lastPoll?'SCHEDULE ONLY · CONNECTING':'SCHEDULE ONLY · GPS UNAVAILABLE')+' · V12';
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;
  $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
  const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
  if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML='<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}$('lesson').textContent='';return}
- active=buildActive();trains=active;
+ active=buildActive();trains=pos?active:scheduledMarkers(now());
  if(p.mode==='commute'){commuteLive();return}
  svg();const north=approaching(s,-1),south=approaching(s,1);$('cards').innerHTML=arrivalCard(s,-1,north)+arrivalCard(s,1,south);
  let all=north.concat(south).filter(t=>t.time!=null).sort((a,b)=>a.time-b.time),nearest=all[0];
