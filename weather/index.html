@@ -235,6 +235,19 @@ body[data-mode=standard] #daily-forecast{flex-shrink:0}
  body[data-lake-visible=false] .obs-grid>.obs-panel:nth-child(5){grid-column:1 / 4;grid-row:2}
  body[data-lake-visible=false] .obs-grid>#obs-season-panel{grid-column:4 / 7;grid-row:2}
 }
+
+.climate-chart{display:block;width:100%;height:clamp(95px,15vh,170px);margin:0}
+.climate-chart-title{font:600 clamp(11px,1.1vw,16px) Arial,sans-serif;color:var(--muted);margin:1vh 0 .2vh}
+.climate-legend{display:flex;flex-wrap:wrap;gap:.5vh 1vw;font:clamp(10px,1vw,14px)/1.3 Arial,sans-serif;color:var(--muted)}
+.climate-legend span{display:flex;align-items:center;gap:5px}
+.climate-legend i{display:inline-block;width:18px;border-top:2px solid var(--ink)}
+.climate-legend span+span i{border-top:2px dashed var(--accent)}
+.season-layout{display:grid;grid-template-columns:1fr 1fr;gap:1vw;align-items:center;min-height:0}
+.season-sun .obs-values{grid-template-columns:1fr;gap:1vh}
+.season-lunar{display:flex;flex-direction:column;align-items:center;min-width:0}
+.season-lunar .obs-metric{text-align:center;width:100%}
+.season-moon{width:clamp(64px,10vw,150px);height:clamp(64px,10vw,150px);display:block}
+@media(orientation:portrait){.climate-chart{height:clamp(130px,22vh,220px)}.season-moon{width:100px;height:100px}}
 </style></head><body><nav id="display-nav" hidden aria-label="Weather and Wisdom displays"><button type="button" data-display="minimal" aria-label="Return to minimal display" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v12h5v-7h3v7h5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button type="button" data-display="standard">Forecast</button><button type="button" data-display="observatory">Weather Observatory</button><button type="button" data-display="celestial">Celestial Observatory</button><button type="button" data-display="world">World</button><button type="button" id="nav-refresh" aria-label="Refresh current screen" title="Refresh current screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.7 7M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav><header><div><h1 id="forecast-title">Highland Park, Illinois</h1><div class="muted"><span id="forecast-location"><button class="place-select" data-place-select type="button">Highland Park, Illinois</button> · </span><span id="date"></span></div><button id="minimal-place" type="button" hidden></button></div><div id="moon" class="moon" role="img" aria-label="Approximate moon phase"></div></header><button id="alerts" type="button" aria-haspopup="dialog" data-level="unavailable"><span id="nws-banner-text" role="status" aria-live="polite">Checking NWS alerts…</span><span aria-hidden="true">Details ›</span></button><div data-alert-coverage hidden></div><div id="nws-modal" hidden role="dialog" aria-modal="true" aria-labelledby="nws-title"><article><button id="nws-close" class="obs-button" type="button">Close ×</button><h2 id="nws-title">National Weather Service alerts</h2><p id="nws-status"></p><div id="nws-items"></div><p><a href="https://www.weather.gov/" target="_blank" rel="noopener">NWS official information</a> · This display is not a replacement for NOAA Weather Radio or emergency alerts.</p></article></div><main><div class="hero"><div><button id="clock" title="Tap to change display mode">—</button></div><div><div class="temp-row"><span id="minimal-icon" aria-hidden="true"></span><div id="temp" class="temp" role="button" tabindex="0" aria-label="Change display mode" title="Tap to change display mode">—</div></div><div id="condition" class="condition">Loading weather…</div><div id="range" class="muted"></div><div id="windchill" class="muted"></div></div></div><p id="minimal-summary" role="status">Loading local weather…</p><div id="details" class="details section standard"></div><section class="section standard"><h2>Next 12 hours</h2><div id="hourly" class="strip"></div><svg id="trend" viewBox="0 0 500 80" preserveAspectRatio="none" aria-label="Hourly temperature trend"></svg></section><section class="section standard" id="daily-forecast"><h2>10-day forecast</h2><div id="daily" class="strip"></div></section></main><section id="observatory" aria-label="Weather Observatory">
 <div class="obs-head"><div><h2>The Weather Observatory</h2><div class="obs-sub"><button class="place-select" data-place-select type="button">Highland Park, Illinois</button> · <span id="obs-time">—</span></div></div><div hidden><button id="obs-refresh" type="button">Refresh</button> <button id="obs-next" type="button">Display 3 / 4 →</button></div></div>
 <div class="obs-grid">
@@ -550,48 +563,50 @@ function normalFetch(){
 }
 function recentFetch(){var day=new Date(civilDate(new Date())).toISOString().slice(0,10);if(recentDay===day||Date.now()-recentAttempt<600000)return Promise.resolve();recentAttempt=Date.now();return get(base+'&past_days=31&forecast_days=1&daily=temperature_2m_max,temperature_2m_min,precipitation_sum').then(function(x){if(!x.daily||!Array.isArray(x.daily.time))throw Error('Recent data');recent=x.daily;recentDay=day;render()}).catch(function(){errors.recent=true;render()})}
 function climateTotal(today,days,month){var end=Date.parse(today+'T00:00:00Z'),start=month?Date.parse(today.slice(0,7)+'-01T00:00:00Z'):end-days*86400000,total=0,norm=0,n=0,nn=0,expected=(end-start)/86400000;for(var ms=start;ms<end;ms+=86400000){var date=new Date(ms).toISOString().slice(0,10),i=recent?recent.time.indexOf(date):-1,p=i>=0?recent.precipitation_sum[i]:null,x=climate&&climate[date.slice(5)];if(num(p)){n++;total+=p}if(x&&x.pn>=20&&num(x.p)){nn++;norm+=x.p}}return {total:n===expected?total:null,normal:nn===expected?norm:null}}
+
+function climateGraph(points){
+ var available=points.reduce(function(a,p){if(num(p.a))a.push(p.a);if(num(p.b))a.push(p.b);return a},[]);
+ if(available.length<2)return note('Temperature comparison unavailable');
+ var min=Math.min.apply(null,available),max=Math.max.apply(null,available),span=Math.max(8,max-min),raw=span/3,step=[2,5,10,20,25,50,100].find(function(x){return x>=raw})||100,lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
+ if(hi-lo<step*2){lo-=step;hi+=step}var left=33,right=302,top=10,bottom=99;
+ function x(i){return left+(right-left)*i/6}function y(v){return bottom-(v-lo)*(bottom-top)/(hi-lo)}
+ function path(k){var d='',active=false;points.forEach(function(p,i){if(!num(p[k])){active=false;return}d+=(active?'L':'M')+x(i).toFixed(1)+' '+y(p[k]).toFixed(1)+' ';active=true});return d}
+ var svg='<svg viewBox="0 0 320 123" class="climate-chart" role="img" aria-label="Seven-day modeled daily high temperatures compared with 1991–2020 normal highs, degrees Fahrenheit">';
+ for(var v=lo;v<=hi;v+=step){svg+='<line x1="'+left+'" y1="'+y(v)+'" x2="'+right+'" y2="'+y(v)+'" stroke="#cfc4af" stroke-width=".8"/><text x="28" y="'+(y(v)+3.5)+'" text-anchor="end" fill="#706355" font-size="10">'+v+'°</text>'}
+ svg+='<path d="'+path('b')+'" fill="none" stroke="#96632f" stroke-width="2" stroke-dasharray="5 3"/><path d="'+path('a')+'" fill="none" stroke="#38332d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+ points.forEach(function(p,i){if(num(p.a))svg+='<circle cx="'+x(i)+'" cy="'+y(p.a)+'" r="2.7" fill="#38332d"><title>'+esc(p.date)+' · '+Math.round(p.a)+'°F</title></circle>';svg+='<text x="'+x(i)+'" y="115" text-anchor="middle" fill="#706355" font-size="10">'+(i===6?'Today':esc(p.date.slice(5).replace('-','/')))+'</text>'});
+ return '<div class="climate-chart-title">Daily highs · °F</div>'+svg+'</svg><div class="climate-legend"><span><i></i> Modeled high</span><span><i></i> Normal high</span></div>'
+}
 function renderClimate(today,t,yesterday,high,low){
- var c=climate&&climate[today.slice(5)],good=c&&c.n>=20,avg=num(high)&&num(low)?(high+low)/2:null,m=climateTotal(today,0,true),week=climateTotal(today,7,false),month=climateTotal(today,30,false);
+ var c=climate&&climate[today.slice(5)],good=c&&c.n>=20,m=climateTotal(today,0,true),week=climateTotal(today,7,false),month=climateTotal(today,30,false);
  by('obs-context').innerHTML=grid([
  metric('Today H / L',out(high,'°')+' / '+out(low,'°'),'Forecast maximum and minimum for the local calendar day.'),
  metric('Normal H / L',good?out(c.hi,'°')+' / '+out(c.lo,'°'):'—','Mean daily high and low for this date, ERA5-Land 1991–2020.'),
- metric('High / low departure',good?signed(diff(high,c.hi),'°')+' / '+signed(diff(low,c.lo),'°'):'—','Today’s forecast minus corresponding modeled climate averages.'),
- metric('1991–2020 max',good?out(c.max,'°')+' · '+c.maxYear:'—','Highest modeled daily maximum for this calendar date during 1991–2020, not an official all-time record.'),
- metric('1991–2020 min',good?out(c.min,'°')+' · '+c.minYear:'—','Lowest modeled daily minimum for this date during 1991–2020, not an official all-time record.'),
  metric('Vs 24h ago',signed(diff(t,yesterday),'°F'),'Modeled current temperature versus about 24 hours ago.'),
  metric('7 / 30 day precip.',out(week.total,' in',2)+' / '+out(month.total,' in',2),'Liquid-equivalent modeled precipitation for the previous 7 and 30 complete local days.'),
- metric('Month to yesterday',out(m.total,' in',2),'Month-to-date precipitation excluding today.'),
- metric('MTD normal / departure',out(m.normal,' in',2)+' / '+signed(diff(m.total,m.normal),' in',2),'Same calendar days’ 1991–2020 mean precipitation and difference from modeled total.'),
- metric('Heating / cooling DD',num(avg)?out(Math.max(0,65-avg),'')+' / '+out(Math.max(0,avg-65),''):'—','Heating and cooling degree days, base 65°F, using the mean of daily high and low.')])+note(good?'ERA5-Land 1991–2020 · '+c.n+' years · recent totals through yesterday':errors.normal?'Climate archive unavailable':'Climate archive loading');
- var points=[];for(var j=6;j>=0;j--){var date=new Date(Date.parse(today+'T00:00:00Z')-j*86400000).toISOString().slice(0,10),i=recent?recent.time.indexOf(date):-1,x=climate&&climate[date.slice(5)],v1=j===0?high:i>=0?recent.temperature_2m_max[i]:null;if(num(v1)&&x&&x.n>=20)points.push({i:6-j,a:v1,b:x.hi})}
- if(points.length>=2){var vals=points.reduce(function(a,x){return a.concat(x.a,x.b)},[]),mn=Math.min.apply(null,vals)-2,mx=Math.max.apply(null,vals)+2;function path(k){return points.map(function(x,i){return (i?'L':'M')+(5+x.i*30)+' '+(40-35*(x[k]-mn)/(mx-mn))}).join(' ')}by('obs-context').innerHTML+='<svg viewBox="0 0 190 44" class="climate-chart" role="img" aria-label="Daily high versus climate average"><path d="'+path('b')+'" fill="none" stroke="#96632f" stroke-dasharray="3 3"/><path d="'+path('a')+'" fill="none" stroke="#38332d" stroke-width="1.6"/></svg>'+note('7-day highs · solid: model · dashed: climate average')}
+ metric('Month to yesterday',out(m.total,' in',2),'Month-to-date precipitation excluding today.')]);
+ var points=[];for(var j=6;j>=0;j--){var date=new Date(Date.parse(today+'T00:00:00Z')-j*86400000).toISOString().slice(0,10),i=recent?recent.time.indexOf(date):-1,x=climate&&climate[date.slice(5)],v1=j===0?high:i>=0?recent.temperature_2m_max[i]:null;points.push({date:date,a:num(v1)?v1:null,b:x&&x.n>=20&&num(x.hi)?x.hi:null})}
+ by('obs-context').innerHTML+=climateGraph(points)+note(good?'Normal: ERA5-Land 1991–2020 · precipitation through yesterday':errors.normal?'Climate archive unavailable':'Climate archive loading')
 }
-
 var seasonLoading=false,seasonCache=null,seasonAttempt=0;
 function seasonLoad(){if(window.Astronomy||seasonLoading||Date.now()-seasonAttempt<300000)return;seasonAttempt=Date.now();seasonLoading=true;var tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js';tag.onload=function(){seasonLoading=false;seasonCache=null;render()};tag.onerror=function(){seasonLoading=false;tag.remove()};document.head.appendChild(tag)}
-function dayLength(deg){var r=Math.PI/180,q=(Math.sin(-.833*r)-Math.sin(lat*r)*Math.sin(deg*r))/(Math.cos(lat*r)*Math.cos(deg*r));return q>=1?0:q<=-1?1440:8*Math.acos(q)/r}
 function eventTime(x){return x&&x.date?local(x.date,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—'}
-function seasonalData(now){var A=window.Astronomy;if(!A)return {};var minute=Math.floor(now.getTime()/60000);if(seasonCache&&seasonCache.minute===minute)return seasonCache;var o=new A.Observer(lat,lon,0),z={minute:minute},names=['New moon','First quarter','Full moon','Last quarter'];
- function attempt(k,f){try{z[k]=f()}catch(e){}}
- attempt('phase',function(){return ['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'][Math.floor((A.MoonPhase(now)+22.5)/45)%8]});
- attempt('illum',function(){return A.Illumination(A.Body.Moon,now).phase_fraction*100});
- attempt('quarter',function(){var q=A.SearchMoonQuarter(now);return names[q.quarter]+' · '+eventTime(q.time)});
- attempt('full',function(){return eventTime(A.SearchMoonPhase(180,now,35))});
- attempt('next',function(){var y=now.getUTCFullYear(),a=[];[y,y+1].forEach(function(yr){var x=A.Seasons(yr);a.push(['March equinox',x.mar_equinox],['June solstice',x.jun_solstice],['September equinox',x.sep_equinox],['December solstice',x.dec_solstice])});var n=a.find(function(p){return p[1].date>now});return n[0]+' · '+Math.ceil((n[1].date-now)/86400000)+' d'});
- attempt('noon',function(){return eventTime(A.SearchHourAngle(A.Body.Sun,o,0,now,1).time)});[-6,-12,-18].forEach(function(a){attempt('tw'+a,function(){return eventTime(A.SearchAltitude(A.Body.Sun,o,-1,now,2,a))})});seasonCache=z;return z}
+function seasonalData(now){
+ var minute=Math.floor(now.getTime()/60000);if(seasonCache&&seasonCache.minute===minute)return seasonCache;
+ var cycle=29.530588853,age=((now.getTime()-Date.UTC(2000,0,6,18,14))/86400000%cycle+cycle)%cycle,z={minute:minute,angle:360*age/cycle,approx:true},A=window.Astronomy;
+ if(A){try{var a=A.MoonPhase(now);if(num(a)){z.angle=a;z.approx=false}}catch(e){}try{z.full=eventTime(A.SearchMoonPhase(180,now,35))}catch(e){}}
+ seasonCache=z;return z
+}
+function seasonMoon(angle,approx){
+ var p=((angle%360)+360)%360,rad=p*Math.PI/180,rx=Math.max(.001,Math.abs(Math.cos(rad))*40),outer=p<180?1:0,inner=Math.cos(rad)<0?outer:1-outer,path='M50 10 A40 40 0 0 '+outer+' 50 90 A'+rx.toFixed(3)+' 40 0 0 '+inner+' 50 10 Z',phase=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'][Math.floor((p+22.5)/45)%8];
+ var lit=p<.01||p>359.99?'':Math.abs(p-180)<.01?'<circle cx="50" cy="50" r="40" fill="url(#season-lunar-light)"/>':'<path d="'+path+'" fill="url(#season-lunar-light)"/>';
+ return '<svg class="season-moon" viewBox="0 0 100 100" role="img" aria-label="'+phase+(approx?' (approximate)':'')+'"><defs><radialGradient id="season-lunar-light" cx="35%" cy="30%"><stop stop-color="#fff7d9"/><stop offset="1" stop-color="#c9b58c"/></radialGradient><clipPath id="season-lunar-clip"><circle cx="50" cy="50" r="40"/></clipPath></defs><circle cx="50" cy="50" r="40" fill="#494842"/>'+lit+'<g clip-path="url(#season-lunar-clip)" fill="#807360" opacity=".18"><circle cx="31" cy="33" r="8"/><circle cx="66" cy="28" r="6"/><circle cx="60" cy="61" r="10"/><circle cx="28" cy="68" r="4"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#81745e" stroke-width="1"/></svg>'
+}
 function renderSeason(d,di,daylight,prev){
- var now=new Date(),z=seasonalData(now),long=Math.max(dayLength(23.44),dayLength(-23.44)),short=Math.min(dayLength(23.44),dayLength(-23.44)),age=((now-Date.UTC(2000,0,6,18,14))/86400000%29.530588853+29.530588853)%29.530588853,phase=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'][Math.floor((age/29.530588853*8+.5)%8)];
- by('obs-season').innerHTML=grid([
+ var z=seasonalData(new Date());
+ by('obs-season').innerHTML='<div class="season-layout"><div class="season-sun">'+grid([
  metric('Sunrise / sunset',di>=0?hour(d.sunrise[di])+' / '+hour(d.sunset[di]):'—','Local modeled sunrise and sunset; may be absent during polar day or night.'),
- metric('Daylight / change',duration(daylight)+' · '+signed(diff(daylight,prev),'m'),'Daylight length and change from yesterday.'),
- metric('Shortest / longest',duration(short)+' / '+duration(long),'Approximate solstice daylight at this latitude.'),
- metric('Next seasonal event',z.next||'—','Next equinox or solstice and days remaining. Seasons reverse in the Southern Hemisphere.'),
- metric('Next solar noon',z.noon||'—','Next solar meridian transit.'),
- metric('Evening twilight',z['tw-6']||'—','Next end of civil twilight; nautical: '+(z['tw-12']||'—')+'; astronomical: '+(z['tw-18']||'—')+'.'),
- metric('Moon phase',z.phase||phase+' (approx.)','Phase from lunar elongation, or approximate mean cycle if the library is unavailable.'),
- metric('Moon illuminated',out(num(z.illum)?z.illum:moonIllum(),'%'),'Fraction of lunar disk illuminated.'),
- metric('Next full moon',z.full||'—','Next full moon in local time.'),
- metric('Next lunar quarter',z.quarter||'—','Next principal lunar phase.')])+note(window.Astronomy?'Astronomy Engine · local sky calculations':'Astronomy details unavailable until library loads')
+ metric('Daylight / change',duration(daylight)+' · '+signed(diff(daylight,prev),'m'),'Daylight length and change from yesterday.')])+'</div><div class="season-lunar">'+seasonMoon(z.angle,z.approx)+metric('Next full moon',z.full||'—','Next full moon in local time.')+'</div></div>'
 }
 function refresh(force){
  syncLakeSeason();if(busy||(!force&&Date.now()-last<600000))return;busy=true;by('obs-refresh').disabled=true;seasonLoad();
