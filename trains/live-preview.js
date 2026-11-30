@@ -1,7 +1,7 @@
-/* Ravinia Railway live preview v6. Loaded only when live=1. */
+/* Ravinia Railway v7. Live by default; live=0 opts into demo. */
 (function(){
 'use strict';
-if(new URLSearchParams(location.search).get('live')!=='1')return;
+if(new URLSearchParams(location.search).get('live')==='0')return;
 const API='https://ravinia-railway.cubland.workers.dev';
 const mapIds=['KENOSHA','WINTHROP','ZION','WAUKEGAN','NCHICAGO','GRTLAKES','LAKEBLUFF','LKFOREST','FTSHERIDAN','HIGHWOOD','HIGHLANDPK','RAVINIA','BRAESIDE','GLENCOE','HUBARDWOOD','WINNETKA','INDIANHILL','KENILWORTH','WILMETTE','CENTRALST','EVANSTON','MAINST','ROGERPK','PETERSON','RAVENSWOOD','CLYBOURN','OTC'];
 const idFor=Object.fromEntries(stations.map((s,i)=>[s.id,mapIds[i]]));
@@ -94,7 +94,7 @@ function commuteLive(){let alt=$('alternatives').checked;$('commuteStation').hid
  $('departures').innerHTML='<div class="meta commute-warning">'+(feedFresh('tripupdates')?'SCHEDULE + LIVE PREDICTIONS WHERE PROVIDED':'SCHEDULE ONLY · LIVE PREDICTIONS UNAVAILABLE')+'</div><div class="commute-grid">'+table(-1)+table(1)+'</div>';
 }
 function alertsHtml(){if(!feedFresh('alerts'))return 'Service alerts unavailable';let t=now()/1000,list=(live.alerts||[]).filter(a=>!a.periods.length||a.periods.some(p=>(p.start==null||p.start<=t)&&(p.end==null||p.end>=t)));if(!list.length)return 'No active UP-N alerts in feed';return list.map(a=>{let h=a.header.find(x=>x.language==='en')||a.header[0],d=a.description.find(x=>x.language==='en')||a.description[0];return [h&&h.text,d&&d.text].filter(Boolean).join(' — ')}).filter(Boolean).join(' • ')}
-const alertBox=document.createElement('div');alertBox.id='liveAlerts';alertBox.className='meta';alertBox.style.cssText='font-size:11px;margin-top:4px;max-height:4em;overflow:auto';$('note').after(alertBox);
+const alertDetails=document.createElement('details');alertDetails.id='alertDetails';const alertSummary=document.createElement('summary');alertSummary.textContent='Service alerts & data status';const alertBox=document.createElement('div');alertBox.id='liveAlerts';alertBox.className='meta';alertDetails.appendChild(alertSummary);alertDetails.appendChild(alertBox);$('note').after(alertDetails);alertDetails.appendChild($('note'));
 function detailLive(id){let t=active.find(t=>t.id===id);if(!t)return;if(document.body.classList.contains('kids')){sound(true);return}let e=trainEstimate(t,locationTarget(point()));let stops=t.trip.stops.map(r=>schedule.stops[r[0]]?.name||r[0]).join(' → ');$('detailTitle').textContent='Train '+id+' · '+t.trip.destination;$('detailBody').innerHTML='<p>Direction: '+(t.dir===-1?'Northbound':'Southbound')+'</p><p>GPS reported: '+esc(dateLabel(t.timestamp))+'</p><p>Speed: '+(t.speed==null?'Not available':Math.round(t.speed)+' mph'+(t.speedMph==null?' (estimated from successive GPS positions)':''))+'</p><p>Observation point: '+(e?esc(label(e)+' · '+(e.time==null?'ETA unavailable':fmt(e.time))+' · '+e.source):'Not approaching this point')+'</p><p>Scheduled stopping pattern: '+esc(stops)+'</p>';$('details').showModal()}
 detail=detailLive;commute=commuteLive;$('alternatives').onchange=commuteLive;$('commuteStation').onchange=commuteLive;
 function liveNotify(s,all){if((!p.chime&&!p.voice)||quiet())return;let levels=p.alerts.split(',').map(Number).filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);for(let t of all.filter(t=>t.livePrediction&&t.time!=null)){let n=(t.time-now())/60000,k=s.id+'|'+t.key,old=previousEta.get(k);previousEta.set(k,n);let level=levels.find(v=>n<=v&&n>=v-.35&&(old==null||old>v||n>=v-.08)&&!announced.has(k+':'+v));if(level==null)continue;announced.add(k+':'+level);if(p.chime)sound(false);if(p.voice&&'speechSynthesis'in window){let phrases=p.language==='he'?(level?'רכבת בעוד '+level+' דקות':'רכבת צפויה עכשיו'):p.language==='es'?(level?'Tren en '+level+' minutos':'Tren esperado ahora'):(level?'Train expected in '+level+' minutes':'Train expected now');let u=new SpeechSynthesisUtterance(phrases);u.lang=p.language==='he'?'he-IL':p.language==='es'?'es-US':'en-US';speechSynthesis.speak(u)}}if(previousEta.size>500)previousEta.clear();if(announced.size>1000)announced.clear()}
@@ -104,7 +104,7 @@ render=function(){
  $('status').textContent=!schedule?'LIVE SETUP · LOADING SCHEDULE':pos&&pred?'LIVE GPS + PREDICTIONS':pos?'LIVE GPS · SCHEDULE FALLBACK':pred?'LIVE PREDICTIONS · GPS UNAVAILABLE':'SCHEDULE ONLY · LIVE FEED UNAVAILABLE';
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;
  $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
- alertBox.textContent=alertsHtml();
+ const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
  if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Waiting for official schedule from Worker v4.';else{$('cards').innerHTML='<article class="panel"><h2>Waiting for official schedule</h2><p>Deploy Worker v4 to enable live tracking.</p></article>';svg()}$('lesson').textContent='';return}
  active=buildActive();trains=active;
  if(p.mode==='commute'){commuteLive();return}
