@@ -1,0 +1,4 @@
+// Approximate schematic mile coordinates, north to south. Not surveyed geometry or a schedule.
+const RAILWAY_STATIONS = [
+['kenosha','Kenosha',0],['winthrop','Winthrop Harbor',7],['zion','Zion',10],['waukegan','Waukegan',15],['northchicago','North Chicago',18],['greatlakes','Great Lakes',20],['lakebluff','Lake Bluff',23],['lakeforest','Lake Forest',25],['fortsheridan','Fort Sheridan',29],['highwood','Highwood',30.5],['highlandpark','Highland Park',32],['ravinia','Ravinia',33.6],['braeside','Braeside',34.5],['glencoe','Glencoe',36.3],['hubbard','Hubbard Woods',38],['winnetka','Winnetka',39],['indianhill','Indian Hill',40],['kenilworth','Kenilworth',41],['wilmette','Wilmette',42],['central','Central Street',43],['davis','Davis Street',44],['main','Main Street',45],['rogers','Rogers Park',47],['peterson','Peterson/Ridge',49],['ravenswood','Ravenswood',51],['clybourn','Clybourn',55],['ogilvie','Ogilvie',59]
+].map(([id,name,x])=>({id,name,x}));
