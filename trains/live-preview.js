@@ -1,4 +1,4 @@
-/* Ravinia Railway v18.3. Live with official schedule fallback only. */
+/* Ravinia Railway v18.4. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -186,9 +186,10 @@ function commuteLive(){
   const rows=trips.slice(0,5).map(t=>{
    const delta=t.pd==null?null:Math.round((t.pd-t.dep)/60000),status=t.cancel?'Canceled / skipped':delta==null?'Scheduled':delta===0?'On time':delta>0?delta+' min late':Math.abs(delta)+' min early',cls=t.cancel||delta>0?'late':delta===0?'ontime':'muted';
    const dep=esc(when(departAt(t))),arr=arriveAt(t),validArrival=arr>=departAt(t);
-   return '<tr'+(t.cancel?' class="canceled-row"':'')+'><td><strong>'+esc(t.id)+'</strong></td><td><strong>'+dep+'</strong>'+(t.pd!=null&&t.pd!==t.dep?'<small class="commute-id">Sched. '+esc(when(t.dep))+'</small>':'')+'</td><td>'+(t.cancel||!validArrival?'—':esc(when(arr))+'<small class="commute-id">'+(t.pa==null?'Scheduled':'Predicted')+'</small>')+'</td><td class="'+cls+'">'+esc(status)+'</td></tr>';
+   const arrivalSource=!t.cancel&&validArrival&&t.pa==null&&delta!=null?' · Scheduled arrival':!t.cancel&&validArrival&&t.pa!=null&&delta==null?' · Predicted arrival':'';
+   return '<tr'+(t.cancel?' class="canceled-row"':'')+'><td><strong>'+esc(t.id)+'</strong></td><td><strong>'+dep+'</strong>'+(t.pd!=null&&t.pd!==t.dep?'<small class="commute-id">Sched. '+esc(when(t.dep))+'</small>':'')+'</td><td><strong>'+(t.cancel||!validArrival?'—':esc(when(arr)))+'</strong><small class="commute-id '+cls+'">'+esc(status+arrivalSource)+'</small></td></tr>';
   }).join('');
-  return '<article class="commute-panel"><div class="meta '+(dir===-1?'north':'south')+'">'+(dir===-1?'← NORTHBOUND':'SOUTHBOUND →')+'</div><h2>'+(dir===-1?'Ogilvie → '+name:name+' → Ogilvie')+'</h2>'+nextHtml+options+'<table><thead><tr><th>Train</th><th>Departure</th><th>Arrival</th><th>Status</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">No upcoming trips in available schedule.</td></tr>')+'</tbody></table></article>';
+  return '<article class="commute-panel"><div class="meta '+(dir===-1?'north':'south')+'">'+(dir===-1?'← NORTHBOUND':'SOUTHBOUND →')+'</div><h2>'+(dir===-1?'Ogilvie → '+name:name+' → Ogilvie')+'</h2>'+nextHtml+options+'<table><thead><tr><th>Train</th><th>Departure</th><th>Arrival</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">No upcoming trips in available schedule.</td></tr>')+'</tbody></table></article>';
  }
  const html='<div class="meta commute-warning">'+(feedFresh('tripupdates')?'Live predictions where available · otherwise scheduled':'Schedule only · live predictions unavailable')+'</div><div class="commute-grid">'+table(-1)+table(1)+'</div>';
  const el=$('departures');if(el.dataset.rendered!==html){el.innerHTML=html;el.dataset.rendered=html;}
@@ -283,7 +284,7 @@ function checkPassages(s){
 render=function(){
  let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
  let pos=feedFresh('positions'),pred=feedFresh('tripupdates');
- $('status').textContent=(!schedule?'Schedule unavailable':pos&&pred?'Live GPS + predictions':pos?'Live GPS · scheduled times':pred?'Live predictions · estimated positions':liveBusy&&!lastPoll?'Connecting · schedule estimates':'Schedule estimates · GPS unavailable')+' · V18.3';
+ $('status').textContent=(!schedule?'Schedule unavailable':pos&&pred?'Live GPS + predictions':pos?'Live GPS · scheduled times':pred?'Live predictions · estimated positions':liveBusy&&!lastPoll?'Connecting · schedule estimates':'Schedule estimates · GPS unavailable')+' · V18.4';
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;
  $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
  const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
