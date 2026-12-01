@@ -1,4 +1,4 @@
-/* Ravinia Railway v18.2. Live with official schedule fallback only. */
+/* Ravinia Railway v18.3. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -246,7 +246,7 @@ function notifyKids(s,all){
   kidsAnnounced.set(key,tnow);
   const estimated=!t.livePrediction;
   const msg=estimated?words('A train is scheduled in about '+level+' minute'+(level===1?'':'s')+'.','רכבת מתוכננת בעוד כ־'+level+' דקות.','Hay un tren programado en unos '+level+' minutos.'):words('A train is expected in '+level+' minute'+(level===1?'':'s')+'!','רכבת צפויה בעוד '+level+' דקות!','¡Se espera un tren en '+level+' minutos!');
-  railwaySound('bell');kidsSpeak(msg);break;
+  if(!p.passSounds)railwaySound('bell');kidsSpeak(msg);break;
  }
 }
 function kidsCountdown(t){
@@ -255,15 +255,40 @@ function kidsCountdown(t){
  const duration=n===0?words('now','עכשיו','ahora'):words('in '+n+' minute'+(n===1?'':'s'),'בעוד '+n+' דקות','en '+n+' minutos');
  return scheduled?words('Train scheduled '+duration,'רכבת מתוכננת '+duration,'Tren programado '+duration):words('A train is expected '+duration+'!','רכבת צפויה '+duration+'!','¡Se espera un tren '+duration+'!');
 }
+// Detect a nearby live GPS passage once per trip and observation point.
+const passageState=new Map(),passagePlayed=new Map();
+function checkPassages(s){
+ if(typeof playPassingTrain!=='function')return;
+ if(!p.passSounds||quiet()||document.hidden||p.mode==='commute'||!geometry||!feedFresh('positions')){
+  passageState.clear();stopPassAudio();return;
+ }
+ const target=locationTarget(s),at=now(),seen=new Set();
+ if(!Number.isFinite(target.mile))return;
+ for(const [key,ts] of passagePlayed)if(at-ts>24*3600000)passagePlayed.delete(key);
+ for(const t of active){
+  if(t.estimated||!fresh(t.timestamp,60)||!tripSpan(t.trip,target.mile))continue;
+  const key=s.id+'|'+t.tripId+'|'+t.k,dist=(target.mile-t.mile)*t.dir,prev=passageState.get(key);
+  if(!Number.isFinite(dist))continue;
+  seen.add(key);
+  if(prev&&t.timestamp<=prev.ts)continue;
+  passageState.set(key,{dist,ts:t.timestamp});
+  if(passagePlayed.has(key))continue;
+  // Trigger only on a close approach or a recently observed crossing, never from a timetable.
+  const approaching=dist>=0&&dist<=.18&&Number.isFinite(t.speed)&&t.speed>=3;
+  const crossed=prev&&prev.dist>0&&dist<=0&&prev.dist<=1.5&&dist>=-1.5&&t.timestamp-prev.ts<=90;
+  if(approaching||crossed){passagePlayed.set(key,at);playPassingTrain();break}
+ }
+ for(const k of passageState.keys())if(!seen.has(k))passageState.delete(k);
+}
 render=function(){
  let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
  let pos=feedFresh('positions'),pred=feedFresh('tripupdates');
- $('status').textContent=(!schedule?'Schedule unavailable':pos&&pred?'Live GPS + predictions':pos?'Live GPS · scheduled times':pred?'Live predictions · estimated positions':liveBusy&&!lastPoll?'Connecting · schedule estimates':'Schedule estimates · GPS unavailable')+' · V18.2';
+ $('status').textContent=(!schedule?'Schedule unavailable':pos&&pred?'Live GPS + predictions':pos?'Live GPS · scheduled times':pred?'Live predictions · estimated positions':liveBusy&&!lastPoll?'Connecting · schedule estimates':'Schedule estimates · GPS unavailable')+' · V18.3';
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;
  $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
  const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
- if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML='<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}$('lesson').textContent=document.body.classList.contains('kids')&&typeof words==='function'?words('Waiting for railway data.','ממתינים לנתוני הרכבת.','Esperando datos del tren.'):'';return}
- active=buildActive();trains=pos?active:scheduledMarkers(now());
+ if(!schedule||!geometry){trains=[];checkPassages(s);if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML='<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}$('lesson').textContent=document.body.classList.contains('kids')&&typeof words==='function'?words('Waiting for railway data.','ממתינים לנתוני הרכבת.','Esperando datos del tren.'):'';return}
+ active=buildActive();trains=pos?active:scheduledMarkers(now());checkPassages(s);
  if(p.mode==='commute'){commuteLive();return}
  svg();const north=approaching(s,-1),south=approaching(s,1);$('cards').innerHTML=arrivalCard(s,-1,north)+arrivalCard(s,1,south);
  let all=north.concat(south).filter(t=>t.time!=null).sort((a,b)=>a.time-b.time),nearest=all[0];
