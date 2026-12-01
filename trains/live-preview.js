@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.6. Live with official schedule fallback only. */
+/* Ravinia Railway v19.7. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -50,6 +50,7 @@ function updateFor(id,k){if(!feedFresh('tripupdates'))return null;let list=(live
 function cancelled(u){return u&&(u.relationship===3||u.relationship===7)}
 function stopUpdate(u,id){return u&&u.stops&&u.stops.find(s=>s.stopId===id)}
 function skipped(u,id){let s=stopUpdate(u,id);return !!(s&&s.relationship===1)}
+function servesStation(row,u){return !!(row&&!skipped(u,row[0])&&!(Number(row[3])===1&&Number(row[4])===1))}
 function scheduled(row,k,kind){return stamp(k,kind==='departure'?(row[2]||row[1]):(row[1]||row[2]))}
 function eventTime(u,row,k,kind){let s=stopUpdate(u,row[0]);if(!s||s.relationship===1||s.relationship===2)return null;let ev=s[kind],base=scheduled(row,k,kind);if(ev&&Number.isFinite(ev.time)&&ev.time>0)return ev.time*1000;if(ev&&Number.isFinite(ev.delay)&&base!=null)return base+ev.delay*1000;return null}
 function arrTime(u,row,k){let a=eventTime(u,row,k,'arrival');if(a!=null)return {time:a,source:'Live arrival prediction'};let d=eventTime(u,row,k,'departure');return d==null?null:{time:d,source:'Live departure prediction'} }
@@ -61,7 +62,7 @@ function scheduledPass(trip,k,m){let b=bracket(trip,m);if(!b)return null;let a=s
 function locationTarget(s){const sid=idFor[s.id];return {sid,mile:geometry.stopMiles[sid]}}
 function trainEstimate(t,target){
  const {trip,k,u,mile,dir}=t;if(cancelled(u)||!tripSpan(trip,target.mile)||(target.mile-mile)*dir<-.10)return null;
- let row=target.sid&&trip.stops.find(r=>r[0]===target.sid),stopsHere=!!(row&&!skipped(u,target.sid));
+ let row=target.sid&&trip.stops.find(r=>r[0]===target.sid),stopsHere=servesStation(row,u);
  let sched=row?scheduled(row,k,'arrival'):scheduledPass(trip,k,target.mile);
  if(stopsHere){let a=arrTime(u,row,k);if(a&&a.time>=now()-60000)return {...a,sched,stopsHere};}
  // For a pass-through or a stop lacking a direct prediction, use actual GPS and a
@@ -108,23 +109,23 @@ function scheduledMarkers(at){
  }
  return out;
 }
-function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locationTarget(s),out=[],today=dateKey(now());for(let k of [-1,0,1,2].map(n=>addDay(today,n)))for(let [id,trip] of Object.entries(schedule.trips)){if(direction(trip)!==dir||!activeService(trip.service,k)||!tripSpan(trip,target.mile))continue;let u=updateFor(id,k);if(cancelled(u)||active.some(t=>t.tripId===id&&t.k===k))continue;let row=target.sid&&trip.stops.find(r=>r[0]===target.sid),stopsHere=!!(row&&!skipped(u,target.sid)),sched=row?scheduled(row,k,'arrival'):scheduledPass(trip,k,target.mile);if(sched==null)continue;let pred=stopsHere?arrTime(u,row,k):null,time=pred?pred.time:sched;if(time<now()-10000||time>now()+48*3600000)continue;out.push({id:trainNo(id),tripId:id,k,key:id+'|'+k,dir,time,sched,stopsHere,source:pred?pred.source:stopsHere?'Scheduled only':'Scheduled pass estimate',livePrediction:!!pred})}return out.sort((a,b)=>a.time-b.time)}
-function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir));return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
+function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locationTarget(s),out=[],today=dateKey(now());for(let k of [-1,0,1,2].map(n=>addDay(today,n)))for(let [id,trip] of Object.entries(schedule.trips)){if(direction(trip)!==dir||!activeService(trip.service,k)||!tripSpan(trip,target.mile))continue;let u=updateFor(id,k);if(cancelled(u)||active.some(t=>t.tripId===id&&t.k===k))continue;let row=target.sid&&trip.stops.find(r=>r[0]===target.sid),stopsHere=servesStation(row,u),sched=row?scheduled(row,k,'arrival'):scheduledPass(trip,k,target.mile);if(sched==null)continue;let pred=stopsHere?arrTime(u,row,k):null,time=pred?pred.time:sched;if(time<now()-10000||time>now()+48*3600000)continue;out.push({id:trainNo(id),tripId:id,k,key:id+'|'+k,dir,time,sched,stopsHere,source:pred?pred.source:stopsHere?'Scheduled only':'Scheduled pass estimate',livePrediction:!!pred})}return out.sort((a,b)=>a.time-b.time)}
+function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir)).filter(t=>t.stopsHere===true);return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
 function label(t){return t.stopsHere?'Stops here':'Passes through'}
 function countdown(t){if(t.time==null)return 'ETA unavailable';let n=Math.ceil((t.time-now())/60000);return n<=0?'Due now':n>=60?Math.floor(n/60)+'h '+(n%60)+'m':n+' min'}
 function ambientNextTrain(north,south){
  function plaque(dir,items){
-  const t=items.filter(t=>Number.isFinite(t.time)).sort((a,b)=>a.time-b.time)[0],color=dir===-1?'north':'south',label=dir===-1?'← Northbound':'Southbound →';
+  const t=items.filter(t=>t.stopsHere===true&&Number.isFinite(t.time)).sort((a,b)=>a.time-b.time)[0],color=dir===-1?'north':'south',label=dir===-1?'← Northbound':'Southbound →';
   const minutes=t?Math.max(0,Math.ceil((t.time-now())/60000)):null;
   const timing=minutes==null?'—':minutes+' min';
   const source=t?(String(t.source).startsWith('Scheduled')?'Scheduled':String(t.source).toLowerCase().includes('estimate')?'Estimated':''):'';
-  const note=t&&!t.stopsHere?'Passing':'';
-  const qualifier=[source,note].filter(Boolean).join(' · ');
+  const qualifier=source;
   return '<article class="ambient-plaque '+color+'" aria-label="'+esc(label+' next train '+timing+(qualifier?' '+qualifier:''))+'"><div class="plaque-label">'+esc(label)+'</div><div class="plaque-time">'+esc(timing)+'</div><div class="plaque-source">'+esc(qualifier)+'</div></article>';
  }
  return plaque(-1,north)+plaque(1,south);
 }
 function arrivalCard(s,dir,a){
+ a=a.filter(t=>t.stopsHere===true);
  const t=a[0],title=dir===-1?'← NORTHBOUND':'SOUTHBOUND →',color=dir===-1?'north':'south',ambient=p.mode==='adult'&&p.ambient===true;
  let html='<article class="panel"><div class="meta '+color+'">'+title+'</div>';
  if(!t)return html+'<div class="big '+color+'">—</div><small>No upcoming train in available data</small></article>';
@@ -214,7 +215,7 @@ function detailStop(id){return id==='OTC'?'Ogilvie':schedule.stops[id]?.name||id
 // Next served station inferred from position; skipped stops are excluded.
 function nextServedStop(t,u){
  if(!Number.isFinite(t.mile)||![-1,1].includes(t.dir))return {name:'Unavailable',time:null,source:'Position unavailable'};
- const q=rowsWithMiles(t.trip).find(q=>(q.mile-t.mile)*t.dir>.025&&!skipped(u,q.row[0]));
+ const q=rowsWithMiles(t.trip).find(q=>(q.mile-t.mile)*t.dir>.025&&servesStation(q.row,u));
  if(!q)return {name:'No further stop',time:null,source:'At or near destination'};
  const row=q.row,at=now(),pred=arrTime(u,row,t.k),sched=scheduled(row,t.k,'arrival');
  let time=null,source='Arrival time unavailable';
@@ -224,20 +225,36 @@ function nextServedStop(t,u){
   if(e&&Number.isFinite(e.time)&&e.time>=at-60000){time=e.time;source=e.source.startsWith('Scheduled')?'Scheduled':e.source.toLowerCase().includes('estimate')?'Estimated':'Predicted'}
   else if(Number.isFinite(sched)&&sched>=at-60000){time=sched;source='Scheduled'}
  }
- return {name:detailStop(row[0]),time,source};
+ return {sid:row[0],mile:q.mile,name:detailStop(row[0]),time,source};
+}
+function orderedJourneyRows(departure,observation,destination,next,dir){
+ const onRoute=observation.source!=='Not on this route';
+ const rows=[departure];
+ if(onRoute&&observation.sid!==departure.sid&&observation.sid!==destination.sid)rows.push(observation);
+ if(observation.sid===departure.sid)departure.observation=true;
+ if(observation.sid===destination.sid)destination.observation=true;
+ rows.push(destination);
+ if(next.sid){
+  const existing=rows.find(r=>r.sid===next.sid);
+  if(existing){existing.next=true;existing.label='Next stop · '+existing.label;existing.time=next.time;existing.source=next.source}
+  else rows.push({...next,label:'Next stop',next:true});
+ }
+ rows.sort((a,b)=>(a.mile-b.mile)*dir);
+ if(!onRoute)rows.push(observation);
+ return rows;
 }
 function journeyDetails(t,s){
  const rows=t.trip.stops,first=rows[0],last=rows[rows.length-1],u=updateFor(t.tripId,t.k),target=locationTarget(s),at=now();
  const dep=scheduled(first,t.k,'departure'),dp=eventTime(u,first,t.k,'departure');
  const arr=scheduled(last,t.k,'arrival'),ap=arrTime(u,last,t.k);
  const pastStart=!t.estimated&&(t.mile-geometry.stopMiles[first[0]])*t.dir>.03;
- const departure={label:pastStart?'Departed':'Departure',name:detailStop(first[0]),time:dp??dep,source:dp!=null?'Reported time':'Scheduled'};
- const destination={label:'Expected arrival',name:detailStop(last[0]),time:ap?.time??arr,source:ap?'Predicted':'Scheduled'};
+ const departure={sid:first[0],mile:geometry.stopMiles[first[0]],label:pastStart?'Departed':'Departure',name:detailStop(first[0]),time:dp??dep,source:dp!=null?'Reported time':'Scheduled'};
+ const destination={sid:last[0],mile:geometry.stopMiles[last[0]],label:'Expected arrival',name:detailStop(last[0]),time:ap?.time??arr,source:ap?'Predicted':'Scheduled'};
  if(skipped(u,last[0])){destination.time=null;destination.source='Stop skipped'}
- const observation={label:'Observation point',name:s.name,time:null,source:'Not on this route'};
+ const observation={sid:target.sid,mile:target.mile,observation:true,label:'Observation point',name:s.name,time:null,source:'Not on this route'};
  if(tripSpan(t.trip,target.mile)){
-  const row=target.sid&&rows.find(r=>r[0]===target.sid),stopsHere=!!row&&!skipped(u,target.sid),past=(target.mile-t.mile)*t.dir<-.10;
-  observation.label=stopsHere?(past&&!t.estimated?'Arrival':'Expected arrival'):'Estimated pass';
+  const row=target.sid&&rows.find(r=>r[0]===target.sid),stopsHere=servesStation(row,u),past=(target.mile-t.mile)*t.dir<-.10;
+  observation.label=stopsHere?(past&&!t.estimated?'Arrival':'Expected arrival'):(past?'Estimated pass by':'Expected pass by');
   const predicted=stopsHere?arrTime(u,row,t.k):null;
   const estimate=!t.estimated&&!past?trainEstimate({...t,u},target):null;
   const sched=stopsHere?scheduled(row,t.k,'arrival'):scheduledPass(t.trip,t.k,target.mile);
@@ -245,14 +262,14 @@ function journeyDetails(t,s){
   observation.source=predicted?'Predicted':estimate?.time!=null&&!estimate.source.startsWith('Scheduled')?'Estimated':stopsHere?'Scheduled':'Schedule estimate';
   if(past&&!t.estimated&&predicted&&predicted.time>at){observation.time=sched;observation.source=stopsHere?'Scheduled':'Schedule estimate'}
  }
- // Keep the observation and terminal as separate rows even when the point is a terminal.
- return {direction:t.dir===1?'Southbound':'Northbound',destination:destination.name,next:nextServedStop(t,u),rows:[departure,observation,destination]}
+ const next=nextServedStop(t,u);
+ return {direction:t.dir===1?'Southbound':'Northbound',destination:destination.name,rows:orderedJourneyRows(departure,observation,destination,next,t.dir),nextUnavailable:!next.sid?next.source:null}
 }
 function detailLive(id){
  const t=trains.find(t=>t.id===id);if(!t)return;
  const j=journeyDetails(t,point());
  $('detailTitle').textContent='Train '+id+' · '+j.direction+' to '+j.destination;
- $('detailBody').innerHTML='<div class="journey-next-summary" style="margin-bottom:14px"><div><small>Next stop · '+(t.estimated?'Schedule-based':'Position-based')+'</small><strong>'+esc(j.next.name)+'</strong></div><div class="journey-time"><strong>'+esc(detailTime(j.next.time))+'</strong><small>'+esc(j.next.source)+'</small></div></div><div class="journey-timeline">'+j.rows.map((r,i)=>'<div class="journey-stop'+(i===1?' journey-observation':'')+'"><div class="journey-dot" aria-hidden="true"></div><div class="journey-place"><small>'+esc(r.label)+'</small><strong>'+esc(r.name)+'</strong></div><div class="journey-time"><strong>'+esc(detailTime(r.time))+'</strong><small>'+esc(r.source)+'</small></div></div>').join('')+'</div>';
+ $('detailBody').innerHTML='<div class="journey-timeline">'+j.rows.map(r=>'<div class="journey-stop'+(r.observation?' journey-observation':'')+(r.next?' journey-next':'')+'"><div class="journey-dot" aria-hidden="true"></div><div class="journey-place"><small>'+esc(r.label)+'</small><strong>'+esc(r.name)+'</strong></div><div class="journey-time"><strong>'+esc(detailTime(r.time))+'</strong><small>'+esc(r.source)+'</small></div></div>').join('')+'</div>'+(j.nextUnavailable?'<small class="muted">'+esc(j.nextUnavailable)+'</small>':'');
  $('details').showModal()
 }
 detail=detailLive;commute=commuteLive;if($('alternatives'))$('alternatives').onchange=commuteLive;if($('commuteStation'))$('commuteStation').onchange=commuteLive;
