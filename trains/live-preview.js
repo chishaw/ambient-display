@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.4. Live with official schedule fallback only. */
+/* Ravinia Railway v19.5. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -113,12 +113,16 @@ function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);
 function label(t){return t.stopsHere?'Stops here':'Passes through'}
 function countdown(t){if(t.time==null)return 'ETA unavailable';let n=Math.ceil((t.time-now())/60000);return n<=0?'Due now':n>=60?Math.floor(n/60)+'h '+(n%60)+'m':n+' min'}
 function ambientNextTrain(north,south){
- const t=north.concat(south).filter(t=>Number.isFinite(t.time)).sort((a,b)=>a.time-b.time)[0];
- if(!t)return '<div class="ambient-caption muted">No upcoming train time available</div>';
- const color=t.dir===-1?'north':'south',direction=t.dir===-1?'← Northbound':'Southbound →';
- const timing=countdown(t),when=timing==='Due now'?'due now':'in '+timing;
- const qualifier=t.source.startsWith('Scheduled')?'Scheduled':t.source.toLowerCase().includes('estimate')?'Estimated':'Predicted';
- return '<div class="ambient-caption"><span class="'+color+'">'+esc(direction)+' · '+esc(t.stopsHere?'Next train':'Next passing train')+' '+esc(when)+'</span><small class="muted">'+esc(qualifier)+'</small></div>';
+ function plaque(dir,items){
+  const t=items.filter(t=>Number.isFinite(t.time)).sort((a,b)=>a.time-b.time)[0],color=dir===-1?'north':'south',label=dir===-1?'← Northbound':'Southbound →';
+  const minutes=t?Math.max(0,Math.ceil((t.time-now())/60000)):null;
+  const timing=minutes==null?'—':minutes+' min';
+  const source=t?(String(t.source).startsWith('Scheduled')?'Scheduled':String(t.source).toLowerCase().includes('estimate')?'Estimated':''):'';
+  const note=t&&!t.stopsHere?'Passing':'';
+  const qualifier=[source,note].filter(Boolean).join(' · ');
+  return '<article class="ambient-plaque '+color+'" aria-label="'+esc(label+' next train '+timing+(qualifier?' '+qualifier:''))+'"><div class="plaque-label">'+esc(label)+'</div><div class="plaque-time">'+esc(timing)+'</div><div class="plaque-source">'+esc(qualifier)+'</div></article>';
+ }
+ return plaque(-1,north)+plaque(1,south);
 }
 function arrivalCard(s,dir,a){
  const t=a[0],title=dir===-1?'← NORTHBOUND':'SOUTHBOUND →',color=dir===-1?'north':'south',ambient=p.mode==='adult'&&p.ambient===true;
@@ -245,7 +249,7 @@ render=function(){
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;if(expired)$('status').textContent='Schedule expired · '+$('status').textContent;
  $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
  const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
- if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML='<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}return}
+ if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML=p.mode==='adult'&&p.ambient===true?ambientNextTrain([],[]):'<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}return}
  active=buildActive();trains=pos?active:scheduledMarkers(now());
  if(p.mode==='commute'){commuteLive();return}
  svg();const north=approaching(s,-1),south=approaching(s,1);$('cards').innerHTML=p.mode==='adult'&&p.ambient===true?ambientNextTrain(north,south):arrivalCard(s,-1,north)+arrivalCard(s,1,south);
