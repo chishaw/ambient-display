@@ -1,4 +1,4 @@
-# Kids Railway V1.0
+# Noam's Train Tracker V1.0
 
 Independent educational UP-N railway display, extracted from Ravinia Railway V18.6 (source commit 2a2f16bb7d8c71e1879006bd64d2a0d449668147). Original tracker remains unchanged. The local railway-engine.js preserves the official timetable and GPS projection logic, while ../trains/stations.js and ../trains/schedule-fallback.js supply shared route and timetable data. Worker: https://ravinia-railway.cubland.workers.dev/ . No separate data service.
 
