@@ -1,4 +1,4 @@
-/* Ravinia Railway v20.0. Live with official schedule fallback only. */
+/* Ravinia Railway v20.1. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -149,6 +149,30 @@ function arrivalCard(s,dir,a){
 }
 const COMMUTE_STATIONS={RAVINIA:'Ravinia',BRAESIDE:'Braeside',HIGHLANDPK:'Highland Park'};
 const departAt=t=>t.pd==null?t.dep:t.pd, arriveAt=t=>t.pa==null?t.arr:t.pa;
+function ogilvieTrack(u){
+ if(!u||cancelled(u))return null;
+ const s=stopUpdate(u,'OTC');
+ if(!s||skipped(u,'OTC'))return null;
+ // Optional normalized, trip-specific departure assignment from an upstream feed.
+ const raw=s.departureTrack??s.trackNumber??s.track;
+ if(typeof raw!=='string'&&typeof raw!=='number')return null;
+ const match=String(raw).trim().match(/^(?:track\s+)?(\d{1,2})$/i);
+ if(!match)return null;
+ const n=Number(match[1]);return n>=1&&n<=16?String(n):null;
+}
+function departureStatus(t){
+ if(t.cancel)return {text:t.cancelReason||'Canceled / skipped',cls:'late'};
+ if(t.pd==null)return {text:'Scheduled',cls:'muted'};
+ const delta=Math.round((t.pd-t.dep)/60000);
+ return {text:delta>0?delta+' min late':delta<0?Math.abs(delta)+' min early':'On time',cls:delta>0?'late':delta===0?'ontime':'muted'};
+}
+function commuterRow(t,when){
+ const status=departureStatus(t),dep=esc(when(t.cancel?t.dep:departAt(t))),arr=arriveAt(t),validArrival=arr>=departAt(t);
+ const track=t.dir===-1&&!t.cancel&&t.track?'<small class="commute-id commute-track">Track '+esc(t.track)+'</small>':'';
+ const original=!t.cancel&&t.pd!=null&&t.pd!==t.dep?'<small class="commute-id">Sched. '+esc(when(t.dep))+'</small>':'';
+ const arrivalSource=!t.cancel&&validArrival?(t.pa==null&&t.pd!=null?'Scheduled arrival':t.pa!=null&&t.pd==null?'Predicted arrival':''):'';
+ return '<tr'+(t.cancel?' class="canceled-row"':'')+'><td><strong>'+esc(t.id)+'</strong>'+track+'</td><td><strong class="departure-time">'+dep+'</strong><small class="commute-id '+status.cls+'">'+esc(status.text)+'</small>'+original+'</td><td><strong>'+(t.cancel||!validArrival?'—':esc(when(arr)))+'</strong>'+(arrivalSource?'<small class="commute-id muted">'+esc(arrivalSource)+'</small>':'')+'</td></tr>';
+}
 function commuteTrips(sid,dir){
  if(!schedule)return [];
  const from=dir===-1?'OTC':sid,to=dir===-1?sid:'OTC',today=dateKey(now()),out=[],current=now();
@@ -160,12 +184,12 @@ function commuteTrips(sid,dir){
    if(i<0||j<=i)continue;
    let a=trip.stops[i],b=trip.stops[j];if(Number(a[3])===1||Number(b[4])===1)continue;
    let dep=scheduled(a,k,'departure'),arr=scheduled(b,k,'arrival');if(dep==null||arr==null||arr<dep)continue;
-   let u=updateFor(id,k),cancel=cancelled(u)||skipped(u,from)||skipped(u,to);
+   let u=updateFor(id,k),cancel=!!(cancelled(u)||skipped(u,from)||skipped(u,to)),cancelReason=cancelled(u)?'Canceled':skipped(u,from)?'Departure stop skipped':skipped(u,to)?'Arrival stop skipped':null;
    let pd=eventTime(u,a,k,'departure'),pa=eventTime(u,b,k,'arrival');
-   if((pd==null?dep:pd)<current)continue;
+   if((cancel?dep:(pd==null?dep:pd))<current)continue;
    // Do not show a predicted arrival before the effective departure.
    if(pa!=null&&pa<(pd==null?dep:pd))pa=null;
-   out.push({id:trainNo(id),key:id+'|'+k,dep,arr,pd,pa,cancel,sid,dir,served:trip.stops.filter(r=>!skipped(u,r[0])).map(r=>r[0])});
+   out.push({id:trainNo(id),key:id+'|'+k,dep,arr,pd,pa,cancel,cancelReason,track:dir===-1&&!cancel?ogilvieTrack(u):null,sid,dir,served:trip.stops.filter(r=>!skipped(u,r[0])).map(r=>r[0])});
   }
  }
  return out.sort((a,b)=>departAt(a)-departAt(b));
@@ -208,12 +232,7 @@ function commuteLive(){
    const allPred=t.pd!=null&&t.pa!=null&&(!base||base.pd!=null&&base.pa!=null),arrivalText=arriveAt(t)>=departAt(t)?when(arriveAt(t)):'Arrival unavailable';
    return '<div class="commute-alternative"><div class="alt-heading">'+esc(benefits[0]||'Alternative train')+'</div><div><strong>'+esc(route)+'</strong> · Train '+esc(t.id)+esc(skip)+'</div><small>'+esc(when(departAt(t)))+' → '+esc(arrivalText)+' · '+(allPred?'Predicted train times':'Includes scheduled times')+'</small>'+benefits.slice(1).map(x=>'<small>'+esc(x)+'</small>').join('')+'<small>'+esc(dir===-1?'Different arrival station; allow time to reach your final destination.':'Allow time to reach '+other+' before departure.')+'</small><button type="button" data-alt-station="'+t.sid+'">View '+esc(other)+'</button></div>';
   }).join('');
-  const rows=trips.slice(0,5).map(t=>{
-   const delta=t.pd==null?null:Math.round((t.pd-t.dep)/60000),status=t.cancel?'Canceled / skipped':delta==null?'Scheduled':delta===0?'On time':delta>0?delta+' min late':Math.abs(delta)+' min early',cls=t.cancel||delta>0?'late':delta===0?'ontime':'muted';
-   const dep=esc(when(departAt(t))),arr=arriveAt(t),validArrival=arr>=departAt(t);
-   const arrivalSource=!t.cancel&&validArrival&&t.pa==null&&delta!=null?' · Scheduled arrival':!t.cancel&&validArrival&&t.pa!=null&&delta==null?' · Predicted arrival':'';
-   return '<tr'+(t.cancel?' class="canceled-row"':'')+'><td><strong>'+esc(t.id)+'</strong></td><td><strong>'+dep+'</strong>'+(t.pd!=null&&t.pd!==t.dep?'<small class="commute-id">Sched. '+esc(when(t.dep))+'</small>':'')+'</td><td><strong>'+(t.cancel||!validArrival?'—':esc(when(arr)))+'</strong><small class="commute-id '+cls+'">'+esc(status+arrivalSource)+'</small></td></tr>';
-  }).join('');
+  const rows=trips.slice(0,5).map(t=>commuterRow(t,when)).join('');
   return '<article class="commute-panel"><div class="meta '+(dir===-1?'north':'south')+'">'+(dir===-1?'← NORTHBOUND':'SOUTHBOUND →')+'</div><h2>'+(dir===-1?'Ogilvie → '+name:name+' → Ogilvie')+'</h2>'+nextHtml+options+'<table><thead><tr><th>Train</th><th>Departure</th><th>Arrival</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">No upcoming trips in available schedule.</td></tr>')+'</tbody></table></article>';
  }
  const html='<div class="meta commute-warning">'+(feedFresh('tripupdates')?'Live predictions where available · otherwise scheduled':'Schedule only · live predictions unavailable')+'</div><div class="commute-grid">'+table(-1)+table(1)+'</div>';
