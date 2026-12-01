@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.11. Live with official schedule fallback only. */
+/* Ravinia Railway v20.0. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
