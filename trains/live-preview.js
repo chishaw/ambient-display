@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.1. Live with official schedule fallback only. */
+/* Ravinia Railway v19.2. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -196,7 +196,7 @@ function commuteLive(){
 }
 function alertsHtml(){if(!feedFresh('alerts'))return 'Service alerts unavailable';let t=now()/1000,list=(live.alerts||[]).filter(a=>!a.periods.length||a.periods.some(p=>(p.start==null||p.start<=t)&&(p.end==null||p.end>=t)));if(!list.length)return 'No active UP-N alerts in feed';return list.map(a=>{let h=a.header.find(x=>x.language==='en')||a.header[0],d=a.description.find(x=>x.language==='en')||a.description[0];return [h&&h.text,d&&d.text].filter(Boolean).join(' — ')}).filter(Boolean).join(' • ')}
 const alertBox=$('liveAlerts');
-const detailClock=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const detailClock=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true});
 function detailTime(time){return time==null||!Number.isFinite(time)?'—':detailClock.format(new Date(time))+(dateKey(time)!==dateKey(now())?' · '+dayFmt.format(new Date(time)):'')}
 function detailStop(id){return id==='OTC'?'Ogilvie':schedule.stops[id]?.name||id}
 function journeyDetails(t,s){
