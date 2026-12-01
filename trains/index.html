@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F2EBDD"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ravinia Railway"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./railway.svg" type="image/svg+xml"><title>Ravinia Railway</title><style>
-*{box-sizing:border-box}body{margin:0;background:#F2EBDD;color:#38332D;font-family:Georgia,serif}main{max-width:1200px;margin:auto;padding:3vh 4vw}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(30px,5vw,60px);font-weight:400;margin:8px 0}h2{font-weight:400;margin:8px 0}small,button,label,select,input,summary,.meta{font-family:system-ui,sans-serif}button,select,input{font-size:16px;color:inherit;background:#faf5e9;border:1px solid #c8b69c;border-radius:7px;padding:9px}button{cursor:pointer}button.active{background:#96632F;color:white}button:focus-visible{outline:3px solid #53768a} .meta{font-size:12px;letter-spacing:.07em;color:#80582f}#status{font-weight:bold;color:#80582f}#diagram{width:100%;height:auto;display:block;max-height:38vh;background:#dce9d1;border-radius:12px} .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{border:1px solid #c8b69c;border-radius:10px;padding:16px}.big{font-size:clamp(32px,5vw,62px);line-height:1.1}.muted{color:#74695d}.north{color:#426c80}.south{color:#96632F}hr{border:0;border-top:1px solid #d2c5b1}dialog{background:#F2EBDD;color:#38332D;border:1px solid #96632F;border-radius:12px;max-width:92vw;width:480px;max-height:90vh;overflow:auto}dialog::backdrop{background:#0005}label{display:block;margin:10px 0}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:10px 4px;border-bottom:1px solid #d2c5b1}body.wood{background:#f5e4c7}body.model{background:#e0e9df}body.kids .cards .panel{background:#fff9eb}body.kids #diagram{max-height:48vh}body.kids .adultonly{display:none}#lesson{font-size:clamp(20px,3vw,38px);text-align:center;margin:12px} @media(max-width:600px){main{padding:12px}.panel{padding:10px}td,th{font-size:12px}nav{justify-content:flex-start}}
+*{box-sizing:border-box}body{margin:0;background:#F2EBDD;color:#38332D;font-family:Georgia,serif}main{max-width:1200px;margin:auto;padding:3vh 4vw}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(30px,5vw,60px);font-weight:400;margin:8px 0}h2{font-weight:400;margin:8px 0}small,button,label,select,input,summary,.meta{font-family:system-ui,sans-serif}button,select,input{font-size:16px;color:inherit;background:#faf5e9;border:1px solid #c8b69c;border-radius:7px;padding:9px}button{cursor:pointer}button.active{background:#96632F;color:white}button:focus-visible{outline:3px solid #53768a} .meta{font-size:12px;letter-spacing:.07em;color:#80582f}#status{font-weight:bold;color:#80582f}#diagram{width:100%;height:auto;display:block;max-height:38vh;background:#dce9d1;border-radius:12px} .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{border:1px solid #c8b69c;border-radius:10px;padding:16px}.big{font-size:clamp(32px,5vw,62px);line-height:1.1}.muted{color:#74695d}.north{color:#426c80}.south{color:#96632F}hr{border:0;border-top:1px solid #d2c5b1}dialog{background:#F2EBDD;color:#38332D;border:1px solid #96632F;border-radius:12px;max-width:92vw;width:480px;max-height:90vh;overflow:auto}dialog::backdrop{background:#0005}label{display:block;margin:10px 0}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:10px 4px;border-bottom:1px solid #d2c5b1} @media(max-width:600px){main{padding:12px}.panel{padding:10px}td,th{font-size:12px}nav{justify-content:flex-start}}
 
 /* Full-width landscape layout for the Fire HD 10 and kiosk displays. */
 @media (orientation:landscape) and (min-width:601px){
@@ -13,15 +13,15 @@
   #observe:not([hidden]),#commute:not([hidden]){flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:clamp(6px,1vh,12px)}
   #observe>.row,#commute>.row{margin:0!important;flex:0 0 auto}
   #observe>.row select{padding:5px 9px;font-size:clamp(13px,2vh,20px)}
-  #diagram,body.kids #diagram{flex:1 1 0;min-height:125px;max-height:none;width:100%;height:0;background:#dce9d1;border-radius:12px}
-  body.kids #diagram{background:#dce9d1}
+  #diagram{flex:1 1 0;min-height:125px;max-height:none;width:100%;height:0;background:#dce9d1;border-radius:12px}
+  
   .cards{flex:0 0 auto;gap:clamp(10px,1.6vw,24px)}
   .panel{padding:clamp(8px,1.6vh,20px);font-size:clamp(16px,2.5vh,29px)}
   .panel .big{font-size:clamp(36px,8vh,96px)}
   .panel small{font-size:clamp(12px,1.9vh,21px)}
   .panel .meta{font-size:clamp(12px,1.9vh,21px)}
   .panel hr{margin:clamp(4px,1vh,10px) 0}
-  #lesson{flex:0 0 auto;margin:0;font-size:clamp(20px,3.5vh,42px)}
+  
   #departures{flex:1;min-height:0;overflow:auto;font-size:clamp(16px,2.7vh,29px)}
   #departures td,#departures th{padding:clamp(6px,1.5vh,18px) 8px}
   #note{flex:0 0 auto;margin:0;font-size:clamp(10px,1.5vh,16px)}
@@ -29,7 +29,7 @@
 @media (orientation:landscape) and (max-height:520px){
   main{height:auto;min-height:100vh}
   #observe:not([hidden]),#commute:not([hidden]){flex:1 0 auto}
-  #diagram,body.kids #diagram{flex:auto;height:auto;min-height:0;aspect-ratio:1000/320}
+  #diagram{flex:auto;height:auto;min-height:0;aspect-ratio:1000/320}
 }
 @media (display-mode:standalone) and (orientation:landscape) and (min-width:601px){main{padding-top:max(clamp(10px,2vh,24px),env(safe-area-inset-top));padding-bottom:max(clamp(10px,2vh,24px),env(safe-area-inset-bottom));padding-left:max(clamp(14px,2vw,36px),env(safe-area-inset-left));padding-right:max(clamp(14px,2vw,36px),env(safe-area-inset-right))}}
 /* Commuter: both directions, north on the left. */
@@ -71,7 +71,7 @@
 #departures .commute-panel td,#departures .commute-panel th{padding:clamp(4px,.85vh,11px) 3px}
 }
 
-/* V18.6: compact, touch-friendly mode bar and more space for the diagram. */
+/* V18.7: compact, touch-friendly mode bar and more space for the diagram. */
 nav{justify-content:flex-start;gap:6px}
 nav button{min-height:40px;padding:6px 14px;font-size:14px;white-space:nowrap}
 nav button:not(.active){background:transparent;border-color:#c8b69c}
@@ -82,16 +82,16 @@ nav #settings{margin-left:auto}
  header h1{font-size:clamp(30px,4.6vh,58px)}
  nav button{flex:0 0 auto;min-height:38px;padding:5px clamp(12px,1.5vw,24px);font-size:clamp(13px,1.65vh,18px)}
  #observe:not([hidden]){gap:clamp(4px,.7vh,9px)}
- body:not(.kids) #observe .panel{padding:clamp(7px,1vh,13px);font-size:clamp(15px,2.1vh,24px)}
- body:not(.kids) #observe .panel .big{font-size:clamp(30px,5.6vh,66px)}
- body:not(.kids) #observe .panel .meta{font-size:clamp(12px,1.6vh,18px)}
- body:not(.kids) #observe .panel small{font-size:clamp(11px,1.45vh,16px)}
- body:not(.kids) #observe .panel hr{margin:4px 0}
+ #observe .panel{padding:clamp(7px,1vh,13px);font-size:clamp(15px,2.1vh,24px)}
+ #observe .panel .big{font-size:clamp(30px,5.6vh,66px)}
+ #observe .panel .meta{font-size:clamp(12px,1.6vh,18px)}
+ #observe .panel small{font-size:clamp(11px,1.45vh,16px)}
+ #observe .panel hr{margin:4px 0}
  #diagram{min-height:170px}
 }
 @media (max-width:600px){nav #settings{margin-left:0}nav button{padding:6px 10px;min-height:44px}}
 
-/* V18.6: compact mode controls and an explicit, persistent ambient presentation. */
+/* V18.7: compact mode controls and an explicit, persistent ambient presentation. */
 [hidden]{display:none!important}
 .view-controls,#zoomButtons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .view-controls button,.view-controls select{font-size:14px;padding:6px 10px;min-height:38px}
@@ -110,7 +110,7 @@ body.ambient #diagram{max-height:none}
  body.ambient #observe .panel{font-size:clamp(15px,2.2vh,24px)}
 }
 @media (max-width:600px){.view-controls button,.view-controls select{min-height:44px;font-size:13px}.view-controls{gap:4px}}
-/* V18.6: prediction-aware commuter timetable, compact alternate station cards. */
+/* V18.7: prediction-aware commuter timetable, compact alternate station cards. */
 .commute-selector,#commuteChoices{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .commute-controls{gap:8px}
 #commuteChoices button{min-height:40px;padding:6px 12px;font-size:14px;background:transparent}
@@ -125,20 +125,7 @@ body.ambient #diagram{max-height:none}
 .commute-panel .canceled-row td:nth-child(2){text-decoration:line-through}
 .commute-panel td:last-child{white-space:normal}
 @media(max-width:600px){#commuteChoices button{min-height:44px}.commute-selector{align-items:flex-start;flex-direction:column}}
-/* V18.6: distinct child-friendly railway with a simple learning strip. */
-#kidsTools{flex:0 0 auto}
-#kidsMessage{font-family:system-ui,sans-serif;font-size:clamp(15px,2.2vh,24px);text-align:center;margin:2px 0 6px;color:#38332D;min-height:1.4em}
-.kids-actions{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-.kids-actions button,.kids-actions select{font-size:clamp(13px,1.7vh,18px);min-height:44px;padding:6px 12px}
-.kids-actions button[aria-pressed="true"]{background:#96632F;color:white}
-.kids-language{display:flex;align-items:center;gap:5px;margin:0;font-size:12px}
-body.kids #cards{display:none}
-body.kids #lesson{color:#38332D;font-weight:600;line-height:1.1;font-size:clamp(23px,4vh,48px);margin:2px 0}
-body.kids #diagram{min-height:180px}
-body.kids #diagram [data-train]{cursor:pointer}
-body.kids #alertDetails{font-size:11px}
-@media(max-width:600px){.kids-actions button,.kids-actions select{padding:6px 8px}.kids-language span{display:none}}
-#kidsVoice{max-width:clamp(115px,19vw,210px)}
+
 /* Compact train journey popup */
 #details{width:min(440px,90vw);box-sizing:border-box}
 #detailTitle{font-size:clamp(18px,3vw,26px);margin:0 0 16px}
@@ -155,26 +142,22 @@ body.kids #alertDetails{font-size:11px}
 .commute-panel td:last-child{white-space:normal}
 .commute-panel td:last-child strong{white-space:nowrap}
 .commute-panel td:last-child .commute-id{line-height:1.2;margin-top:2px}
-</style></head><body><main><header><div><div class="meta">UNION PACIFIC NORTH · RAVINIA RAILWAY</div><h1 id="heading">Ravinia Station</h1></div><div><div id="clock"></div><small id="status">LOADING TRAIN DATA · V18.6</small></div></header><nav aria-label="Railway modes"><button data-mode="adult" title="Watch trains and their locations" aria-pressed="false">Live Tracker</button><button data-mode="commute" title="Train departures in both directions" aria-pressed="false">Departures</button><button data-mode="kids" title="Wooden railway or miniature Metra" aria-pressed="false">Kids Railway</button><button id="settings" title="Railway settings">⚙ Settings</button></nav><section id="observe"><div class="row" style="margin-top:12px"><select id="location" aria-label="Observation location"></select><div class="view-controls"><div id="zoomButtons" role="group" aria-label="Railway coverage"><button data-zoom="regional" aria-pressed="false">Regional</button><button data-zoom="full" aria-pressed="false">Full line</button></div><select id="zoom" hidden aria-hidden="true" tabindex="-1"><option value="regional">Regional</option><option value="full">Full line</option></select><select id="kidsTheme" hidden aria-label="Kids Railway theme"><option value="wood">Wooden Railway</option><option value="model">Miniature Metra</option></select><button id="ambientEnter" type="button" title="Hide controls and enlarge the railway">⛶ Ambient</button></div></div><svg id="diagram" viewBox="0 0 1000 320" role="group" aria-label="Railway diagram, north left and south right. Tap or hover over a station to see its name."></svg><div id="lesson" hidden></div><section id="kidsTools" hidden aria-label="Railway learning"><div id="kidsMessage" role="status" aria-live="polite">Tap a train or station to learn.</div><div class="kids-actions"><button type="button" data-learn="colors">🎨 Colors</button><button type="button" data-learn="count">🔢 Count</button><button type="button" data-learn="direction">↔ Directions</button><button type="button" data-learn="sound">🔔 Bell</button><label class="kids-language"><span>Language</span><select id="kidsLanguage" aria-label="Learning language"><option value="en">English</option><option value="he">עברית</option><option value="es">Español</option></select></label><label class="kids-language"><span>Voice</span><select id="kidsVoice" aria-label="Learning voice" title="Choose a voice for the selected language"><option value="">Best available voice</option></select></label><button id="kidsAudio" type="button" aria-pressed="false">Sound off</button></div></section><div class="cards" id="cards"></div></section><section id="commute" hidden><div class="row commute-controls"><div class="commute-selector"><span class="meta">Travel between Ogilvie and</span><div id="commuteChoices" role="group" aria-label="Choose commuter station"><button type="button" data-commute="BRAESIDE" aria-pressed="false">Braeside</button><button type="button" data-commute="RAVINIA" aria-pressed="true">Ravinia</button><button type="button" data-commute="HIGHLANDPK" aria-pressed="false">Highland Park</button></div></div><span class="meta">NEXT FIVE TRAINS · BOTH DIRECTIONS</span><div hidden><input type="checkbox" id="alternatives" checked><select id="commuteStation" aria-label="Alternative station"><option value="2">Ravinia</option><option value="3">Braeside</option><option value="4">Highland Park</option></select></div></div><div id="departures"></div></section><p class="meta" id="note">Loading official train data.</p><button id="ambientExit" type="button" hidden aria-label="Exit ambient display">↙ Show controls</button></main>
-<dialog id="prefs"><h2>Railway settings</h2><label><input id="chime" type="checkbox"> Chime</label><label><input id="voice" type="checkbox"> Spoken announcements</label><label><input id="passSounds" type="checkbox"> Crossing bell & horn when a live train passes</label><button id="testPassSounds" type="button">Test crossing sounds</button><small id="passSoundStatus" role="status"></small><details><summary>Sound credits</summary><p><a href="https://freesound.org/people/WeenyBeany/sounds/737301/">Electronic Railroad Crossing Bell Constant Ringing</a> by WeenyBeany, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (local recording pending; playback shortened and volume reduced). <a href="https://commons.wikimedia.org/wiki/File:Nathan_P5.ogg">Nathan P5</a> by HarveyHenkelmann, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> (playback shortened and volume reduced).</p></details><label>Alert minutes before passing (comma-separated; 0 = passing)<input id="alerts" value="5,3,1,0"></label><label>Quiet hours <input id="quietStart" type="time"> to <input id="quietEnd" type="time"></label><label>Language <select id="language"><option value="en">English</option><option value="he">Hebrew</option><option value="es">Spanish</option></select></label><hr><h2>Custom observation point</h2><p>Choose a point between stations. Saved only in this browser. GPS selection is available in live mode.</p><label>Name <input id="pointName" maxlength="60" placeholder="Family train-watching spot"></label><label>Railway segment <select id="segment"></select></label><label>Position from northern station (%) <input id="fraction" type="range" min="0" max="100" value="50"></label><button id="savePoint">Save point</button><hr><button id="saveSettings">Save & close</button> <button id="refreshApp" type="button">Refresh app</button><p class="meta">Ravinia Railway V18.6</p></dialog><dialog id="details"><h2 id="detailTitle"></h2><div id="detailBody"></div><button id="closeDetails">Close</button></dialog><script src="stations.js"></script><script src="commuter-schedule.js"></script><script>
-'use strict';const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let p={};try{p=JSON.parse(localStorage.getItem('ravinia-v1')||'{}')}catch(e){}p=Object.assign({mode:'adult',location:'ravinia',zoom:'regional',points:[],chime:false,voice:false,alerts:'5,3,1,0',quietStart:'20:00',quietEnd:'07:00',language:'en',kidsTheme:'wood',ambient:false,commuteSid:'RAVINIA',kidsAudio:false,railwayVoices:{},passSounds:false},p);if(!['regional','full'].includes(p.zoom))p.zoom='regional';const save=()=>{try{localStorage.setItem('ravinia-v1',JSON.stringify(p))}catch(e){}};const stations=RAILWAY_STATIONS, rav=stations.find(s=>s.id==='ravinia');let epoch=Date.now(),trains=[],audio,announced=new Set();const fmt=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});const now=()=>Date.now();function point(){return [...stations,...p.points].find(s=>s.id===p.location)||rav}function locations(){ $('location').innerHTML=[...stations,...p.points].map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');$('location').value=point().id}function demo(){let elapsed=(now()-epoch)/60000;return [{id:'D310',dir:1,eta:3,express:false,delay:2},{id:'D311',dir:-1,eta:6,express:false,delay:0},{id:'D312',dir:1,eta:11,express:true,delay:1},{id:'D313',dir:-1,eta:16,express:true,delay:0}].map(t=>{let cycle=Math.floor((elapsed-t.eta)/24)+1,pass=epoch+(t.eta+24*cycle)*60000, pos=rav.x-t.dir*(pass-now())/60000*.62;return {...t,key:t.id+'-'+cycle,pos,pass, speed:37,source:'simulation'}})}function prediction(t,s){return t.pass+(s.x-rav.x)/t.dir/.62*60000}function timeLeft(t,s){return (prediction(t,s)-now())/60000}function count(n){return n<.2?'Passing':Math.ceil(n)+' min'}function syncView(){
+</style></head><body><main><header><div><div class="meta">UNION PACIFIC NORTH · RAVINIA RAILWAY</div><h1 id="heading">Ravinia Station</h1></div><div><div id="clock"></div><small id="status">LOADING TRAIN DATA · V18.7</small></div></header><nav aria-label="Railway modes"><button data-mode="adult" title="Watch trains and their locations" aria-pressed="false">Live Tracker</button><button data-mode="commute" title="Train departures in both directions" aria-pressed="false">Departures</button><button id="settings" title="Railway settings">⚙ Settings</button></nav><section id="observe"><div class="row" style="margin-top:12px"><select id="location" aria-label="Observation location"></select><div class="view-controls"><div id="zoomButtons" role="group" aria-label="Railway coverage"><button data-zoom="regional" aria-pressed="false">Regional</button><button data-zoom="full" aria-pressed="false">Full line</button></div><select id="zoom" hidden aria-hidden="true" tabindex="-1"><option value="regional">Regional</option><option value="full">Full line</option></select><button id="ambientEnter" type="button" title="Hide controls and enlarge the railway">⛶ Ambient</button></div></div><svg id="diagram" viewBox="0 0 1000 320" role="group" aria-label="Railway diagram, north left and south right. Tap or hover over a station to see its name."></svg><div class="cards" id="cards"></div></section><section id="commute" hidden><div class="row commute-controls"><div class="commute-selector"><span class="meta">Travel between Ogilvie and</span><div id="commuteChoices" role="group" aria-label="Choose commuter station"><button type="button" data-commute="BRAESIDE" aria-pressed="false">Braeside</button><button type="button" data-commute="RAVINIA" aria-pressed="true">Ravinia</button><button type="button" data-commute="HIGHLANDPK" aria-pressed="false">Highland Park</button></div></div><span class="meta">NEXT FIVE TRAINS · BOTH DIRECTIONS</span><div hidden><input type="checkbox" id="alternatives" checked><select id="commuteStation" aria-label="Alternative station"><option value="2">Ravinia</option><option value="3">Braeside</option><option value="4">Highland Park</option></select></div></div><div id="departures"></div></section><p class="meta" id="note">Loading official train data.</p><button id="ambientExit" type="button" hidden aria-label="Exit ambient display">↙ Show controls</button></main>
+<dialog id="prefs"><h2>Railway settings</h2><label><input id="chime" type="checkbox"> Chime</label><label><input id="voice" type="checkbox"> Spoken announcements</label><label><input id="passSounds" type="checkbox"> Crossing bell & horn when a live train passes</label><button id="testPassSounds" type="button">Test crossing sounds</button><small id="passSoundStatus" role="status"></small><details><summary>Sound credits</summary><p><a href="https://freesound.org/people/WeenyBeany/sounds/737301/">Electronic Railroad Crossing Bell Constant Ringing</a> by WeenyBeany, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (local recording pending; playback shortened and volume reduced). <a href="https://commons.wikimedia.org/wiki/File:Nathan_P5.ogg">Nathan P5</a> by HarveyHenkelmann, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> (playback shortened and volume reduced).</p></details><label>Alert minutes before passing (comma-separated; 0 = passing)<input id="alerts" value="5,3,1,0"></label><label>Quiet hours <input id="quietStart" type="time"> to <input id="quietEnd" type="time"></label><label>Language <select id="language"><option value="en">English</option><option value="he">Hebrew</option><option value="es">Spanish</option></select></label><hr><h2>Custom observation point</h2><p>Choose a point between stations. Saved only in this browser. GPS selection is available in live mode.</p><label>Name <input id="pointName" maxlength="60" placeholder="Family train-watching spot"></label><label>Railway segment <select id="segment"></select></label><label>Position from northern station (%) <input id="fraction" type="range" min="0" max="100" value="50"></label><button id="savePoint">Save point</button><hr><button id="saveSettings">Save & close</button> <button id="refreshApp" type="button">Refresh app</button><p class="meta">Ravinia Railway V18.7</p></dialog><dialog id="details"><h2 id="detailTitle"></h2><div id="detailBody"></div><button id="closeDetails">Close</button></dialog><script src="stations.js"></script><script src="commuter-schedule.js"></script><script>
+'use strict';const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let p={};try{p=JSON.parse(localStorage.getItem('ravinia-v1')||'{}')}catch(e){}p=Object.assign({mode:'adult',location:'ravinia',zoom:'regional',points:[],chime:false,voice:false,alerts:'5,3,1,0',quietStart:'20:00',quietEnd:'07:00',language:'en',ambient:false,commuteSid:'RAVINIA',railwayVoices:{},passSounds:false},p);if(!['regional','full'].includes(p.zoom))p.zoom='regional';const save=()=>{try{localStorage.setItem('ravinia-v1',JSON.stringify(p))}catch(e){}};const stations=RAILWAY_STATIONS, rav=stations.find(s=>s.id==='ravinia');let epoch=Date.now(),trains=[],audio,announced=new Set();const fmt=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});const now=()=>Date.now();function point(){return [...stations,...p.points].find(s=>s.id===p.location)||rav}function locations(){ $('location').innerHTML=[...stations,...p.points].map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');$('location').value=point().id}function demo(){let elapsed=(now()-epoch)/60000;return [{id:'D310',dir:1,eta:3,express:false,delay:2},{id:'D311',dir:-1,eta:6,express:false,delay:0},{id:'D312',dir:1,eta:11,express:true,delay:1},{id:'D313',dir:-1,eta:16,express:true,delay:0}].map(t=>{let cycle=Math.floor((elapsed-t.eta)/24)+1,pass=epoch+(t.eta+24*cycle)*60000, pos=rav.x-t.dir*(pass-now())/60000*.62;return {...t,key:t.id+'-'+cycle,pos,pass, speed:37,source:'simulation'}})}function prediction(t,s){return t.pass+(s.x-rav.x)/t.dir/.62*60000}function timeLeft(t,s){return (prediction(t,s)-now())/60000}function count(n){return n<.2?'Passing':Math.ceil(n)+' min'}function syncView(){
  syncCommuteStation();
- const kids=p.mode==='wood'||p.mode==='model', ambient=p.mode==='adult'&&p.ambient===true;
+ const ambient=p.mode==='adult'&&p.ambient===true;
  document.body.classList.toggle('ambient',ambient);
- $('ambientExit').hidden=!ambient;$('ambientEnter').hidden=kids;
- $('kidsTheme').hidden=!kids;$('kidsTheme').value=p.kidsTheme;
- $('kidsTools').hidden=!kids;$('kidsLanguage').value=p.language;syncKidsAudio();refreshRailwayVoices();
+ $('ambientExit').hidden=!ambient;
  $('zoom').value=p.zoom;
  document.querySelectorAll('[data-zoom]').forEach(b=>{const on=b.dataset.zoom===p.zoom;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
 }
 function setAmbient(value){p.ambient=!!value;save();syncView();render()}
 function mode(m){
- if(m==='kids')m=p.kidsTheme==='model'?'model':'wood';
- if(!['adult','commute','wood','model'].includes(m))m='adult';
- p.mode=m;const kids=m==='wood'||m==='model';if(kids)p.kidsTheme=m;save();
- document.body.className=kids?'kids '+m:'';
- $('observe').hidden=m==='commute';$('commute').hidden=m!=='commute';$('lesson').hidden=!kids;
- document.querySelectorAll('[data-mode]').forEach(b=>{let on=b.dataset.mode===(kids?'kids':m);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+ if(!['adult','commute'].includes(m))m='adult';
+ p.mode=m;save();
+ $('observe').hidden=m==='commute';$('commute').hidden=m!=='commute';
+ document.querySelectorAll('[data-mode]').forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
  syncView();render()
 }let stationTip=null,stationTipPinned=false,stationTipUntil=0;
 function drawStationTip(){
@@ -191,17 +174,13 @@ function bindStationTips(){
  const d=$('diagram');
  d.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||stationTipPinned)return;const hit=stationFromEvent(e);const id=hit?hit.dataset.station:null;if(id!==stationTip)selectStationTip(hit,false)});
  d.addEventListener('pointerleave',()=>{if(!stationTipPinned)selectStationTip(null,false)});
- d.addEventListener('click',e=>{const hit=stationFromEvent(e);if(hit){if(stationTipPinned&&stationTip===hit.dataset.station)selectStationTip(null,false);else {selectStationTip(hit,true);if(isKids())learnStation(hit.dataset.name)}}else if(stationTipPinned)selectStationTip(null,false)});
+ d.addEventListener('click',e=>{const hit=stationFromEvent(e);if(hit){if(stationTipPinned&&stationTip===hit.dataset.station)selectStationTip(null,false);else {selectStationTip(hit,true)}}else if(stationTipPinned)selectStationTip(null,false)});
  d.addEventListener('focusin',e=>{const hit=stationFromEvent(e);if(hit&&!stationTipPinned)selectStationTip(hit,false)});
  d.addEventListener('focusout',()=>{if(!stationTipPinned)selectStationTip(null,false)});
- d.addEventListener('keydown',e=>{const hit=stationFromEvent(e);if(hit&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectStationTip(hit,true);if(isKids())learnStation(hit.dataset.name)}else if(e.key==='Escape')selectStationTip(null,false)});
+ d.addEventListener('keydown',e=>{const hit=stationFromEvent(e);if(hit&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectStationTip(hit,true)}else if(e.key==='Escape')selectStationTip(null,false)});
 }
 // Representative consists, not measured train lengths or actual rolling-stock assignments.
 // Draw in right-facing coordinates; mirror only the train art for northbound trains.
-const WOOD_COLORS=[{fill:'#bb5140',en:'red',he:'אדום',es:'rojo'},{fill:'#397fa4',en:'blue',he:'כחול',es:'azul'},{fill:'#b58b29',en:'yellow',he:'צהוב',es:'amarillo'},{fill:'#537c45',en:'green',he:'ירוק',es:'verde'}];
-function isKids(){return p.mode==='wood'||p.mode==='model'}
-function woodColor(t){const key=String(t.tripId||t.id);let n=0;for(const ch of key)n=(n*31+ch.charCodeAt(0))>>>0;return WOOD_COLORS[n%WOOD_COLORS.length]}
-function words(en,he,es){return p.language==='he'?he:p.language==='es'?es:en}
 // Voices are supplied by the browser/OS; no API keys, recordings, or external TTS requests.
 const voiceLocales={en:'en-US',he:'he-IL',es:'es-ES'};
 function languageBase(lang){const base=String(lang||'').toLowerCase().split(/[-_]/)[0];return base==='iw'?'he':base}
@@ -228,19 +207,6 @@ function preferredRailwayVoice(lang,list=sortedRailwayVoices(lang)){
  const uri=p.railwayVoices&&p.railwayVoices[lang];
  return list.find(v=>v.voiceURI===uri)||list[0]||null
 }
-function refreshRailwayVoices(){
- const select=$('kidsVoice');if(!select)return;
- const lang=p.language||'en',list=sortedRailwayVoices(lang),stored=p.railwayVoices&&p.railwayVoices[lang]||'';
- const key=JSON.stringify([lang,list.map(v=>[v.name,v.lang,v.voiceURI])]);
- if(select.dataset.voiceKey!==key){
-  select.dataset.voiceKey=key;
-  select.replaceChildren();
-  const auto=document.createElement('option');auto.value='';auto.textContent=list.length?'Auto · '+list[0].name:'Auto · system voice';select.appendChild(auto);
-  for(const voice of list){const o=document.createElement('option');o.value=voice.voiceURI;o.textContent=voice.name+' ('+voice.lang+')';select.appendChild(o)}
- }
- select.value=list.some(v=>v.voiceURI===stored)?stored:'';
- select.title=list.length?'Choose a voice; Auto prefers higher-quality names where available':'No selectable voices exposed by this browser; using system speech';
-}
 function speakRailway(message,lang=p.language){
  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
  try{
@@ -251,13 +217,7 @@ function speakRailway(message,lang=p.language){
   window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
  }catch(e){}
 }
-function kidsSpeak(message){
- const el=$('kidsMessage');el.textContent=message;el.dir=p.language==='he'?'rtl':'ltr';
- if(!p.kidsAudio||quiet())return;
- speakRailway(message);
-}
-function railwaySound(kind,force=false){
- if((!p.kidsAudio&&!force)||(!force&&quiet()))return;
+function railwaySound(kind){
  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});const start=audio.currentTime;
  const tones=kind==='horn'?[[0,220,.34,.035],[0,277,.34,.035],[.43,220,.25,.035],[.43,277,.25,.035]]:[[0,880,.82,.055],[0,1188,.43,.019],[0,2112,.24,.012],[0,2580,.15,.007]];
  for(const [delay,hz,duration,volume] of tones){const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=hz;o.connect(g);g.connect(audio.destination);const t=start+delay;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(volume,t+(kind==='horn'?.025:.006));g.gain.exponentialRampToValueAtTime(.001,t+duration);o.start(t);o.stop(t+duration+.02);o.onended=()=>{o.disconnect();g.disconnect()}}
@@ -274,7 +234,7 @@ function playPassClip(kind,test=false){
  const a=passAudio[kind]||(passAudio[kind]=new Audio());
  const paths=passAudioSources[kind];let i=0;
  const status=$('passSoundStatus');
- function fallback(){if(generation!==passSoundGeneration)return;railwaySound(kind,true);if(test&&status)status.textContent=kind==='bell'?'Bell recording not yet available; using synthesized ding.':'Recording unavailable; using synthesized horn.'}
+ function fallback(){if(generation!==passSoundGeneration)return;railwaySound(kind);if(test&&status)status.textContent=kind==='bell'?'Bell recording not yet available; using synthesized ding.':'Recording unavailable; using synthesized horn.'}
  function attempt(){
   if(generation!==passSoundGeneration)return;
   if(i>=paths.length){fallback();return}
@@ -286,50 +246,12 @@ function playPassClip(kind,test=false){
 }
 function testPassSounds(){stopPassAudio();playPassClip('bell',true);playPassClip('horn',true)}
 function playPassingTrain(){stopPassAudio();playPassClip('bell');playPassClip('horn')}
-function syncKidsAudio(){const b=$('kidsAudio');b.textContent=p.kidsAudio?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(!!p.kidsAudio))}
-function visibleKidsTrains(){
- const s=point(),end=stations[stations.length-1].x,r=p.zoom==='full'?[0,end]:[Math.max(0,s.x-12),Math.min(end,s.x+12)];
- return trains.filter(t=>t.pos>=r[0]&&t.pos<=r[1]);
-}
-function directionWords(t){return t.dir===1?words('south toward Chicago','דרומה לכיוון שיקגו','hacia el sur, hacia Chicago'):words('north toward Kenosha','צפונה לכיוון קנושה','hacia el norte, hacia Kenosha')}
-function learnStation(name){kidsSpeak(words('This is '+name+' station.','זאת תחנת '+name+'.','Esta es la estación de '+name+'.'))}
-function learnTrain(t){
- if(!t)return;
- const n=String(t.id).split('').join(' '),d=directionWords(t),prefix=t.estimated?words('Estimated position. ','מיקום משוער. ','Posición estimada. '):'';
- const color=woodColor(t),wood=p.mode==='wood';
- const text=words((wood?'A '+color.en+' train. ':'')+'Train '+n+' is going '+d+'.',(wood?'רכבת בצבע '+color.he+'. ':'')+'רכבת '+n+' נוסעת '+d+'.',(wood?'Un tren '+color.es+'. ':'')+'El tren '+n+' va '+d+'.');
- kidsSpeak(prefix+text);railwaySound('horn');
-}
-function kidsActivity(kind){
- const ts=visibleKidsTrains(),n=ts.length;
- if(kind==='sound'){if('speechSynthesis' in window)window.speechSynthesis.cancel();railwaySound('bell');return}
- if(kind==='direction'){kidsSpeak(words('North is left. South is right.','צפון הוא משמאל. דרום הוא מימין.','El norte está a la izquierda. El sur a la derecha.'));return}
- if(kind==='count'){const count=Array.from({length:n},(_,i)=>i+1).join(', ');kidsSpeak(n?words('Let’s count the trains. '+count+'. '+n+' on the railway!','נספור את הרכבות. '+count+'. '+n+' רכבות!','Contemos los trenes. '+count+'. ¡'+n+' en la vía!'):words('Zero trains in this view.','אפס רכבות בתצוגה הזאת.','Cero trenes en esta vista.'));return}
- if(kind==='colors'){if(p.mode==='model'){kidsSpeak(words('Blue and orange engines. Silver passenger cars.','קטרים כחולים וכתומים. קרונות כסופים.','Locomotoras azules y naranjas. Vagones plateados.'));return}const colors=[...new Set(ts.map(t=>woodColor(t)[p.language]||woodColor(t).en))];kidsSpeak(colors.length?words('Train colors: ','צבעי הרכבות: ','Colores de los trenes: ')+colors.join(', '):words('Red, blue, yellow and green.','אדום, כחול, צהוב וירוק.','Rojo, azul, amarillo y verde.'))}
-}
-function woodArt(width,cars,dir,estimated,color){
- const h=width/2,unit=width/(cars+1),stroke=estimated?color:'#71563c',dash=estimated?' stroke-dasharray="4 2"':'',paint=v=>estimated?'#dce9d1':v;
- let out='<g class="wood-consist" transform="scale('+dir+' 1)" stroke-linejoin="round">';
- for(let i=0;i<cars;i++){let x=-h+i*unit+2,w=unit-4;
- out+='<rect x="'+x+'" y="-13" width="'+w+'" height="22" rx="4" fill="'+paint(['#d4ad4d','#5f91aa','#75a05e'][i%3])+'" stroke="'+stroke+'" stroke-width="1.4"'+dash+'/>';
- out+='<rect x="'+(x+3)+'" y="-9" width="'+Math.max(2,w-6)+'" height="7" rx="2" fill="'+paint('#f4e3bb')+'" stroke="'+stroke+'" stroke-width=".8"'+dash+'/>';
- for(const wx of [x+5,x+w-5])out+='<circle cx="'+wx+'" cy="10" r="4" fill="'+paint('#795a3e')+'" stroke="'+stroke+'" stroke-width="1.3"'+dash+'/>';
- }
- const x=h-unit+2,w=unit-4,front=h-2;
- out+='<path d="M'+x+' 9V-17H'+(x+w*.46)+'V-9H'+(front-4)+'Q'+front+' -9 '+front+' -4V9Z" fill="'+paint(color)+'" stroke="'+stroke+'" stroke-width="1.5"'+dash+'/>';
- out+='<rect x="'+(x-1)+'" y="-20" width="'+(w*.49+2)+'" height="4" rx="2" fill="'+paint('#8d6747')+'" stroke="'+stroke+'"'+dash+'/>';
- out+='<rect x="'+(x+3)+'" y="-13" width="'+Math.max(3,w*.30)+'" height="7" rx="1" fill="'+paint('#f9e6b5')+'" stroke="'+stroke+'" stroke-width=".8"'+dash+'/>';
- out+='<rect x="'+(front-9)+'" y="-17" width="5" height="9" rx="1" fill="'+paint('#795a3e')+'" stroke="'+stroke+'"'+dash+'/>';
- for(const wx of [x+5,front-5])out+='<circle cx="'+wx+'" cy="10" r="5" fill="'+paint('#795a3e')+'" stroke="'+stroke+'" stroke-width="1.3"'+dash+'/>';
- return out+'</g>';
-}
-function railwayScenery(wood,focus,full){
+function railwayScenery(focus){
  let out='<g aria-hidden="true" pointer-events="none">';
- if(wood){out+='<path d="M0 60Q120 9 250 58T500 54T750 59T1000 52V0H0Z" fill="#c7d9aa" opacity=".8"/><circle cx="68" cy="35" r="17" fill="#e8c86c"/>'; }
- else {out+='<path d="M0 64Q160 33 320 60T660 56T1000 59V0H0Z" fill="#c9d9b9"/>'; }
- for(const x of [125,245,385,560,705,855]){if(Math.abs(x-focus)<58)continue;out+='<rect x="'+(x-3)+'" y="53" width="6" height="13" rx="1" fill="#936e48"/>'+(wood?'<path d="M'+(x-16)+' 55L'+x+' 26L'+(x+16)+' 55Z" fill="#759653" stroke="#668348"/>':'<circle cx="'+x+'" cy="43" r="13" fill="#8ba56d"/><circle cx="'+(x-6)+'" cy="47" r="9" fill="#739660"/>');}
- if(!full||!wood){const x=Math.max(56,Math.min(944,focus));out+='<g transform="translate('+x+' 45)"><rect x="-22" y="0" width="44" height="23" rx="2" fill="'+(wood?'#e7c28b':'#e6d9bb')+'" stroke="#967650"/><path d="M-27 1L0 -14L27 1Z" fill="'+(wood?'#b8794e':'#8b654d')+'"/><rect x="-5" y="10" width="10" height="13" fill="#8b674c"/><rect x="-16" y="6" width="7" height="7" fill="#8caaa5"/><rect x="9" y="6" width="7" height="7" fill="#8caaa5"/></g>';}
- for(const y of [88,232]){out+='<path d="M36 '+(y-5)+'H964 M36 '+(y+5)+'H964" stroke="'+(wood?'#947756':'#78827c')+'" stroke-width="2"/>';out+='<path d="M36 '+y+'H964" stroke="'+(wood?'#baa07a':'#a1a49a')+'" stroke-width="15" stroke-dasharray="4 13" opacity=".55"/>';}
+ out+='<path d="M0 64Q160 33 320 60T660 56T1000 59V0H0Z" fill="#c9d9b9"/>'; 
+ for(const x of [125,245,385,560,705,855]){if(Math.abs(x-focus)<58)continue;out+='<rect x="'+(x-3)+'" y="53" width="6" height="13" rx="1" fill="#936e48"/>'+'<circle cx="'+x+'" cy="43" r="13" fill="#8ba56d"/><circle cx="'+(x-6)+'" cy="47" r="9" fill="#739660"/>';}
+ {const x=Math.max(56,Math.min(944,focus));out+='<g transform="translate('+x+' 45)"><rect x="-22" y="0" width="44" height="23" rx="2" fill="'+'#e6d9bb'+'" stroke="#967650"/><path d="M-27 1L0 -14L27 1Z" fill="'+'#8b654d'+'"/><rect x="-5" y="10" width="10" height="13" fill="#8b674c"/><rect x="-16" y="6" width="7" height="7" fill="#8caaa5"/><rect x="9" y="6" width="7" height="7" fill="#8caaa5"/></g>';}
+ for(const y of [88,232]){out+='<path d="M36 '+(y-5)+'H964 M36 '+(y+5)+'H964" stroke="'+'#78827c'+'" stroke-width="2"/>';out+='<path d="M36 '+y+'H964" stroke="'+'#a1a49a'+'" stroke-width="15" stroke-dasharray="4 13" opacity=".55"/>';}
  return out+'</g>';
 }
 function metraArt(width,cars,dir,estimated,color){
@@ -353,11 +275,11 @@ function metraArt(width,cars,dir,estimated,color){
  return art;
 }
 function svg(){
- const s=point(),full=p.zoom==='full',kids=p.mode==='wood'||p.mode==='model',wood=p.mode==='wood',end=stations[stations.length-1].x;
+ const s=point(),full=p.zoom==='full',end=stations[stations.length-1].x;
  const range=full?[0,end]:[Math.max(0,s.x-12),Math.min(end,s.x+12)];
  const inset=92,X=x=>inset+(x-range[0])/(range[1]-range[0])*(1000-2*inset),focus=X(s.x),ink='#38332D',bronze='#96632F',blue='#426c80';
  let out='<rect width="1000" height="320" rx="12" fill="#dce9d1"/>';
- out+=railwayScenery(wood,focus,full);
+ out+=railwayScenery(focus);
  out+='<text x="964" y="30" text-anchor="end" font-size="20" font-weight="600" fill="'+bronze+'">Southbound to Chicago →</text><text x="36" y="302" font-size="20" font-weight="600" fill="'+blue+'">← Northbound to Kenosha</text>';
  out+='<path d="M'+focus+' 112V208" stroke="'+bronze+'" stroke-width="1.5" stroke-dasharray="4 5" opacity=".75"/>';
  const visible=stations.filter(q=>q.x>=range[0]&&q.x<=range[1]),major=new Set(['kenosha','waukegan','lakeforest','highlandpark','wilmette','davis','rogers','clybourn','ogilvie']);
@@ -387,14 +309,14 @@ function svg(){
   const top=dir===1,lane=top?88:232,color=dir===-1?blue:bronze,items=trains.filter(t=>t.dir===dir&&t.pos>=range[0]&&t.pos<=range[1]).sort((a,b)=>a.pos-b.pos);
   let slots=[-Infinity,-Infinity,-Infinity],cars=full?1:2,w=full?72:112;
   items.forEach((t,i)=>{
-   const x=X(t.pos),label=String(t.id),c=wood?woodColor(t).fill:color;
+   const x=X(t.pos),label=String(t.id),c=color;
    let row=slots.findIndex(last=>x-last>=w+8);if(row<0)row=slots.indexOf(Math.min(...slots));slots[row]=x;
    let y=lane+(row===0?0:row===1?-27:27);
    if(y!==lane)out+='<path d="M'+x+' '+lane+'V'+y+'" stroke="'+c+'" stroke-width="1.4"/>';
    const estimated=t.estimated===true,desc=estimated?'Scheduled position estimate':'Live GPS';
    let art;
-   art=wood?woodArt(w,cars,dir,estimated,c):metraArt(w,cars,dir,estimated,c);
-   const ly=top?-23:25,badgeW=42,badgeColor=wood?c:color;
+   art=metraArt(w,cars,dir,estimated,c);
+   const ly=top?-23:25,badgeW=42,badgeColor=color;
    art+='<rect x="'+(-badgeW/2)+'" y="'+(ly-10)+'" width="'+badgeW+'" height="13" rx="3" fill="'+(estimated?'#dce9d1':badgeColor)+'"'+(estimated?' stroke="'+badgeColor+'" stroke-width="1" stroke-dasharray="3 2"':'')+'/><text x="0" y="'+ly+'" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="600" font-size="12" fill="'+(estimated?badgeColor:'#fff9ec')+'">'+esc(dir===-1?'‹ '+label:label+' ›')+'</text>';
    out+='<g role="button" tabindex="0" aria-label="Train '+esc(label)+' · '+(dir===-1?'Northbound':'Southbound')+' · '+desc+'" data-train="'+esc(label)+'" transform="translate('+x+' '+y+')"><title>Train '+esc(label)+' · '+desc+' · Representative illustration</title><rect x="'+(-w/2-2)+'" y="-25" width="'+(w+4)+'" height="51" fill="transparent"/>'+art+'</g>';
   });
@@ -409,10 +331,9 @@ function svg(){
 }
 function render(){
  trains=[];let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
- $('status').textContent='LOADING TRAIN DATA · V18.6';
+ $('status').textContent='LOADING TRAIN DATA · V18.7';
  $('note').textContent='Independent app · Not sponsored or operated by Metra · Loading the official schedule.';
  if(p.mode==='commute')commute();else{$('cards').innerHTML='<article class="panel"><h2>Loading official schedule</h2><p>If this persists, refresh the application in Settings.</p></article>';svg()}
- $('lesson').textContent='';
 }
 function commute(){
 const alt=$('alternatives').checked;
@@ -449,19 +370,9 @@ function timetable(north){
 const expired=dateKey(day)>data.validThrough;
 $('departures').innerHTML='<div class="meta commute-warning">'+(expired?'SCHEDULE EXPIRED · UPDATED DATA REQUIRED':'OFFICIAL SCHEDULE · LIVE PREDICTIONS NOT CONNECTED')+'</div><div class="commute-grid">'+timetable(true)+timetable(false)+'</div><p class="commute-alt">Schedule imported Nov 30, 2026 · Valid through Dec 31, 2026 · Verify service changes with Metra.</p>';
 }
-function detail(id){let t=trains.find(t=>t.id===id);if(!t)return;if(document.body.classList.contains('kids')){sound(true);return}$('detailTitle').textContent='Demo train '+id;$('detailBody').innerHTML='<p>Direction: '+(t.dir===1?'South · Ogilvie':'North · Kenosha')+'</p><p>Simulated speed: '+t.speed+' mph</p><p>Simulated delay: '+t.delay+' min</p><p>Service: '+(t.express?'Express':'Local')+'</p><p>Passing observation point: '+fmt(prediction(t,point()))+'</p><p>Actual stopping pattern and GPS positions require live feeds.</p>';$('details').showModal()}function quiet(){let h=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());return p.quietStart<=p.quietEnd?h>=p.quietStart&&h<p.quietEnd:h>=p.quietStart||h<p.quietEnd}function sound(play){if(quiet())return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=play?330:660;g.gain.setValueAtTime(.09,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.45);o.start();o.stop(audio.currentTime+.5)}catch(e){}}function notify(s){if(!p.chime&&!p.voice||quiet())return;trains.forEach(t=>{let n=timeLeft(t,s);p.alerts.split(',').map(Number).filter(v=>Number.isFinite(v)&&v>=0).forEach(v=>{let k=s.id+t.key+':'+v;if(n<=v&&n>v-.15&&!announced.has(k)){announced.add(k);if(p.chime)sound(false);if(p.voice&&'speechSynthesis'in window){let u=new SpeechSynthesisUtterance('Demo train '+(v?'in '+v+' minutes':'passing now'));speechSynthesis.speak(u)}}})});if(announced.size>300)announced.clear()}document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));$('location').onchange=()=>{p.location=$('location').value;save();render()};function changeZoom(z){if(!['regional','full'].includes(z))return;p.zoom=z;save();syncView();render()}
+function detail(id){let t=trains.find(t=>t.id===id);if(!t)return;$('detailTitle').textContent='Demo train '+id;$('detailBody').innerHTML='<p>Direction: '+(t.dir===1?'South · Ogilvie':'North · Kenosha')+'</p><p>Simulated speed: '+t.speed+' mph</p><p>Simulated delay: '+t.delay+' min</p><p>Service: '+(t.express?'Express':'Local')+'</p><p>Passing observation point: '+fmt(prediction(t,point()))+'</p><p>Actual stopping pattern and GPS positions require live feeds.</p>';$('details').showModal()}function quiet(){let h=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());return p.quietStart<=p.quietEnd?h>=p.quietStart&&h<p.quietEnd:h>=p.quietStart||h<p.quietEnd}function sound(play){if(quiet())return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=play?330:660;g.gain.setValueAtTime(.09,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.45);o.start();o.stop(audio.currentTime+.5)}catch(e){}}function notify(s){if(!p.chime&&!p.voice||quiet())return;trains.forEach(t=>{let n=timeLeft(t,s);p.alerts.split(',').map(Number).filter(v=>Number.isFinite(v)&&v>=0).forEach(v=>{let k=s.id+t.key+':'+v;if(n<=v&&n>v-.15&&!announced.has(k)){announced.add(k);if(p.chime)sound(false);if(p.voice&&'speechSynthesis'in window){let u=new SpeechSynthesisUtterance('Demo train '+(v?'in '+v+' minutes':'passing now'));speechSynthesis.speak(u)}}})});if(announced.size>300)announced.clear()}document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));$('location').onchange=()=>{p.location=$('location').value;save();render()};function changeZoom(z){if(!['regional','full'].includes(z))return;p.zoom=z;save();syncView();render()}
 $('zoom').onchange=()=>changeZoom($('zoom').value);
 document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>changeZoom(b.dataset.zoom));
-$('kidsTheme').onchange=()=>mode($('kidsTheme').value);
-$('kidsLanguage').onchange=()=>{p.language=$('kidsLanguage').value;save();refreshRailwayVoices();$('kidsMessage').textContent=words('Tap a train or station.','לחצו על רכבת או תחנה.','Toca un tren o una estación.');$('kidsMessage').dir=p.language==='he'?'rtl':'ltr';render()};
-$('kidsAudio').onclick=()=>{p.kidsAudio=!p.kidsAudio;save();syncKidsAudio();if(p.kidsAudio){railwaySound('bell');kidsSpeak(words('Sound is on.','הצליל פועל.','Sonido activado.'))}else if('speechSynthesis' in window)speechSynthesis.cancel()};
-$('kidsVoice').onchange=()=>{
- if(!p.railwayVoices||typeof p.railwayVoices!=='object')p.railwayVoices={};
- p.railwayVoices[p.language]=$('kidsVoice').value;save();
- kidsSpeak(words('Hello! Welcome to the railway.','שלום! ברוכים הבאים למסילת הרכבת.','¡Hola! Bienvenidos al ferrocarril.'));
-};
-if('speechSynthesis' in window&&window.speechSynthesis.addEventListener)window.speechSynthesis.addEventListener('voiceschanged',refreshRailwayVoices);
-document.querySelectorAll('[data-learn]').forEach(b=>b.onclick=()=>kidsActivity(b.dataset.learn));
 $('ambientEnter').onclick=()=>setAmbient(true);
 $('ambientExit').onclick=()=>setAmbient(false);
 // Only an intentional background tap exits ambient; never intercept horizontal swipes.
@@ -477,5 +388,5 @@ function syncCommuteStation(){
 function selectCommuteStation(sid){if(!['RAVINIA','BRAESIDE','HIGHLANDPK'].includes(sid))return;p.commuteSid=sid;save();syncCommuteStation();commute()}
 document.querySelectorAll('[data-commute]').forEach(b=>b.onclick=()=>selectCommuteStation(b.dataset.commute));
 $('departures').addEventListener('click',e=>{const b=e.target.closest('[data-alt-station]');if(b)selectCommuteStation(b.dataset.altStation)});
-$('alternatives').onchange=()=>commute();$('commuteStation').onchange=()=>commute();$('closeDetails').onclick=()=>$('details').close();$('refreshApp').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('live');u.searchParams.set('v','18.6');u.searchParams.set('refresh',String(Date.now()));location.replace(u.href)};$('settings').onclick=()=>{['chime','voice','passSounds'].forEach(k=>$(k).checked=p[k]);['alerts','quietStart','quietEnd','language'].forEach(k=>$(k).value=p[k]);$('prefs').showModal()};$('testPassSounds').onclick=testPassSounds;$('saveSettings').onclick=()=>{['chime','voice','passSounds'].forEach(k=>p[k]=$(k).checked);['alerts','quietStart','quietEnd','language'].forEach(k=>p[k]=$(k).value);save();$('prefs').close();if(!p.passSounds)stopPassAudio();if(p.chime)sound(false);render()};$('segment').innerHTML=stations.slice(0,-1).map((s,i)=>'<option value="'+i+'">'+esc(s.name)+' — '+esc(stations[i+1].name)+'</option>').join('');$('savePoint').onclick=()=>{let name=$('pointName').value.trim();if(!name)return;let i=Number($('segment').value),f=Number($('fraction').value)/100;p.points.push({id:'custom-'+Date.now(),name,x:stations[i].x+(stations[i+1].x-stations[i].x)*f,custom:true});p.location=p.points[p.points.length-1].id;save();locations();$('pointName').value='';render()};bindStationTips();locations();$('zoom').value=p.zoom;let requested=new URLSearchParams(location.search).get('mode');mode(['adult','commute','wood','model','kids'].includes(requested)?requested:p.mode);setInterval(()=>render(),2000);
-</script><script src="schedule-fallback.js?v=18.6"></script><script src="live-preview.js?v=18.6"></script></body></html>
+$('alternatives').onchange=()=>commute();$('commuteStation').onchange=()=>commute();$('closeDetails').onclick=()=>$('details').close();$('refreshApp').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('live');u.searchParams.set('v','18.7');u.searchParams.set('refresh',String(Date.now()));location.replace(u.href)};$('settings').onclick=()=>{['chime','voice','passSounds'].forEach(k=>$(k).checked=p[k]);['alerts','quietStart','quietEnd','language'].forEach(k=>$(k).value=p[k]);$('prefs').showModal()};$('testPassSounds').onclick=testPassSounds;$('saveSettings').onclick=()=>{['chime','voice','passSounds'].forEach(k=>p[k]=$(k).checked);['alerts','quietStart','quietEnd','language'].forEach(k=>p[k]=$(k).value);save();$('prefs').close();if(!p.passSounds)stopPassAudio();if(p.chime)sound(false);render()};$('segment').innerHTML=stations.slice(0,-1).map((s,i)=>'<option value="'+i+'">'+esc(s.name)+' — '+esc(stations[i+1].name)+'</option>').join('');$('savePoint').onclick=()=>{let name=$('pointName').value.trim();if(!name)return;let i=Number($('segment').value),f=Number($('fraction').value)/100;p.points.push({id:'custom-'+Date.now(),name,x:stations[i].x+(stations[i+1].x-stations[i].x)*f,custom:true});p.location=p.points[p.points.length-1].id;save();locations();$('pointName').value='';render()};bindStationTips();locations();$('zoom').value=p.zoom;let requested=new URLSearchParams(location.search).get('mode');mode(requested||p.mode);setInterval(()=>render(),2000);
+</script><script src="schedule-fallback.js?v=18.7"></script><script src="live-preview.js?v=18.7"></script></body></html>
