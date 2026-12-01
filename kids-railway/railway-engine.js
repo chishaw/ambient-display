@@ -1,4 +1,4 @@
-/* Kids Railway v1.0. Live with official schedule fallback only. */
+/* Noam's Train Tracker v1.1. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
