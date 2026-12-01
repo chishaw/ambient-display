@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.2. Live with official schedule fallback only. */
+/* Ravinia Railway v19.3. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -112,7 +112,17 @@ function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locat
 function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir));return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
 function label(t){return t.stopsHere?'Stops here':'Passes through'}
 function countdown(t){if(t.time==null)return 'ETA unavailable';let n=Math.ceil((t.time-now())/60000);return n<=0?'Due now':n>=60?Math.floor(n/60)+'h '+(n%60)+'m':n+' min'}
+function ambientArrivalCard(dir,a){
+ const t=a[0],color=dir===-1?'north':'south',title=dir===-1?'← NORTHBOUND':'SOUTHBOUND →';
+ let html='<article class="panel ambient-arrival"><div class="meta '+color+'">'+title+'</div>';
+ if(!t)return html+'<div class="big '+color+'">—</div><small class="ambient-detail muted">No upcoming train</small></article>';
+ const timing=t.time==null?'ETA unavailable':countdown(t);
+ const source=t.source.startsWith('Scheduled')?'Scheduled':t.source.includes('prediction')&&!t.source.toLowerCase().includes('estimate')?'Predicted':'Estimated';
+ const info=label(t)+(t.time==null?'':' · '+fmt(t.time)+' · '+source);
+ return html+'<div class="big '+color+(t.time==null?' unknown-eta':'')+'">'+esc(timing)+'</div><small class="ambient-detail muted">'+esc(info)+'</small></article>';
+}
 function arrivalCard(s,dir,a){
+ if(p.mode==='adult'&&p.ambient===true)return ambientArrivalCard(dir,a);
  const t=a[0],title=dir===-1?'← NORTHBOUND':'SOUTHBOUND →',color=dir===-1?'north':'south',ambient=p.mode==='adult'&&p.ambient===true;
  let html='<article class="panel"><div class="meta '+color+'">'+title+'</div>';
  if(!t)return html+'<div class="big '+color+'">—</div><small>No upcoming train in available data</small></article>';
@@ -233,6 +243,7 @@ render=function(){
  applyAppearance();let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
  let pos=feedFresh('positions'),pred=feedFresh('tripupdates');
  $('status').textContent=(!schedule?'Schedule unavailable':pos&&pred?'Live GPS + predictions':pos?'Live GPS · scheduled times':pred?'Live predictions · estimated positions':liveBusy&&!lastPoll?'Connecting · schedule estimates':'Schedule estimates · GPS unavailable');
+ if(p.mode==='adult'&&p.ambient===true)$('status').textContent=!schedule?'Schedule unavailable':pos?(pred?'Live GPS':'Live GPS · scheduled times'):pred?'Estimated positions · live predictions':liveBusy&&!lastPoll?'Connecting · schedule estimates':'Schedule estimates';
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;if(expired)$('status').textContent='Schedule expired · '+$('status').textContent;
  $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
  const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
