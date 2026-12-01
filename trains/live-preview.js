@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.10. Live with official schedule fallback only. */
+/* Ravinia Railway v19.11. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -333,7 +333,8 @@ render=function(){
  if(p.mode==='adult'&&p.ambient===true)ambientNextTrain(north,south);
  else{const markup=arrivalCard(s,-1,north)+arrivalCard(s,1,south);if($('cards').innerHTML!==markup)$('cards').innerHTML=markup;}
 };
-const requestedMode=new URLSearchParams(location.search).get('mode');mode(requestedMode||p.mode);
+// Keep the startup view chosen by the page.
+mode(p.mode);
 loadSchedule();loadLive();setInterval(loadLive,30000);setInterval(loadSchedule,30*60000);function resumeLive(){if(now()-lastPoll>30000||lastPollError)loadLive();if(!schedule||scheduleError)loadSchedule()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeLive()});window.addEventListener('online',resumeLive);window.addEventListener('pageshow',resumeLive);
 })();
