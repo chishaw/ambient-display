@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.8. Live with official schedule fallback only. */
+/* Ravinia Railway v19.9. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -113,19 +113,28 @@ function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locat
 function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir)).filter(t=>t.stopsHere===true);return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
 function label(t){return t.stopsHere?'Stops here':'Passes through'}
 function countdown(t){if(t.time==null)return 'ETA unavailable';let n=Math.ceil((t.time-now())/60000);return n<=0?'Due now':n>=60?Math.floor(n/60)+'h '+(n%60)+'m':n+' min'}
+// Keep actual button nodes mounted across the two-second refresh loop.
 const ambientChoices=new Map();
 function ambientNextTrain(north,south){
- ambientChoices.clear();
- function plaque(dir,items){
-  const t=items.filter(t=>t.stopsHere===true&&Number.isFinite(t.time)).sort((a,b)=>a.time-b.time)[0],color=dir===-1?'north':'south',label=dir===-1?'← Northbound':'Southbound →';
-  const minutes=t?Math.max(0,Math.ceil((t.time-now())/60000)):null;
-  const timing=minutes==null?'—':minutes+' min';
+ const host=$('cards');
+ for(const [dir,items] of [[-1,north],[1,south]]){
+  const key=String(dir),color=dir===-1?'north':'south',label=dir===-1?'← Northbound':'Southbound →';
+  const t=items.filter(t=>t.stopsHere===true&&Number.isFinite(t.time)).sort((a,b)=>a.time-b.time)[0];
+  let button=host.querySelector('button[data-ambient-direction="'+key+'"]');
+  if(!button){
+   if(dir===-1)host.replaceChildren();
+   button=document.createElement('button');button.type='button';button.className='ambient-plaque '+color;button.dataset.ambientDirection=key;
+   for(const cls of ['plaque-label','plaque-time','plaque-source']){const span=document.createElement('span');span.className=cls;button.appendChild(span)}
+   button.onclick=e=>{e.stopPropagation();openAmbientPlaque(key)};
+   host.appendChild(button);
+  }
+  if(t)ambientChoices.set(key,t);else ambientChoices.delete(key);
+  const timing=t?Math.max(0,Math.ceil((t.time-now())/60000))+' min':'—';
   const source=t?(String(t.source).startsWith('Scheduled')?'Scheduled':String(t.source).toLowerCase().includes('estimate')?'Estimated':''):'';
-  const qualifier=source;
-  if(t)ambientChoices.set(String(dir),t);
-  return '<button type="button" class="ambient-plaque '+color+'" data-ambient-direction="'+dir+'"'+(t?'':' disabled')+' aria-label="'+esc(label+' next train '+timing+(qualifier?' '+qualifier:'')+(t?' · Show train details':''))+'"><span class="plaque-label">'+esc(label)+'</span><span class="plaque-time">'+esc(timing)+'</span><span class="plaque-source">'+esc(qualifier)+'</span></button>';
+  button.disabled=!t;
+  button.setAttribute('aria-label',label+' next train '+timing+(source?' '+source:'')+(t?' · Show train details':''));
+  for(const [i,value] of [label,timing,source].entries())if(button.children[i].textContent!==value)button.children[i].textContent=value;
  }
- return plaque(-1,north)+plaque(1,south);
 }
 function arrivalCard(s,dir,a){
  a=a.filter(t=>t.stopsHere===true);
@@ -281,7 +290,7 @@ function showJourney(t){
  const j=journeyDetails(t,point());
  $('detailTitle').textContent='Train '+t.id+' · '+j.direction+' to '+j.destination;
  $('detailBody').innerHTML='<div class="journey-timeline">'+j.rows.map(r=>'<div class="journey-stop'+(r.observation?' journey-observation':'')+(r.next?' journey-next':'')+'"><div class="journey-dot" aria-hidden="true"></div><div class="journey-place"><small>'+esc(r.label)+'</small><strong>'+esc(r.name)+'</strong></div><div class="journey-time"><strong>'+esc(detailTime(r.time))+'</strong><small>'+esc(r.source)+'</small></div></div>').join('')+'</div>'+(j.nextUnavailable?'<small class="muted">'+esc(j.nextUnavailable)+'</small>':'');
- $('details').showModal()
+ const dialog=$('details');if(!dialog.open)dialog.showModal()
 }
 // Use the exact trip and service date represented by the plaque, not just the train number.
 function plaqueJourney(candidate){
@@ -297,11 +306,17 @@ function plaqueJourney(candidate){
  const notStarted=Number.isFinite(departure)&&now()<departure;
  return {id:candidate.id,tripId:candidate.tripId,k,trip,dir:candidate.dir,mile:notStarted?geometry.stopMiles[first[0]]:null,estimated:true,notStarted,countdownArrival:candidate};
 }
-$('cards').addEventListener('click',e=>{
- const b=e.target.closest('[data-ambient-direction]');
- if(!b||b.disabled||p.mode!=='adult'||p.ambient!==true)return;
- const t=plaqueJourney(ambientChoices.get(b.dataset.ambientDirection));if(t)showJourney(t);
-});
+function openAmbientPlaque(key){
+ if(p.mode!=='adult'||p.ambient!==true)return;
+ const candidate=ambientChoices.get(key);if(!candidate)return;
+ try{
+  const t=plaqueJourney(candidate);if(t){showJourney(t);return}
+ }catch(error){console.warn('Train details unavailable',error)}
+ // Always acknowledge a valid plaque tap, even if its trip changed during a feed refresh.
+ $('detailTitle').textContent='Train '+candidate.id+' · '+(candidate.dir===-1?'Northbound':'Southbound');
+ $('detailBody').innerHTML='<div class="journey-timeline"><div class="journey-stop journey-observation"><div class="journey-dot"></div><div class="journey-place"><small>Expected arrival</small><strong>'+esc(point().name)+'</strong></div><div class="journey-time"><strong>'+esc(detailTime(candidate.time))+'</strong><small>'+esc(candidate.source)+'</small></div></div></div><p class="muted">Full journey details are temporarily unavailable.</p>';
+ const dialog=$('details');if(!dialog.open)dialog.showModal();
+}
 detail=detailLive;commute=commuteLive;if($('alternatives'))$('alternatives').onchange=commuteLive;if($('commuteStation'))$('commuteStation').onchange=commuteLive;
 render=function(){
  applyAppearance();let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
@@ -311,12 +326,12 @@ render=function(){
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;if(expired)$('status').textContent='Schedule expired · '+$('status').textContent;
  $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
  const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
- if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML=p.mode==='adult'&&p.ambient===true?ambientNextTrain([],[]):'<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}return}
+ if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{if(p.mode==='adult'&&p.ambient===true)ambientNextTrain([],[]);else $('cards').innerHTML='<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}return}
  active=buildActive();trains=pos?active:scheduledMarkers(now());
  if(p.mode==='commute'){commuteLive();return}
  svg();const north=approaching(s,-1),south=approaching(s,1);
- const markup=p.mode==='adult'&&p.ambient===true?ambientNextTrain(north,south):arrivalCard(s,-1,north)+arrivalCard(s,1,south);
- if($('cards').innerHTML!==markup)$('cards').innerHTML=markup;
+ if(p.mode==='adult'&&p.ambient===true)ambientNextTrain(north,south);
+ else{const markup=arrivalCard(s,-1,north)+arrivalCard(s,1,south);if($('cards').innerHTML!==markup)$('cards').innerHTML=markup;}
 };
 const requestedMode=new URLSearchParams(location.search).get('mode');mode(requestedMode||p.mode);
 loadSchedule();loadLive();setInterval(loadLive,30000);setInterval(loadSchedule,30*60000);function resumeLive(){if(now()-lastPoll>30000||lastPollError)loadLive();if(!schedule||scheduleError)loadSchedule()}
