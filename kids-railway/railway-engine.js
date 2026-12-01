@@ -1,4 +1,4 @@
-/* Noam's Train Tracker v1.1. Live with official schedule fallback only. */
+/* Noam's Train Tracker v1.3. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -306,7 +306,7 @@ render=function(){
 const gps=document.createElement('button');gps.textContent='Use my GPS location';gps.type='button';
 const segment=$('segment');segment.parentElement.appendChild(gps);
 gps.onclick=()=>{if(!geometry||!navigator.geolocation){alert('GPS or route geometry unavailable.');return}gps.disabled=true;navigator.geolocation.getCurrentPosition(q=>{gps.disabled=false;let z=geometry.project(q.coords.latitude,q.coords.longitude);if(!z||z.error>2){alert('This location is more than two miles from the UP-N railway.');return}let x=geometry.toX(z.mile),i=stations.findIndex((st,j)=>j<stations.length-1&&x>=st.x&&x<=stations[j+1].x);if(i<0)return;$('segment').value=String(i);$('fraction').value=String(Math.round((x-stations[i].x)/(stations[i+1].x-stations[i].x)*100));alert('Nearest rail point selected. Enter a name and save. GPS is not sent to the server.')},()=>{gps.disabled=false;alert('Location permission or GPS unavailable.')},{enableHighAccuracy:false,timeout:12000,maximumAge:30000})};
-const requestedMode=new URLSearchParams(location.search).get('mode');mode(['wood','model','kids'].includes(requestedMode)?requestedMode:p.mode);
+const requestedMode=new URLSearchParams(location.search).get('mode');mode(["wood","model","steam","freight","bullet","tgv","israel","kids"].includes(requestedMode)?requestedMode:p.mode);
 loadSchedule();loadLive();setInterval(loadLive,30000);setInterval(loadSchedule,30*60000);function resumeLive(){if(now()-lastPoll>30000||lastPollError)loadLive();if(!schedule||scheduleError)loadSchedule()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeLive()});window.addEventListener('online',resumeLive);window.addEventListener('pageshow',resumeLive);
 })();

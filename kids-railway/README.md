@@ -1,4 +1,4 @@
-# Noam's Train Tracker V1.1
+# Noam's Train Tracker V1.3
 
 Independent educational UP-N railway display, extracted from Ravinia Railway V18.6 (source commit 2a2f16bb7d8c71e1879006bd64d2a0d449668147). Original tracker remains unchanged. The local railway-engine.js preserves the official timetable and GPS projection logic, while ../trains/stations.js and ../trains/schedule-fallback.js supply shared route and timetable data. Worker: https://ravinia-railway.cubland.workers.dev/ . No separate data service.
 
@@ -11,3 +11,7 @@ Device testing: verify both themes and directions, tapping trains/stations, soun
 ## V1.1 interactive scenery
 
 Tap locomotive for the licensed horn, coaches for synthesized wheel clatter, train number for spoken train information, station house for spoken name, trees for synthesized birds, sun/moon for a fictional day/night illustration, and the clearly separate toy crossing for a five-second bell and gate demonstration. Toy signal teaches the meaning of colors; it does not reflect real signaling. All effects respect mute and quiet hours. Movement interpolates only between received positions on the same map, direction and source; no invented GPS positions or extrapolation. Animation respects reduced-motion preference. Horizontal swipe events remain passive. Device playback and layout remain to be tested.
+
+## V1.3 train themes and gallery
+
+Seven selectable visual themes: wooden, miniature Metra, steam, freight, Japanese Shinkansen, French TGV and Israel-inspired passenger train. These illustrations represent UP-N services in tracker mode, not actual foreign or freight services. Explore opens a separate model gallery with arrows, multilingual facts, Listen, Sound and Use theme, available even with no upcoming trains. Steam and high-speed/electric sounds are synthesized; diesel themes reuse the licensed horn. Solid/dashed status and direction are preserved. No live engine logic changed except permitted theme selection and version. Device rendering and sound require testing.
