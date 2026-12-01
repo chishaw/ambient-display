@@ -71,7 +71,7 @@
 #departures .commute-panel td,#departures .commute-panel th{padding:clamp(4px,.85vh,11px) 3px}
 }
 
-/* V19.11: compact, touch-friendly mode bar and more space for the diagram. */
+/* V20.0: compact, touch-friendly mode bar and more space for the diagram. */
 nav{justify-content:flex-start;gap:6px}
 nav button{min-height:40px;padding:6px 14px;font-size:14px;white-space:nowrap}
 nav button:not(.active){background:transparent;border-color:#c8b69c}
@@ -91,7 +91,7 @@ nav #settings{margin-left:auto}
 }
 @media (max-width:600px){nav #settings{margin-left:0}nav button{padding:6px 10px;min-height:44px}}
 
-/* V19.11: compact mode controls and an explicit, persistent ambient presentation. */
+/* V20.0: compact mode controls and an explicit, persistent ambient presentation. */
 [hidden]{display:none!important}
 .view-controls,#zoomButtons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .view-controls button,.view-controls select{font-size:14px;padding:6px 10px;min-height:38px}
@@ -110,7 +110,7 @@ body.ambient #diagram{max-height:none}
  body.ambient #observe .panel{font-size:clamp(15px,2.2vh,24px)}
 }
 @media (max-width:600px){.view-controls button,.view-controls select{min-height:44px;font-size:13px}.view-controls{gap:4px}}
-/* V19.11: prediction-aware commuter timetable, compact alternate station cards. */
+/* V20.0: prediction-aware commuter timetable, compact alternate station cards. */
 .commute-selector,#commuteChoices{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .commute-controls{gap:8px}
 #commuteChoices button{min-height:40px;padding:6px 12px;font-size:14px;background:transparent}
@@ -142,7 +142,7 @@ body.ambient #diagram{max-height:none}
 .commute-panel td:last-child{white-space:normal}
 .commute-panel td:last-child strong{white-space:nowrap}
 .commute-panel td:last-child .commute-id{line-height:1.2;margin-top:2px}
-/* V19.11: minimal settings and a low-glare nighttime palette. */
+/* V20.0: minimal settings and a low-glare nighttime palette. */
 #prefs{width:min(440px,92vw);padding:20px}
 #prefs h2{margin:0 0 14px}
 #prefs select{width:100%}
@@ -193,7 +193,7 @@ body.night #diagram [fill="#c4cbcb"]{fill:#a5b0af}
 body.night #diagram [fill="#dbe8ed"]{fill:#e0bd77}
 body.night #diagram [fill="#315b82"]{fill:#315b82}
 body.night #diagram [fill="#df713e"]{fill:#df713e}
-/* V19.11: a living miniature landscape, not a dashboard. */
+/* V20.0: a living miniature landscape, not a dashboard. */
 body.ambient #railwayBrand,body.ambient #ambientExit{display:none!important}
 body.ambient main{position:relative}
 body.ambient header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap}
@@ -221,14 +221,14 @@ body.ambient #cards .panel:only-child{grid-column:1/-1}
  body.ambient .ambient-plaque .plaque-time{font-size:clamp(25px,5.1vh,49px)}
 }
 @media(max-width:600px){body.ambient header{gap:6px}body.ambient #diagram{height:auto;min-height:0}body.ambient #status{max-width:140px}}
-/* V19.11: next-stop information, distinct from the journey timeline. */
+/* V20.0: next-stop information, distinct from the journey timeline. */
 .journey-next-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border:1px solid #c8b69c;border-left:3px solid #426c80;border-radius:6px;padding:9px 12px;margin:0 0 14px;font-family:system-ui,sans-serif}
 .journey-next-summary strong{display:block;font-size:clamp(17px,3vw,22px);color:#426c80}
 .journey-next-summary small{display:block;font-size:12px;color:#766b5d}
 body.night .journey-next-summary{border-color:#535d50;border-left-color:#a1c5d6}
 body.night .journey-next-summary strong{color:#a1c5d6}
 body.night .journey-next-summary small{color:#b9c0b3}
-/* V19.11: highlight the next stop in its geographic order. */
+/* V20.0: highlight the next stop in its geographic order. */
 #details{width:min(490px,92vw);cursor:pointer;max-height:90vh;overflow:auto}
 #detailDismiss{display:block;text-align:center;font-family:system-ui,sans-serif;font-size:11px;padding:4px 0 2px}
 .journey-stop{min-height:59px;padding:6px 0}
@@ -238,7 +238,7 @@ body.night .journey-next-summary small{color:#b9c0b3}
 .journey-next .journey-dot{width:16px;height:16px;border:3px solid #426c80;background:#426c80}
 body.night .journey-next .journey-place strong,body.night .journey-next .journey-time strong,body.night .journey-next .journey-place small{color:#a1c5d6}
 body.night .journey-next .journey-dot{background:#a1c5d6;border-color:#a1c5d6}
-/* V19.11: preserve the plaque appearance while making both countdowns tappable. */
+/* V20.0: preserve the plaque appearance while making both countdowns tappable. */
 body.ambient button.ambient-plaque{color:inherit;font-family:Georgia,serif;cursor:pointer;touch-action:manipulation}
 body.ambient button.ambient-plaque.north{color:#426c80}
 body.ambient button.ambient-plaque.south{color:#96632F}
@@ -247,7 +247,7 @@ body.night.ambient button.ambient-plaque.south{color:#e4b17a}
 body.ambient button.ambient-plaque span{display:block}
 body.ambient button.ambient-plaque:disabled{cursor:default;opacity:.75}
 body.ambient button.ambient-plaque:not(:disabled):active{transform:scale(.99)}
-/* V19.11: southbound priority, ambient only. */
+/* V20.0: southbound priority, ambient only. */
 body.ambient #cards{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(10px,3vw,36px);width:min(82%,820px)}
 body.ambient button.ambient-plaque.north{background:#efe5d2;border-color:#bba888}
 body.ambient button.ambient-plaque.south{background:#e5d3b5;border-color:#96632F;border-width:2px;box-shadow:inset 0 0 0 2px #efe4d1;padding:8px 12px 9px}
@@ -257,9 +257,19 @@ body.night.ambient button.ambient-plaque.north{background:#2b342e;border-color:#
 body.night.ambient button.ambient-plaque.south{background:#443b2d;border-color:#d9b27f;box-shadow:inset 0 0 0 2px #544634}
 @media(orientation:landscape) and (min-width:601px){body.ambient .ambient-plaque.south .plaque-time{font-size:clamp(34px,6.7vh,64px)}}
 @media(max-width:600px){body.ambient #cards{width:96%;gap:8px}body.ambient button.ambient-plaque.south{padding:6px}body.ambient .ambient-plaque.south .plaque-time{font-size:clamp(28px,8vw,42px)}}
-</style><!-- V19.11 Pages rebuild -->
-</head><body><main><header><div><div class="meta" id="railwayBrand">UNION PACIFIC NORTH · RAVINIA RAILWAY</div><h1 id="heading">Ravinia Station</h1></div><div><div id="clock"></div><small id="status">LOADING TRAIN DATA · V19.11</small></div><button id="ambientExit" type="button" hidden aria-label="Show controls" title="Exit ambient mode">↙</button></header><nav aria-label="Railway modes"><button data-mode="adult" title="Watch trains and their locations" aria-pressed="false">Live Tracker</button><button data-mode="commute" title="Train departures in both directions" aria-pressed="false">Departures</button><button id="settings" title="Railway settings">⚙ Settings</button></nav><section id="observe"><div class="row" style="margin-top:12px"><select id="location" aria-label="Observation location"></select><div class="view-controls"><div id="zoomButtons" role="group" aria-label="Railway coverage"><button data-zoom="regional" aria-pressed="false">Regional</button><button data-zoom="full" aria-pressed="false">Full line</button></div><select id="zoom" hidden aria-hidden="true" tabindex="-1"><option value="regional">Regional</option><option value="full">Full line</option></select><button id="ambientEnter" type="button" title="Hide controls and enlarge the railway">⛶ Ambient</button></div></div><svg id="diagram" viewBox="0 0 1000 320" role="group" aria-label="Railway diagram, north left and south right. Tap or hover over a station to see its name."></svg><div class="cards" id="cards"></div></section><section id="commute" hidden><div class="row commute-controls"><div class="commute-selector"><span class="meta">Travel between Ogilvie and</span><div id="commuteChoices" role="group" aria-label="Choose commuter station"><button type="button" data-commute="BRAESIDE" aria-pressed="false">Braeside</button><button type="button" data-commute="RAVINIA" aria-pressed="true">Ravinia</button><button type="button" data-commute="HIGHLANDPK" aria-pressed="false">Highland Park</button></div></div><span class="meta">NEXT FIVE TRAINS · BOTH DIRECTIONS</span><div hidden><input type="checkbox" id="alternatives" checked><select id="commuteStation" aria-label="Alternative station"><option value="2">Ravinia</option><option value="3">Braeside</option><option value="4">Highland Park</option></select></div></div><div id="departures"></div></section></main>
-<dialog id="prefs" aria-labelledby="prefsTitle"><h2 id="prefsTitle">Railway settings</h2><label for="appearance">Appearance</label><select id="appearance"><option value="auto">Automatic</option><option value="day">Day</option><option value="night">Night</option></select><p class="meta" id="themeHint">Automatic follows local sunrise and sunset.</p><hr><button id="refreshApp" type="button">Refresh application</button><details id="alertDetails"><summary>Data connection &amp; service alerts</summary><p class="meta" id="note">Loading official train data.</p><div id="liveAlerts" role="status" class="meta">Connecting to Metra data.</div></details><hr><div class="settings-end"><small class="muted">Ravinia Railway · V19.11</small><button id="saveSettings" type="button">Close</button></div></dialog><dialog id="details" aria-labelledby="detailTitle" aria-describedby="detailDismiss" tabindex="-1"><h2 id="detailTitle"></h2><div id="detailBody"></div><small id="detailDismiss" class="muted">Tap anywhere to dismiss</small></dialog><script src="stations.js"></script><script src="commuter-schedule.js"></script><script>
+/* V20: ambient weather only. */
+#railwayWeather{display:none}
+body.ambient #railwayWeather:not([hidden]){display:block;text-align:right;font-size:clamp(12px,1.65vw,18px);line-height:1.2;color:#74695d;margin-top:3px}
+body.night.ambient #railwayWeather:not([hidden]){color:#c5cbbf}
+.rail-weather-fall{animation:rail-fall 2s linear infinite}
+.rail-weather-fall.snow{animation-duration:5s}
+.rail-wind{animation:rail-sway 4s ease-in-out infinite alternate}
+@keyframes rail-fall{from{transform:translate(0,-8px)}to{transform:translate(-4px,12px)}}
+@keyframes rail-sway{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.rail-weather-fall,.rail-wind{animation:none}}
+</style><!-- V20.0 Pages rebuild -->
+</head><body><main><header><div><div class="meta" id="railwayBrand">UNION PACIFIC NORTH · RAVINIA RAILWAY</div><h1 id="heading">Ravinia Station</h1></div><div><div id="clock"></div><small id="railwayWeather" hidden></small><small id="status">LOADING TRAIN DATA · V20.0</small></div><button id="ambientExit" type="button" hidden aria-label="Show controls" title="Exit ambient mode">↙</button></header><nav aria-label="Railway modes"><button data-mode="adult" title="Watch trains and their locations" aria-pressed="false">Live Tracker</button><button data-mode="commute" title="Train departures in both directions" aria-pressed="false">Departures</button><button id="settings" title="Railway settings">⚙ Settings</button></nav><section id="observe"><div class="row" style="margin-top:12px"><select id="location" aria-label="Observation location"></select><div class="view-controls"><div id="zoomButtons" role="group" aria-label="Railway coverage"><button data-zoom="regional" aria-pressed="false">Regional</button><button data-zoom="full" aria-pressed="false">Full line</button></div><select id="zoom" hidden aria-hidden="true" tabindex="-1"><option value="regional">Regional</option><option value="full">Full line</option></select><button id="ambientEnter" type="button" title="Hide controls and enlarge the railway">⛶ Ambient</button></div></div><svg id="diagram" viewBox="0 0 1000 320" role="group" aria-label="Railway diagram, north left and south right. Tap or hover over a station to see its name."></svg><div class="cards" id="cards"></div></section><section id="commute" hidden><div class="row commute-controls"><div class="commute-selector"><span class="meta">Travel between Ogilvie and</span><div id="commuteChoices" role="group" aria-label="Choose commuter station"><button type="button" data-commute="BRAESIDE" aria-pressed="false">Braeside</button><button type="button" data-commute="RAVINIA" aria-pressed="true">Ravinia</button><button type="button" data-commute="HIGHLANDPK" aria-pressed="false">Highland Park</button></div></div><span class="meta">NEXT FIVE TRAINS · BOTH DIRECTIONS</span><div hidden><input type="checkbox" id="alternatives" checked><select id="commuteStation" aria-label="Alternative station"><option value="2">Ravinia</option><option value="3">Braeside</option><option value="4">Highland Park</option></select></div></div><div id="departures"></div></section></main>
+<dialog id="prefs" aria-labelledby="prefsTitle"><h2 id="prefsTitle">Railway settings</h2><label for="appearance">Appearance</label><select id="appearance"><option value="auto">Automatic</option><option value="day">Day</option><option value="night">Night</option></select><p class="meta" id="themeHint">Automatic follows local sunrise and sunset.</p><hr><button id="refreshApp" type="button">Refresh application</button><details id="alertDetails"><summary>Data connection &amp; service alerts</summary><p class="meta" id="note">Loading official train data.</p><div id="liveAlerts" role="status" class="meta">Connecting to Metra data.</div></details><hr><div class="settings-end"><small class="muted">Ravinia Railway · V20.0</small><button id="saveSettings" type="button">Close</button></div></dialog><dialog id="details" aria-labelledby="detailTitle" aria-describedby="detailDismiss" tabindex="-1"><h2 id="detailTitle"></h2><div id="detailBody"></div><small id="detailDismiss" class="muted">Tap anywhere to dismiss</small></dialog><script src="stations.js"></script><script src="commuter-schedule.js"></script><script>
 'use strict';const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let p={};try{p=JSON.parse(localStorage.getItem('ravinia-v1')||'{}')}catch(e){}p=cleanPreferences(p);if(!['regional','full'].includes(p.zoom))p.zoom='regional';const save=()=>{try{localStorage.setItem('ravinia-v1',JSON.stringify(p))}catch(e){}};const stations=RAILWAY_STATIONS, rav=stations.find(s=>s.id==='ravinia');if(!stations.some(s=>s.id===p.location))p.location=rav.id;let trains=[];const fmt=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});const now=()=>Date.now();function point(){return stations.find(s=>s.id===p.location)||rav}function locations(){ $('location').innerHTML=stations.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');$('location').value=point().id}function cleanPreferences(old){
  old=old&&typeof old==='object'?old:{};
  const defaults={mode:'adult',location:'ravinia',zoom:'regional',ambient:false,commuteSid:'RAVINIA',appearance:'auto'};
@@ -383,13 +393,90 @@ const landscapePalettes={
  dusk:{sky:'#b9a4a1',far:'#989d91',near:'#7f8e7a',ground:'#a5b09a',tree:'#637a60',trunk:'#78654c',house:'#c8b197',roof:'#79584b',window:'#e7bd72',rail:'#58675d',tie:'#8e9487',sun:'#e7a16c',ink:'#423c33'},
  night:{sky:'#202c39',far:'#34454b',near:'#3d5047',ground:'#455747',tree:'#344c40',trunk:'#5c5244',house:'#a4967c',roof:'#615046',window:'#e2bc70',rail:'#839187',tie:'#687769',sun:'#e2dfc4',ink:'#e4ddc9'}
 };
+// Open-Meteo modeled current conditions, independent of the train feed.
+// Use the selected station coordinates; no device location or API key.
+let railwayWeather=null,weatherPending=false,weatherAttempt={sid:'',at:0};
+const WX_REFRESH=15*60000,WX_MAX_AGE=45*60000;
+function moonPhase(at){
+ const age=((at-Date.UTC(2000,0,6,18,14))/86400000%29.530588853+29.530588853)%29.530588853;
+ return age/29.530588853;
+}
+function weatherCondition(code){
+ return ({0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Light showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorms',96:'Thunderstorms with hail',99:'Thunderstorms with hail'})[code]||'Conditions unavailable';
+}
+function parseRailwayWeather(data,sid,at){
+ const c=data&&data.current;
+ if(!c||!Number.isFinite(c.temperature_2m)||!Number.isFinite(c.weather_code)||!Number.isFinite(c.cloud_cover)||!Number.isFinite(c.time)||Math.abs(c.time*1000-at)>WX_MAX_AGE)return null;
+ const code=c.weather_code,cloud=Math.max(0,Math.min(100,c.cloud_cover)),snowing=[71,73,75,77,85,86].includes(code)||(Number.isFinite(c.snowfall)&&c.snowfall>0),rain=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code)||(Number.isFinite(c.rain)&&c.rain>0)||(Number.isFinite(c.showers)&&c.showers>0);
+ const hourly=data.hourly||{},times=hourly.time||[];
+ let i=-1;for(let j=0;j<times.length;j++){if(Number.isFinite(times[j])&&times[j]*1000<=at)i=j;else if(i>=0)break}
+ const depth=i>=0&&Math.abs(times[i]*1000-at)<7200000?hourly.snow_depth?.[i]:null;
+ const wind=Number.isFinite(c.wind_speed_10m)?c.wind_speed_10m:0;
+ return {sid,at:c.time*1000,temp:c.temperature_2m,code,cloud,snowing,rain,fog:[45,48].includes(code),snow:Number.isFinite(depth)?depth>=.01||snowing:snowing,wind,windDirection:Number.isFinite(c.wind_direction_10m)?c.wind_direction_10m:270};
+}
+function freshRailwayWeather(at,sid){return railwayWeather&&railwayWeather.sid===sid&&Math.abs(at-railwayWeather.at)<=WX_MAX_AGE?railwayWeather:null}
+async function refreshRailwayWeather(){
+ if(p.mode!=='adult'||p.ambient!==true||document.hidden||weatherPending)return;
+ const sid=point().id,at=now();
+ if(weatherAttempt.sid===sid&&at-weatherAttempt.at<WX_REFRESH)return;
+ weatherAttempt={sid,at};weatherPending=true;
+ const [lat,lon]=solarCoordinates[sid]||solarCoordinates.ravinia;
+ const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&timezone=GMT&timeformat=unixtime&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=1&current=temperature_2m,weather_code,cloud_cover,rain,showers,snowfall,wind_speed_10m,wind_direction_10m&hourly=snow_depth';
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error('Weather HTTP '+response.status);const wx=parseRailwayWeather(await response.json(),sid,now());if(wx)railwayWeather=wx}
+ catch(error){/* Keep last valid conditions until they expire; rail data is independent. */}
+ finally{clearTimeout(timeout);weatherPending=false;if(point().id===sid&&p.mode==='adult'&&p.ambient===true)render()}
+}
+function updateRailwayWeather(at,sid){
+ const wx=freshRailwayWeather(at,sid),el=$('railwayWeather');
+ const label=wx?Math.round(wx.temp)+'°F · '+weatherCondition(wx.code):'';
+ if(el.textContent!==label)el.textContent=label;
+ el.hidden=!wx;
+ refreshRailwayWeather();
+ return wx;
+}
+function blendSky(a,b,t){const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return '#'+[16,8,0].map(s=>Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t).toString(16).padStart(2,'0')).join('')}
+function scenePalette(state){
+ const c=landscapePalettes[state.phase],w=state.wx;
+ if(!w)return c;
+ const cloud=Math.round(w.cloud/20)/5,night=state.phase==='night',amount=w.fog?.78:cloud*.78;
+ return {...c,sky:blendSky(c.sky,night?'#39444d':'#aeb9be',amount),far:blendSky(c.far,night?'#485358':'#a2aeab',amount*.65),near:blendSky(c.near,night?'#46544b':'#a3b1a4',amount*.55)};
+}
+function weatherSky(state,c){
+ const w=state.wx,dark=state.phase==='night',cloud=w?Math.ceil(w.cloud/20):0;let art='';
+ if(dark&&(!w||w.cloud<65)&&!(w&&w.fog)){
+  for(const q of [[90,32],[193,54],[340,24],[490,48],[650,34],[890,22],[965,62]])art+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#d6d9cd" opacity="'+(w?.6*(1-w.cloud/100):.5)+'"/>';
+  const p=state.moon,k=Math.cos(p*2*Math.PI),wax=p<.5,rx=Math.abs(k)*21;
+  if(k<.995)art+='<path d="M806 31 A21 21 0 0 '+(wax?1:0)+' 806 73 A'+Math.max(.01,rx)+' 21 0 0 '+(k>=0?(wax?0:1):(wax?1:0))+' 806 31Z" fill="#e2dfc4" opacity=".9"/>';
+ }else if(!dark&&(!w||w.cloud<85)&&!(w&&w.fog))art+='<circle cx="'+state.sunX+'" cy="'+state.sunY+'" r="26" fill="'+c.sun+'" opacity="'+(w?Math.max(.12,1-w.cloud/100):.9)+'"/>';
+ if(w)for(let i=0;i<cloud;i++){
+  const x=100+i*192,y=42+(i%2)*32,fill=dark?'#68757d':w.rain||w.snowing?'#a5afb4':'#e0e3df';
+  art+='<g fill="'+fill+'" opacity="'+(dark?.52:.75)+'"><ellipse cx="'+x+'" cy="'+y+'" rx="76" ry="17"/><ellipse cx="'+(x-29)+'" cy="'+(y-9)+'" rx="38" ry="24"/><ellipse cx="'+(x+23)+'" cy="'+(y-16)+'" rx="43" ry="30"/></g>';
+ }
+ return art;
+}
+function weatherAtmosphere(state){
+ const w=state.wx;if(!w)return '';
+ let art='<g pointer-events="none" aria-hidden="true">';
+ if(w.fog)art+='<path d="M0 135H1000V280H0Z" fill="#d9dfdb" opacity=".33"/><path d="M0 204Q250 188 500 210T1000 200V275H0Z" fill="#e0e3de" opacity=".22"/>';
+ // Small static SVG texture, animated as a single layer, not a particle simulation.
+ if(w.rain||w.snowing){
+  art+='<g class="rail-weather-fall '+(w.snowing?'snow':'rain')+'">';
+  for(let i=0;i<(w.snowing?45:36);i++){const x=(i*137+19)%1000,y=(i*67+11)%279;if(w.snowing)art+='<circle cx="'+x+'" cy="'+y+'" r="'+(i%3===0?2.3:1.3)+'" fill="#fffdf4" opacity=".78"/>';else art+='<path d="M'+x+' '+y+'l'+(w.wind>16?-7:-3)+' 13" stroke="#e1e8eb" stroke-width="1.5" opacity=".65"/>'}
+  art+='</g>';
+ }
+ return art+'</g>';
+}
 function landscapeState(at,sid,appearance){
  const sun=solarTimes(at,sid),dawn=Math.abs(at-sun.rise)<=30*60000,dusk=Math.abs(at-sun.set)<=30*60000;
  const phase=appearance==='day'?'day':appearance==='night'?'night':dawn?'dawn':dusk?'dusk':isNight('auto',at,sid)?'night':'day';
  const month=Number(solarDate.formatToParts(new Date(at)).find(x=>x.type==='month').value);
  const season=month===12||month<=2?'winter':month<=5?'spring':month<=8?'summer':'autumn';
- const snow=season==='winter'&&phase!=='night';
- return {phase,season,snow};
+ const wx=freshRailwayWeather(at,sid),snow=!!wx&&wx.snow;
+ const fraction=Math.max(0,Math.min(1,(at-sun.rise)/(sun.set-sun.rise)));
+ const sunX=Math.round((130+740*fraction)/20)*20,sunY=Math.round((124-83*Math.sin(Math.PI*fraction))/8)*8;
+ const moon=Math.round(moonPhase(at)*48)/48;
+ return {phase,season,snow,wx,sunX,sunY,moon};
 }
 let livingCache=null;
 // Stylized Ravinia depot based on the supplied station photograph, not a surveyed elevation.
@@ -405,37 +492,38 @@ function raviniaDepot(x,c,state,y=267,scale=1){
  a+='<path d="M-74 -145H-22V-115H-74Z" fill="'+c.house+'" stroke="'+trim+'"/><path d="M-22 -145L-10 -152V-122L-22 -115Z" fill="'+trim+'" opacity=".75"/><rect x="-58" y="-142" width="17" height="20" fill="'+trim+'"/><rect x="-54" y="-139" width="9" height="14" fill="'+c.window+'"/><path d="M-94 -146L-48 -218L-3 -155L-14 -145Z" fill="'+roof+'" stroke="'+trim+'" stroke-width="1.7"/><path d="M-48 -218L-3 -155L-14 -145L-39 -171Z" fill="'+trim+'" opacity=".28"/><path d="M-94 -146H-14L-3 -155" stroke="'+trim+'" stroke-width="4" fill="none"/>';
  for(let y=-207;y<-151;y+=8){const half=(y+218)*.59;a+='<path d="M'+(-48-half)+' '+y+'H'+(-48+half)+'" stroke="'+light+'" opacity=".55" stroke-width="1"/>'}
  a+='<path d="M-48 -218V-233 M-59 -232H-37 M-56 -235L-48 -232L-56 -229" fill="none" stroke="'+trim+'" stroke-width="1.6" stroke-linecap="round"/>';
- if(state.season==='winter')a+='<path d="M-91 -161L58 -170L74 -161L-80 -154Z M-48 -218L-3 -155L-10 -156L-48 -208L-86 -148L-94 -146Z" fill="'+(dark?'#9ca6a3':'#ede9df')+'" opacity=".9"/>';
+ if(state.snow)a+='<path d="M-91 -161L58 -170L74 -161L-80 -154Z M-48 -218L-3 -155L-10 -156L-48 -208L-86 -148L-94 -146Z" fill="'+(dark?'#9ca6a3':'#ede9df')+'" opacity=".9"/>';
  for(const bx of [-121,-72,34,91])a+='<path d="M'+bx+' -101v19l17 -19 M'+bx+' -101v93" fill="none" stroke="'+trim+'" stroke-width="3.5" stroke-linejoin="round"/>';
  a+='<rect x="-20" y="-98" width="49" height="12" rx="1" fill="'+trim+'"/><text x="4.5" y="-89" text-anchor="middle" font-size="8.5" letter-spacing="1" font-family="Georgia,serif" fill="#eee3ca">RAVINIA</text><path d="M150 4V-108Q150 -132 164 -132Q176 -132 176 -117" stroke="'+trim+'" stroke-width="2.7" fill="none"/><path d="M169 -116h14l-3 -5h-8Z" fill="'+trim+'"/><rect x="171" y="-116" width="10" height="6" rx="2" fill="'+(dark||state.phase==='dusk'||state.phase==='dawn'?'#e9c57d':'#b5b0a0')+'"/>';
  return a+'</g>';
 }
 function livingLandscape(focus,state,stationId){
- const key=stationId+'|'+focus+'|'+state.phase+'|'+state.season;
+ const key=stationId+'|'+focus+'|'+state.phase+'|'+state.season+'|'+state.sunX+'|'+state.sunY+'|'+state.moon+'|'+(state.wx?state.wx.at:'none');
  if(livingCache&&livingCache.key===key)return livingCache.art;
- const c=landscapePalettes[state.phase],dark=state.phase==='night',winter=state.season==='winter',warm=state.season==='autumn';
- const ground=state.snow?(state.phase==='day'?'#e4e5da':'#d0d0c1'):c.ground;
+ const c=scenePalette(state),dark=state.phase==='night',winter=state.season==='winter',warm=state.season==='autumn';
+ const ground=state.snow?(dark?'#879897':state.phase==='day'?'#e4e5da':'#d0d0c1'):c.ground;
  let art='<g aria-hidden="true" pointer-events="none"><rect width="1000" height="440" rx="5" fill="'+c.sky+'"/>';
- if(dark){for(const q of [[90,32],[193,54],[340,24],[490,48],[650,34],[890,22],[965,62]])art+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#d6d9cd" opacity=".7"/>';art+='<circle cx="806" cy="52" r="21" fill="'+c.sun+'"/><circle cx="816" cy="43" r="21" fill="'+c.sky+'"/>';}
- else art+='<circle cx="'+(state.phase==='dawn'?160:state.phase==='dusk'?850:780)+'" cy="'+(state.phase==='day'?63:112)+'" r="26" fill="'+c.sun+'" opacity=".9"/>';
+ art+=weatherSky(state,c);
  art+='<path d="M0 167Q130 68 280 141T550 128T820 118T1000 155V440H0Z" fill="'+c.far+'"/><path d="M0 213Q125 135 270 197T540 180T790 174T1000 205V440H0Z" fill="'+c.near+'"/><path d="M0 261Q200 246 400 258T800 255T1000 258V440H0Z" fill="'+ground+'"/>';
  for(const [i,x] of [45,106,176,252,330,417,535,615,702,786,866,955].entries()){
   if(Math.abs(x-focus)<(stationId==='ravinia'?157:112))continue;
   const y=237+(i%3)*5,ht=64+(i%4)*7,leaf=warm?(dark?['#665744','#705c43','#7a694b']:['#b1844d','#a66e48','#c0a15f'])[i%3]:state.season==='spring'&&!dark?(i%3===0?'#a2b48a':c.tree):c.tree;
+  art+='<g'+(state.wx&&state.wx.wind>=12?' class="rail-wind" style="transform-origin:'+x+'px '+y+'px"':'')+'>';
   art+='<path d="M'+x+' '+(y-ht/2)+'V'+y+'" stroke="'+c.trunk+'" stroke-width="6" stroke-linecap="round"/>';
   if(winter){art+='<path d="M'+x+' '+(y-ht)+'V'+(y-18)+' M'+x+' '+(y-ht+18)+'l-17 -13 M'+x+' '+(y-ht+29)+'l19 -18 M'+x+' '+(y-ht+39)+'l-22 -15" fill="none" stroke="'+c.trunk+'" stroke-width="3" stroke-linecap="round"/>';}
   else art+='<ellipse cx="'+x+'" cy="'+(y-ht/2-14)+'" rx="'+(19+i%3*4)+'" ry="'+(ht/2)+'" fill="'+leaf+'"/><ellipse cx="'+(x-12)+'" cy="'+(y-ht/2)+'" rx="17" ry="22" fill="'+leaf+'" opacity=".85"/>';
+  art+='</g>';
  }
  const x=stationId==='ravinia'?Math.max(180,Math.min(820,focus)):Math.max(85,Math.min(915,focus));
  if(stationId==='ravinia')art+=raviniaDepot(x,c,state,267,.84);else{
  art+='<g transform="translate('+x+' 258)"><rect x="-87" y="-4" width="174" height="12" rx="3" fill="'+c.tie+'"/><rect x="-63" y="-81" width="126" height="77" fill="'+c.house+'" stroke="'+c.roof+'" stroke-width="1.5"/><path d="M-75 -80L0 -121L75 -80Z" fill="'+c.roof+'"/>';
- if(winter)art+='<path d="M-74 -81L0 -121L74 -81L60 -84L0 -113L-60 -84Z" fill="'+(dark?'#a0aba8':'#f2f0e7')+'"/>';
+ if(state.snow)art+='<path d="M-74 -81L0 -121L74 -81L60 -84L0 -113L-60 -84Z" fill="'+(dark?'#a0aba8':'#f2f0e7')+'"/>';
  art+='<rect x="-13" y="-44" width="26" height="40" rx="2" fill="'+c.roof+'"/>';
  for(const wx of [-49,27])art+='<rect x="'+wx+'" y="-61" width="22" height="26" fill="'+c.window+'" stroke="'+c.roof+'" stroke-width="2"/><path d="M'+(wx+11)+' -61v26 M'+wx+' -48h22" stroke="'+c.roof+'" stroke-width="1.5"/>';
  art+='<rect x="-21" y="-75" width="42" height="13" rx="2" fill="'+c.roof+'"/><path d="M-14 -68H14" stroke="'+c.house+'" stroke-width="1.5"/></g>';
  }
  for(const y of [320,407])art+='<rect x="0" y="'+(y-13)+'" width="1000" height="26" fill="'+c.tie+'" opacity=".24"/><path d="M0 '+y+'H1000" stroke="'+c.tie+'" stroke-width="21" stroke-dasharray="5 15"/><path d="M0 '+(y-7)+'H1000 M0 '+(y+7)+'H1000" stroke="'+c.rail+'" stroke-width="2.7"/>';
- art+='</g>';livingCache={key,art};return art;
+ art+=weatherAtmosphere(state);art+='</g>';livingCache={key,art};return art;
 }
 // Station ticks share the same horizontal projection as the train positions.
 function ambientStationScale(visible,s,X,state){
@@ -461,6 +549,7 @@ function livingSvg(){
  const s=point(),full=p.zoom==='full',end=stations[stations.length-1].x,range=full?[0,end]:[Math.max(0,s.x-12),Math.min(end,s.x+12)];
  const X=x=>90+(x-range[0])/(range[1]-range[0])*820,focus=X(s.x),state=landscapeState(now(),s.id,p.appearance),diagram=$('diagram');
  diagram.setAttribute('viewBox','0 0 1000 440');
+ updateRailwayWeather(now(),s.id);
  let out=livingLandscape(focus,state,s.id);
  const visible=stations.filter(q=>q.x>=range[0]&&q.x<=range[1]);
  const houseX=s.id==='ravinia'?Math.max(180,Math.min(820,focus)):Math.max(85,Math.min(915,focus)),houseHalf=s.id==='ravinia'?146:75,houseTop=s.id==='ravinia'?69:137;
@@ -540,7 +629,7 @@ function svg(){
 }
 function render(){
  applyAppearance();trains=[];let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
- $('status').textContent='LOADING TRAIN DATA · V19.11';
+ $('status').textContent='LOADING TRAIN DATA · V20.0';
  $('note').textContent='Independent app · Not sponsored or operated by Metra · Loading the official schedule.';
  if(p.mode==='commute')commute();else{$('cards').innerHTML='<article class="panel"><h2>Loading official schedule</h2><p>If this persists, refresh the application in Settings.</p></article>';svg()}
 }
@@ -597,5 +686,5 @@ function syncCommuteStation(){
 function selectCommuteStation(sid){if(!['RAVINIA','BRAESIDE','HIGHLANDPK'].includes(sid))return;p.commuteSid=sid;save();syncCommuteStation();applyAppearance();commute()}
 document.querySelectorAll('[data-commute]').forEach(b=>b.onclick=()=>selectCommuteStation(b.dataset.commute));
 $('departures').addEventListener('click',e=>{const b=e.target.closest('[data-alt-station]');if(b)selectCommuteStation(b.dataset.altStation)});
-$('alternatives').onchange=()=>commute();$('commuteStation').onchange=()=>commute();$('details').addEventListener('click',()=>{if($('details').open)$('details').close()});$('refreshApp').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('live');u.searchParams.set('v','19.11');u.searchParams.set('refresh',String(Date.now()));location.replace(u.href)};$('settings').onclick=()=>{$('appearance').value=p.appearance;$('prefs').showModal()};$('appearance').onchange=()=>{const value=$('appearance').value;if(!['auto','day','night'].includes(value))return;p.appearance=value;save();applyAppearance()};$('saveSettings').onclick=()=>$('prefs').close();save();bindStationTips();locations();$('zoom').value=p.zoom;let requested=new URLSearchParams(location.search).get('mode');p.ambient=true;mode(requested==='commute'?'commute':'adult');setInterval(()=>render(),2000);
-</script><script src="schedule-fallback.js?v=19.11"></script><script src="live-preview.js?v=19.11"></script></body></html>
+$('alternatives').onchange=()=>commute();$('commuteStation').onchange=()=>commute();$('details').addEventListener('click',()=>{if($('details').open)$('details').close()});$('refreshApp').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('live');u.searchParams.set('v','20.0');u.searchParams.set('refresh',String(Date.now()));location.replace(u.href)};$('settings').onclick=()=>{$('appearance').value=p.appearance;$('prefs').showModal()};$('appearance').onchange=()=>{const value=$('appearance').value;if(!['auto','day','night'].includes(value))return;p.appearance=value;save();applyAppearance()};$('saveSettings').onclick=()=>$('prefs').close();save();bindStationTips();locations();$('zoom').value=p.zoom;let requested=new URLSearchParams(location.search).get('mode');p.ambient=true;mode(requested==='commute'?'commute':'adult');setInterval(()=>render(),2000);
+</script><script src="schedule-fallback.js?v=20.0"></script><script src="live-preview.js?v=20.0"></script></body></html>
