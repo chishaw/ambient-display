@@ -71,7 +71,7 @@
 #departures .commute-panel td,#departures .commute-panel th{padding:clamp(4px,.85vh,11px) 3px}
 }
 
-/* V19.6: compact, touch-friendly mode bar and more space for the diagram. */
+/* V19.7: compact, touch-friendly mode bar and more space for the diagram. */
 nav{justify-content:flex-start;gap:6px}
 nav button{min-height:40px;padding:6px 14px;font-size:14px;white-space:nowrap}
 nav button:not(.active){background:transparent;border-color:#c8b69c}
@@ -91,7 +91,7 @@ nav #settings{margin-left:auto}
 }
 @media (max-width:600px){nav #settings{margin-left:0}nav button{padding:6px 10px;min-height:44px}}
 
-/* V19.6: compact mode controls and an explicit, persistent ambient presentation. */
+/* V19.7: compact mode controls and an explicit, persistent ambient presentation. */
 [hidden]{display:none!important}
 .view-controls,#zoomButtons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .view-controls button,.view-controls select{font-size:14px;padding:6px 10px;min-height:38px}
@@ -110,7 +110,7 @@ body.ambient #diagram{max-height:none}
  body.ambient #observe .panel{font-size:clamp(15px,2.2vh,24px)}
 }
 @media (max-width:600px){.view-controls button,.view-controls select{min-height:44px;font-size:13px}.view-controls{gap:4px}}
-/* V19.6: prediction-aware commuter timetable, compact alternate station cards. */
+/* V19.7: prediction-aware commuter timetable, compact alternate station cards. */
 .commute-selector,#commuteChoices{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .commute-controls{gap:8px}
 #commuteChoices button{min-height:40px;padding:6px 12px;font-size:14px;background:transparent}
@@ -142,7 +142,7 @@ body.ambient #diagram{max-height:none}
 .commute-panel td:last-child{white-space:normal}
 .commute-panel td:last-child strong{white-space:nowrap}
 .commute-panel td:last-child .commute-id{line-height:1.2;margin-top:2px}
-/* V19.6: minimal settings and a low-glare nighttime palette. */
+/* V19.7: minimal settings and a low-glare nighttime palette. */
 #prefs{width:min(440px,92vw);padding:20px}
 #prefs h2{margin:0 0 14px}
 #prefs select{width:100%}
@@ -193,7 +193,7 @@ body.night #diagram [fill="#c4cbcb"]{fill:#a5b0af}
 body.night #diagram [fill="#dbe8ed"]{fill:#e0bd77}
 body.night #diagram [fill="#315b82"]{fill:#315b82}
 body.night #diagram [fill="#df713e"]{fill:#df713e}
-/* V19.6: a living miniature landscape, not a dashboard. */
+/* V19.7: a living miniature landscape, not a dashboard. */
 body.ambient #railwayBrand,body.ambient #ambientExit{display:none!important}
 body.ambient main{position:relative}
 body.ambient header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap}
@@ -221,15 +221,25 @@ body.ambient #cards .panel:only-child{grid-column:1/-1}
  body.ambient .ambient-plaque .plaque-time{font-size:clamp(25px,5.1vh,49px)}
 }
 @media(max-width:600px){body.ambient header{gap:6px}body.ambient #diagram{height:auto;min-height:0}body.ambient #status{max-width:140px}}
-/* V19.6: next-stop information, distinct from the journey timeline. */
+/* V19.7: next-stop information, distinct from the journey timeline. */
 .journey-next-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border:1px solid #c8b69c;border-left:3px solid #426c80;border-radius:6px;padding:9px 12px;margin:0 0 14px;font-family:system-ui,sans-serif}
 .journey-next-summary strong{display:block;font-size:clamp(17px,3vw,22px);color:#426c80}
 .journey-next-summary small{display:block;font-size:12px;color:#766b5d}
 body.night .journey-next-summary{border-color:#535d50;border-left-color:#a1c5d6}
 body.night .journey-next-summary strong{color:#a1c5d6}
 body.night .journey-next-summary small{color:#b9c0b3}
-</style></head><body><main><header><div><div class="meta" id="railwayBrand">UNION PACIFIC NORTH · RAVINIA RAILWAY</div><h1 id="heading">Ravinia Station</h1></div><div><div id="clock"></div><small id="status">LOADING TRAIN DATA · V19.6</small></div><button id="ambientExit" type="button" hidden aria-label="Show controls" title="Exit ambient mode">↙</button></header><nav aria-label="Railway modes"><button data-mode="adult" title="Watch trains and their locations" aria-pressed="false">Live Tracker</button><button data-mode="commute" title="Train departures in both directions" aria-pressed="false">Departures</button><button id="settings" title="Railway settings">⚙ Settings</button></nav><section id="observe"><div class="row" style="margin-top:12px"><select id="location" aria-label="Observation location"></select><div class="view-controls"><div id="zoomButtons" role="group" aria-label="Railway coverage"><button data-zoom="regional" aria-pressed="false">Regional</button><button data-zoom="full" aria-pressed="false">Full line</button></div><select id="zoom" hidden aria-hidden="true" tabindex="-1"><option value="regional">Regional</option><option value="full">Full line</option></select><button id="ambientEnter" type="button" title="Hide controls and enlarge the railway">⛶ Ambient</button></div></div><svg id="diagram" viewBox="0 0 1000 320" role="group" aria-label="Railway diagram, north left and south right. Tap or hover over a station to see its name."></svg><div class="cards" id="cards"></div></section><section id="commute" hidden><div class="row commute-controls"><div class="commute-selector"><span class="meta">Travel between Ogilvie and</span><div id="commuteChoices" role="group" aria-label="Choose commuter station"><button type="button" data-commute="BRAESIDE" aria-pressed="false">Braeside</button><button type="button" data-commute="RAVINIA" aria-pressed="true">Ravinia</button><button type="button" data-commute="HIGHLANDPK" aria-pressed="false">Highland Park</button></div></div><span class="meta">NEXT FIVE TRAINS · BOTH DIRECTIONS</span><div hidden><input type="checkbox" id="alternatives" checked><select id="commuteStation" aria-label="Alternative station"><option value="2">Ravinia</option><option value="3">Braeside</option><option value="4">Highland Park</option></select></div></div><div id="departures"></div></section></main>
-<dialog id="prefs" aria-labelledby="prefsTitle"><h2 id="prefsTitle">Railway settings</h2><label for="appearance">Appearance</label><select id="appearance"><option value="auto">Automatic</option><option value="day">Day</option><option value="night">Night</option></select><p class="meta" id="themeHint">Automatic follows local sunrise and sunset.</p><hr><button id="refreshApp" type="button">Refresh application</button><details id="alertDetails"><summary>Data connection &amp; service alerts</summary><p class="meta" id="note">Loading official train data.</p><div id="liveAlerts" role="status" class="meta">Connecting to Metra data.</div></details><hr><div class="settings-end"><small class="muted">Ravinia Railway · V19.6</small><button id="saveSettings" type="button">Close</button></div></dialog><dialog id="details"><h2 id="detailTitle"></h2><div id="detailBody"></div><button id="closeDetails">Close</button></dialog><script src="stations.js"></script><script src="commuter-schedule.js"></script><script>
+/* V19.7: highlight the next stop in its geographic order. */
+#details{width:min(490px,92vw);cursor:pointer;max-height:90vh;overflow:auto}
+#detailDismiss{display:block;text-align:center;font-family:system-ui,sans-serif;font-size:11px;padding:4px 0 2px}
+.journey-stop{min-height:59px;padding:6px 0}
+.journey-next{min-height:76px}
+.journey-next .journey-place strong,.journey-next .journey-time strong{font-size:clamp(23px,4vw,30px);color:#426c80;font-weight:700}
+.journey-next .journey-place small{font-weight:600;color:#426c80}
+.journey-next .journey-dot{width:16px;height:16px;border:3px solid #426c80;background:#426c80}
+body.night .journey-next .journey-place strong,body.night .journey-next .journey-time strong,body.night .journey-next .journey-place small{color:#a1c5d6}
+body.night .journey-next .journey-dot{background:#a1c5d6;border-color:#a1c5d6}
+</style></head><body><main><header><div><div class="meta" id="railwayBrand">UNION PACIFIC NORTH · RAVINIA RAILWAY</div><h1 id="heading">Ravinia Station</h1></div><div><div id="clock"></div><small id="status">LOADING TRAIN DATA · V19.7</small></div><button id="ambientExit" type="button" hidden aria-label="Show controls" title="Exit ambient mode">↙</button></header><nav aria-label="Railway modes"><button data-mode="adult" title="Watch trains and their locations" aria-pressed="false">Live Tracker</button><button data-mode="commute" title="Train departures in both directions" aria-pressed="false">Departures</button><button id="settings" title="Railway settings">⚙ Settings</button></nav><section id="observe"><div class="row" style="margin-top:12px"><select id="location" aria-label="Observation location"></select><div class="view-controls"><div id="zoomButtons" role="group" aria-label="Railway coverage"><button data-zoom="regional" aria-pressed="false">Regional</button><button data-zoom="full" aria-pressed="false">Full line</button></div><select id="zoom" hidden aria-hidden="true" tabindex="-1"><option value="regional">Regional</option><option value="full">Full line</option></select><button id="ambientEnter" type="button" title="Hide controls and enlarge the railway">⛶ Ambient</button></div></div><svg id="diagram" viewBox="0 0 1000 320" role="group" aria-label="Railway diagram, north left and south right. Tap or hover over a station to see its name."></svg><div class="cards" id="cards"></div></section><section id="commute" hidden><div class="row commute-controls"><div class="commute-selector"><span class="meta">Travel between Ogilvie and</span><div id="commuteChoices" role="group" aria-label="Choose commuter station"><button type="button" data-commute="BRAESIDE" aria-pressed="false">Braeside</button><button type="button" data-commute="RAVINIA" aria-pressed="true">Ravinia</button><button type="button" data-commute="HIGHLANDPK" aria-pressed="false">Highland Park</button></div></div><span class="meta">NEXT FIVE TRAINS · BOTH DIRECTIONS</span><div hidden><input type="checkbox" id="alternatives" checked><select id="commuteStation" aria-label="Alternative station"><option value="2">Ravinia</option><option value="3">Braeside</option><option value="4">Highland Park</option></select></div></div><div id="departures"></div></section></main>
+<dialog id="prefs" aria-labelledby="prefsTitle"><h2 id="prefsTitle">Railway settings</h2><label for="appearance">Appearance</label><select id="appearance"><option value="auto">Automatic</option><option value="day">Day</option><option value="night">Night</option></select><p class="meta" id="themeHint">Automatic follows local sunrise and sunset.</p><hr><button id="refreshApp" type="button">Refresh application</button><details id="alertDetails"><summary>Data connection &amp; service alerts</summary><p class="meta" id="note">Loading official train data.</p><div id="liveAlerts" role="status" class="meta">Connecting to Metra data.</div></details><hr><div class="settings-end"><small class="muted">Ravinia Railway · V19.7</small><button id="saveSettings" type="button">Close</button></div></dialog><dialog id="details" aria-labelledby="detailTitle" aria-describedby="detailDismiss" tabindex="-1"><h2 id="detailTitle"></h2><div id="detailBody"></div><small id="detailDismiss" class="muted">Tap anywhere to dismiss</small></dialog><script src="stations.js"></script><script src="commuter-schedule.js"></script><script>
 'use strict';const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let p={};try{p=JSON.parse(localStorage.getItem('ravinia-v1')||'{}')}catch(e){}p=cleanPreferences(p);if(!['regional','full'].includes(p.zoom))p.zoom='regional';const save=()=>{try{localStorage.setItem('ravinia-v1',JSON.stringify(p))}catch(e){}};const stations=RAILWAY_STATIONS, rav=stations.find(s=>s.id==='ravinia');if(!stations.some(s=>s.id===p.location))p.location=rav.id;let trains=[];const fmt=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});const now=()=>Date.now();function point(){return stations.find(s=>s.id===p.location)||rav}function locations(){ $('location').innerHTML=stations.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');$('location').value=point().id}function cleanPreferences(old){
  old=old&&typeof old==='object'?old:{};
  const defaults={mode:'adult',location:'ravinia',zoom:'regional',ambient:false,commuteSid:'RAVINIA',appearance:'auto'};
@@ -510,7 +520,7 @@ function svg(){
 }
 function render(){
  applyAppearance();trains=[];let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
- $('status').textContent='LOADING TRAIN DATA · V19.6';
+ $('status').textContent='LOADING TRAIN DATA · V19.7';
  $('note').textContent='Independent app · Not sponsored or operated by Metra · Loading the official schedule.';
  if(p.mode==='commute')commute();else{$('cards').innerHTML='<article class="panel"><h2>Loading official schedule</h2><p>If this persists, refresh the application in Settings.</p></article>';svg()}
 }
@@ -567,5 +577,5 @@ function syncCommuteStation(){
 function selectCommuteStation(sid){if(!['RAVINIA','BRAESIDE','HIGHLANDPK'].includes(sid))return;p.commuteSid=sid;save();syncCommuteStation();applyAppearance();commute()}
 document.querySelectorAll('[data-commute]').forEach(b=>b.onclick=()=>selectCommuteStation(b.dataset.commute));
 $('departures').addEventListener('click',e=>{const b=e.target.closest('[data-alt-station]');if(b)selectCommuteStation(b.dataset.altStation)});
-$('alternatives').onchange=()=>commute();$('commuteStation').onchange=()=>commute();$('closeDetails').onclick=()=>$('details').close();$('refreshApp').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('live');u.searchParams.set('v','19.6');u.searchParams.set('refresh',String(Date.now()));location.replace(u.href)};$('settings').onclick=()=>{$('appearance').value=p.appearance;$('prefs').showModal()};$('appearance').onchange=()=>{const value=$('appearance').value;if(!['auto','day','night'].includes(value))return;p.appearance=value;save();applyAppearance()};$('saveSettings').onclick=()=>$('prefs').close();save();bindStationTips();locations();$('zoom').value=p.zoom;let requested=new URLSearchParams(location.search).get('mode');mode(requested||p.mode);setInterval(()=>render(),2000);
-</script><script src="schedule-fallback.js?v=19.6"></script><script src="live-preview.js?v=19.6"></script></body></html>
+$('alternatives').onchange=()=>commute();$('commuteStation').onchange=()=>commute();$('details').addEventListener('click',()=>{if($('details').open)$('details').close()});$('refreshApp').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('live');u.searchParams.set('v','19.7');u.searchParams.set('refresh',String(Date.now()));location.replace(u.href)};$('settings').onclick=()=>{$('appearance').value=p.appearance;$('prefs').showModal()};$('appearance').onchange=()=>{const value=$('appearance').value;if(!['auto','day','night'].includes(value))return;p.appearance=value;save();applyAppearance()};$('saveSettings').onclick=()=>$('prefs').close();save();bindStationTips();locations();$('zoom').value=p.zoom;let requested=new URLSearchParams(location.search).get('mode');mode(requested||p.mode);setInterval(()=>render(),2000);
+</script><script src="schedule-fallback.js?v=19.7"></script><script src="live-preview.js?v=19.7"></script></body></html>
