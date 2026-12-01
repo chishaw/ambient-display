@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.3. Live with official schedule fallback only. */
+/* Ravinia Railway v19.4. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -112,17 +112,15 @@ function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locat
 function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir));return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
 function label(t){return t.stopsHere?'Stops here':'Passes through'}
 function countdown(t){if(t.time==null)return 'ETA unavailable';let n=Math.ceil((t.time-now())/60000);return n<=0?'Due now':n>=60?Math.floor(n/60)+'h '+(n%60)+'m':n+' min'}
-function ambientArrivalCard(dir,a){
- const t=a[0],color=dir===-1?'north':'south',title=dir===-1?'← NORTHBOUND':'SOUTHBOUND →';
- let html='<article class="panel ambient-arrival"><div class="meta '+color+'">'+title+'</div>';
- if(!t)return html+'<div class="big '+color+'">—</div><small class="ambient-detail muted">No upcoming train</small></article>';
- const timing=t.time==null?'ETA unavailable':countdown(t);
- const source=t.source.startsWith('Scheduled')?'Scheduled':t.source.includes('prediction')&&!t.source.toLowerCase().includes('estimate')?'Predicted':'Estimated';
- const info=label(t)+(t.time==null?'':' · '+fmt(t.time)+' · '+source);
- return html+'<div class="big '+color+(t.time==null?' unknown-eta':'')+'">'+esc(timing)+'</div><small class="ambient-detail muted">'+esc(info)+'</small></article>';
+function ambientNextTrain(north,south){
+ const t=north.concat(south).filter(t=>Number.isFinite(t.time)).sort((a,b)=>a.time-b.time)[0];
+ if(!t)return '<div class="ambient-caption muted">No upcoming train time available</div>';
+ const color=t.dir===-1?'north':'south',direction=t.dir===-1?'← Northbound':'Southbound →';
+ const timing=countdown(t),when=timing==='Due now'?'due now':'in '+timing;
+ const qualifier=t.source.startsWith('Scheduled')?'Scheduled':t.source.toLowerCase().includes('estimate')?'Estimated':'Predicted';
+ return '<div class="ambient-caption"><span class="'+color+'">'+esc(direction)+' · '+esc(t.stopsHere?'Next train':'Next passing train')+' '+esc(when)+'</span><small class="muted">'+esc(qualifier)+'</small></div>';
 }
 function arrivalCard(s,dir,a){
- if(p.mode==='adult'&&p.ambient===true)return ambientArrivalCard(dir,a);
  const t=a[0],title=dir===-1?'← NORTHBOUND':'SOUTHBOUND →',color=dir===-1?'north':'south',ambient=p.mode==='adult'&&p.ambient===true;
  let html='<article class="panel"><div class="meta '+color+'">'+title+'</div>';
  if(!t)return html+'<div class="big '+color+'">—</div><small>No upcoming train in available data</small></article>';
@@ -250,7 +248,7 @@ render=function(){
  if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML='<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}return}
  active=buildActive();trains=pos?active:scheduledMarkers(now());
  if(p.mode==='commute'){commuteLive();return}
- svg();const north=approaching(s,-1),south=approaching(s,1);$('cards').innerHTML=arrivalCard(s,-1,north)+arrivalCard(s,1,south);
+ svg();const north=approaching(s,-1),south=approaching(s,1);$('cards').innerHTML=p.mode==='adult'&&p.ambient===true?ambientNextTrain(north,south):arrivalCard(s,-1,north)+arrivalCard(s,1,south);
 };
 const requestedMode=new URLSearchParams(location.search).get('mode');mode(requestedMode||p.mode);
 loadSchedule();loadLive();setInterval(loadLive,30000);setInterval(loadSchedule,30*60000);function resumeLive(){if(now()-lastPoll>30000||lastPollError)loadLive();if(!schedule||scheduleError)loadSchedule()}
