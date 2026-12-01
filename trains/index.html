@@ -71,7 +71,7 @@
 #departures .commute-panel td,#departures .commute-panel th{padding:clamp(4px,.85vh,11px) 3px}
 }
 
-/* V18.7: compact, touch-friendly mode bar and more space for the diagram. */
+/* V19: compact, touch-friendly mode bar and more space for the diagram. */
 nav{justify-content:flex-start;gap:6px}
 nav button{min-height:40px;padding:6px 14px;font-size:14px;white-space:nowrap}
 nav button:not(.active){background:transparent;border-color:#c8b69c}
@@ -91,7 +91,7 @@ nav #settings{margin-left:auto}
 }
 @media (max-width:600px){nav #settings{margin-left:0}nav button{padding:6px 10px;min-height:44px}}
 
-/* V18.7: compact mode controls and an explicit, persistent ambient presentation. */
+/* V19: compact mode controls and an explicit, persistent ambient presentation. */
 [hidden]{display:none!important}
 .view-controls,#zoomButtons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .view-controls button,.view-controls select{font-size:14px;padding:6px 10px;min-height:38px}
@@ -110,7 +110,7 @@ body.ambient #diagram{max-height:none}
  body.ambient #observe .panel{font-size:clamp(15px,2.2vh,24px)}
 }
 @media (max-width:600px){.view-controls button,.view-controls select{min-height:44px;font-size:13px}.view-controls{gap:4px}}
-/* V18.7: prediction-aware commuter timetable, compact alternate station cards. */
+/* V19: prediction-aware commuter timetable, compact alternate station cards. */
 .commute-selector,#commuteChoices{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .commute-controls{gap:8px}
 #commuteChoices button{min-height:40px;padding:6px 12px;font-size:14px;background:transparent}
@@ -142,9 +142,76 @@ body.ambient #diagram{max-height:none}
 .commute-panel td:last-child{white-space:normal}
 .commute-panel td:last-child strong{white-space:nowrap}
 .commute-panel td:last-child .commute-id{line-height:1.2;margin-top:2px}
-</style></head><body><main><header><div><div class="meta">UNION PACIFIC NORTH · RAVINIA RAILWAY</div><h1 id="heading">Ravinia Station</h1></div><div><div id="clock"></div><small id="status">LOADING TRAIN DATA · V18.7</small></div></header><nav aria-label="Railway modes"><button data-mode="adult" title="Watch trains and their locations" aria-pressed="false">Live Tracker</button><button data-mode="commute" title="Train departures in both directions" aria-pressed="false">Departures</button><button id="settings" title="Railway settings">⚙ Settings</button></nav><section id="observe"><div class="row" style="margin-top:12px"><select id="location" aria-label="Observation location"></select><div class="view-controls"><div id="zoomButtons" role="group" aria-label="Railway coverage"><button data-zoom="regional" aria-pressed="false">Regional</button><button data-zoom="full" aria-pressed="false">Full line</button></div><select id="zoom" hidden aria-hidden="true" tabindex="-1"><option value="regional">Regional</option><option value="full">Full line</option></select><button id="ambientEnter" type="button" title="Hide controls and enlarge the railway">⛶ Ambient</button></div></div><svg id="diagram" viewBox="0 0 1000 320" role="group" aria-label="Railway diagram, north left and south right. Tap or hover over a station to see its name."></svg><div class="cards" id="cards"></div></section><section id="commute" hidden><div class="row commute-controls"><div class="commute-selector"><span class="meta">Travel between Ogilvie and</span><div id="commuteChoices" role="group" aria-label="Choose commuter station"><button type="button" data-commute="BRAESIDE" aria-pressed="false">Braeside</button><button type="button" data-commute="RAVINIA" aria-pressed="true">Ravinia</button><button type="button" data-commute="HIGHLANDPK" aria-pressed="false">Highland Park</button></div></div><span class="meta">NEXT FIVE TRAINS · BOTH DIRECTIONS</span><div hidden><input type="checkbox" id="alternatives" checked><select id="commuteStation" aria-label="Alternative station"><option value="2">Ravinia</option><option value="3">Braeside</option><option value="4">Highland Park</option></select></div></div><div id="departures"></div></section><p class="meta" id="note">Loading official train data.</p><button id="ambientExit" type="button" hidden aria-label="Exit ambient display">↙ Show controls</button></main>
-<dialog id="prefs"><h2>Railway settings</h2><label><input id="chime" type="checkbox"> Chime</label><label><input id="voice" type="checkbox"> Spoken announcements</label><label><input id="passSounds" type="checkbox"> Crossing bell & horn when a live train passes</label><button id="testPassSounds" type="button">Test crossing sounds</button><small id="passSoundStatus" role="status"></small><details><summary>Sound credits</summary><p><a href="https://freesound.org/people/WeenyBeany/sounds/737301/">Electronic Railroad Crossing Bell Constant Ringing</a> by WeenyBeany, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (local recording pending; playback shortened and volume reduced). <a href="https://commons.wikimedia.org/wiki/File:Nathan_P5.ogg">Nathan P5</a> by HarveyHenkelmann, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> (playback shortened and volume reduced).</p></details><label>Alert minutes before passing (comma-separated; 0 = passing)<input id="alerts" value="5,3,1,0"></label><label>Quiet hours <input id="quietStart" type="time"> to <input id="quietEnd" type="time"></label><label>Language <select id="language"><option value="en">English</option><option value="he">Hebrew</option><option value="es">Spanish</option></select></label><hr><h2>Custom observation point</h2><p>Choose a point between stations. Saved only in this browser. GPS selection is available in live mode.</p><label>Name <input id="pointName" maxlength="60" placeholder="Family train-watching spot"></label><label>Railway segment <select id="segment"></select></label><label>Position from northern station (%) <input id="fraction" type="range" min="0" max="100" value="50"></label><button id="savePoint">Save point</button><hr><button id="saveSettings">Save & close</button> <button id="refreshApp" type="button">Refresh app</button><p class="meta">Ravinia Railway V18.7</p></dialog><dialog id="details"><h2 id="detailTitle"></h2><div id="detailBody"></div><button id="closeDetails">Close</button></dialog><script src="stations.js"></script><script src="commuter-schedule.js"></script><script>
-'use strict';const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let p={};try{p=JSON.parse(localStorage.getItem('ravinia-v1')||'{}')}catch(e){}p=Object.assign({mode:'adult',location:'ravinia',zoom:'regional',points:[],chime:false,voice:false,alerts:'5,3,1,0',quietStart:'20:00',quietEnd:'07:00',language:'en',ambient:false,commuteSid:'RAVINIA',railwayVoices:{},passSounds:false},p);if(!['regional','full'].includes(p.zoom))p.zoom='regional';const save=()=>{try{localStorage.setItem('ravinia-v1',JSON.stringify(p))}catch(e){}};const stations=RAILWAY_STATIONS, rav=stations.find(s=>s.id==='ravinia');let epoch=Date.now(),trains=[],audio,announced=new Set();const fmt=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});const now=()=>Date.now();function point(){return [...stations,...p.points].find(s=>s.id===p.location)||rav}function locations(){ $('location').innerHTML=[...stations,...p.points].map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');$('location').value=point().id}function demo(){let elapsed=(now()-epoch)/60000;return [{id:'D310',dir:1,eta:3,express:false,delay:2},{id:'D311',dir:-1,eta:6,express:false,delay:0},{id:'D312',dir:1,eta:11,express:true,delay:1},{id:'D313',dir:-1,eta:16,express:true,delay:0}].map(t=>{let cycle=Math.floor((elapsed-t.eta)/24)+1,pass=epoch+(t.eta+24*cycle)*60000, pos=rav.x-t.dir*(pass-now())/60000*.62;return {...t,key:t.id+'-'+cycle,pos,pass, speed:37,source:'simulation'}})}function prediction(t,s){return t.pass+(s.x-rav.x)/t.dir/.62*60000}function timeLeft(t,s){return (prediction(t,s)-now())/60000}function count(n){return n<.2?'Passing':Math.ceil(n)+' min'}function syncView(){
+/* V19: minimal settings and a low-glare nighttime palette. */
+#prefs{width:min(440px,92vw);padding:20px}
+#prefs h2{margin:0 0 14px}
+#prefs select{width:100%}
+#prefs #refreshApp{width:100%;margin:4px 0 14px}
+#prefs #alertDetails{max-height:none;overflow:visible;padding:7px 0}
+#prefs #alertDetails summary{font-size:15px}
+#prefs #note,#prefs #liveAlerts{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#themeHint{letter-spacing:0;line-height:1.4}
+.settings-end{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.night{background:#202722;color:#e1dfd0;color-scheme:dark}
+body.night dialog{background:#282e28;color:#e1dfd0;border-color:#827357}
+body.night button,body.night select,body.night input{background:#30392f;color:#e1dfd0;border-color:#6e7465}
+body.night button.active,body.night #zoomButtons button.active,body.night #commuteChoices button.active{background:#8b6138;color:#fff}
+body.night nav button:not(.active){background:transparent;border-color:#6e7465}
+body.night .panel,body.night .commute-panel{border-color:#535d50}
+body.night hr,body.night td,body.night th,body.night .commute-next{border-color:#535d50}
+body.night .meta,body.night #status{color:#d9b27f}
+body.night .muted,body.night .commute-id,body.night .commute-panel th,body.night .commute-next small,body.night #alertDetails,body.night .journey-stop small{color:#b9c0b3}
+body.night .north,body.night .meta.north{color:#a1c5d6}
+body.night .south,body.night .meta.south,body.night .journey-observation .journey-place strong{color:#e4b17a}
+body.night .commute-panel .late{color:#f0a48d}
+body.night .commute-panel .ontime{color:#a1c9a1}
+body.night .commute-alternative{background:#30392f;border-color:#c39561}
+body.night .commute-alternative .alt-heading{color:#e4b17a}
+body.night .commute-alternative small{color:#b9c0b3}
+body.night .journey-dot{background:#282e28;border-color:#d9b27f}
+body.night .journey-observation .journey-dot{background:#d9b27f}
+body.night .journey-stop:not(:last-child)::after{background:#777967}
+body.night #diagram{background:#29352d}
+body.night #diagram [fill="#dce9d1"]{fill:#29352d}
+body.night #diagram [fill="#c9d9b9"]{fill:#354639}
+body.night #diagram [fill="#8ba56d"]{fill:#53694d}
+body.night #diagram [fill="#739660"]{fill:#435b43}
+body.night #diagram [fill="#936e48"]{fill:#6f583d}
+body.night #diagram [fill="#e6d9bb"]{fill:#a29376}
+body.night #diagram [fill="#8caaa5"]{fill:#e0bd77}
+body.night #diagram [stroke="#78827c"]{stroke:#88988a}
+body.night #diagram [stroke="#a1a49a"]{stroke:#69786a}
+body.night #diagram [fill="#38332D"]{fill:#deded0}
+body.night #diagram #stationTooltip [fill="#38332D"]{fill:#151d18}
+body.night #diagram [fill="#52604f"]{fill:#b3c2b2}
+body.night #diagram text[fill="#96632F"],body.night #diagram circle[fill="#96632F"]{fill:#e4b17a}
+body.night #diagram text[fill="#426c80"]{fill:#a1c5d6}
+body.night #diagram [stroke="#96632F"]{stroke:#d9b27f}
+body.night #diagram [stroke="#426c80"]{stroke:#a1c5d6}
+body.night #diagram [fill="#a4aa90"]{fill:#84947f}
+body.night #diagram [fill="#c4cbcb"]{fill:#a5b0af}
+body.night #diagram [fill="#dbe8ed"]{fill:#e0bd77}
+body.night #diagram [fill="#315b82"]{fill:#315b82}
+body.night #diagram [fill="#df713e"]{fill:#df713e}
+</style></head><body><main><header><div><div class="meta">UNION PACIFIC NORTH · RAVINIA RAILWAY</div><h1 id="heading">Ravinia Station</h1></div><div><div id="clock"></div><small id="status">LOADING TRAIN DATA · V19</small></div></header><nav aria-label="Railway modes"><button data-mode="adult" title="Watch trains and their locations" aria-pressed="false">Live Tracker</button><button data-mode="commute" title="Train departures in both directions" aria-pressed="false">Departures</button><button id="settings" title="Railway settings">⚙ Settings</button></nav><section id="observe"><div class="row" style="margin-top:12px"><select id="location" aria-label="Observation location"></select><div class="view-controls"><div id="zoomButtons" role="group" aria-label="Railway coverage"><button data-zoom="regional" aria-pressed="false">Regional</button><button data-zoom="full" aria-pressed="false">Full line</button></div><select id="zoom" hidden aria-hidden="true" tabindex="-1"><option value="regional">Regional</option><option value="full">Full line</option></select><button id="ambientEnter" type="button" title="Hide controls and enlarge the railway">⛶ Ambient</button></div></div><svg id="diagram" viewBox="0 0 1000 320" role="group" aria-label="Railway diagram, north left and south right. Tap or hover over a station to see its name."></svg><div class="cards" id="cards"></div></section><section id="commute" hidden><div class="row commute-controls"><div class="commute-selector"><span class="meta">Travel between Ogilvie and</span><div id="commuteChoices" role="group" aria-label="Choose commuter station"><button type="button" data-commute="BRAESIDE" aria-pressed="false">Braeside</button><button type="button" data-commute="RAVINIA" aria-pressed="true">Ravinia</button><button type="button" data-commute="HIGHLANDPK" aria-pressed="false">Highland Park</button></div></div><span class="meta">NEXT FIVE TRAINS · BOTH DIRECTIONS</span><div hidden><input type="checkbox" id="alternatives" checked><select id="commuteStation" aria-label="Alternative station"><option value="2">Ravinia</option><option value="3">Braeside</option><option value="4">Highland Park</option></select></div></div><div id="departures"></div></section><button id="ambientExit" type="button" hidden aria-label="Exit ambient display">↙ Show controls</button></main>
+<dialog id="prefs" aria-labelledby="prefsTitle"><h2 id="prefsTitle">Railway settings</h2><label for="appearance">Appearance</label><select id="appearance"><option value="auto">Automatic</option><option value="day">Day</option><option value="night">Night</option></select><p class="meta" id="themeHint">Automatic: night from 7 PM to 7 AM Chicago time.</p><hr><button id="refreshApp" type="button">Refresh application</button><details id="alertDetails"><summary>Data connection &amp; service alerts</summary><p class="meta" id="note">Loading official train data.</p><div id="liveAlerts" role="status" class="meta">Connecting to Metra data.</div></details><hr><div class="settings-end"><small class="muted">Ravinia Railway · V19</small><button id="saveSettings" type="button">Close</button></div></dialog><dialog id="details"><h2 id="detailTitle"></h2><div id="detailBody"></div><button id="closeDetails">Close</button></dialog><script src="stations.js"></script><script src="commuter-schedule.js"></script><script>
+'use strict';const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let p={};try{p=JSON.parse(localStorage.getItem('ravinia-v1')||'{}')}catch(e){}p=cleanPreferences(p);if(!['regional','full'].includes(p.zoom))p.zoom='regional';const save=()=>{try{localStorage.setItem('ravinia-v1',JSON.stringify(p))}catch(e){}};const stations=RAILWAY_STATIONS, rav=stations.find(s=>s.id==='ravinia');if(!stations.some(s=>s.id===p.location))p.location=rav.id;let trains=[];const fmt=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});const now=()=>Date.now();function point(){return stations.find(s=>s.id===p.location)||rav}function locations(){ $('location').innerHTML=stations.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');$('location').value=point().id}function cleanPreferences(old){
+ old=old&&typeof old==='object'?old:{};
+ const defaults={mode:'adult',location:'ravinia',zoom:'regional',ambient:false,commuteSid:'RAVINIA',appearance:'auto'};
+ const next={...defaults};
+ for(const key of Object.keys(defaults))if(Object.prototype.hasOwnProperty.call(old,key))next[key]=old[key];
+ if(!['auto','day','night'].includes(next.appearance))next.appearance='auto';
+ return next;
+}
+const themeClock=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Chicago',hour:'2-digit',hourCycle:'h23'});
+function isNight(appearance,at){const hour=Number(themeClock.format(new Date(at)));return appearance==='night'||appearance==='auto'&&(hour>=19||hour<7)}
+function applyAppearance(){
+ const night=isNight(p.appearance,now());
+ document.body.classList.toggle('night',night);
+ const meta=document.querySelector('meta[name="theme-color"]');
+ const color=night?'#202722':'#F2EBDD';if(meta&&meta.content!==color)meta.content=color;
+}
+function syncView(){
  syncCommuteStation();
  const ambient=p.mode==='adult'&&p.ambient===true;
  document.body.classList.toggle('ambient',ambient);
@@ -181,71 +248,6 @@ function bindStationTips(){
 }
 // Representative consists, not measured train lengths or actual rolling-stock assignments.
 // Draw in right-facing coordinates; mirror only the train art for northbound trains.
-// Voices are supplied by the browser/OS; no API keys, recordings, or external TTS requests.
-const voiceLocales={en:'en-US',he:'he-IL',es:'es-ES'};
-function languageBase(lang){const base=String(lang||'').toLowerCase().split(/[-_]/)[0];return base==='iw'?'he':base}
-function availableRailwayVoices(lang){
- try{
-  if(!('speechSynthesis' in window))return [];
-  return window.speechSynthesis.getVoices().filter(v=>languageBase(v.lang)===lang);
- }catch(e){return []}
-}
-function voiceQuality(v,lang){
- const n=(v.name+' '+v.voiceURI).toLowerCase();
- let score=0;
- if(/premium|neural|natural|studio|wavenet/.test(n))score+=100;
- if(/enhanced|high.quality/.test(n))score+=75;
- if(/siri/.test(n))score+=60;
- if(/google|microsoft/.test(n))score+=12;
- if(String(v.lang).toLowerCase()===String(voiceLocales[lang]).toLowerCase())score+=8;
- if(v.default)score+=2;
- if(/novelty|whisper|robot|zarvox|bells|boing|bubbles|trinoids|bad news|good news|cellos|albert|hysterical|organ|superstar/.test(n))score-=200;
- return score;
-}
-function sortedRailwayVoices(lang){return availableRailwayVoices(lang).sort((a,b)=>voiceQuality(b,lang)-voiceQuality(a,lang)||a.name.localeCompare(b.name))}
-function preferredRailwayVoice(lang,list=sortedRailwayVoices(lang)){
- const uri=p.railwayVoices&&p.railwayVoices[lang];
- return list.find(v=>v.voiceURI===uri)||list[0]||null
-}
-function speakRailway(message,lang=p.language){
- if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;
- try{
-  const u=new SpeechSynthesisUtterance(message),voice=preferredRailwayVoice(lang);
-  u.lang=voice?voice.lang:(voiceLocales[lang]||'en-US');
-  if(voice)u.voice=voice;
-  u.rate=.97;u.pitch=1;
-  window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
- }catch(e){}
-}
-function railwaySound(kind){
- try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});const start=audio.currentTime;
- const tones=kind==='horn'?[[0,220,.34,.035],[0,277,.34,.035],[.43,220,.25,.035],[.43,277,.25,.035]]:[[0,880,.82,.055],[0,1188,.43,.019],[0,2112,.24,.012],[0,2580,.15,.007]];
- for(const [delay,hz,duration,volume] of tones){const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=hz;o.connect(g);g.connect(audio.destination);const t=start+delay;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(volume,t+(kind==='horn'?.025:.006));g.gain.exponentialRampToValueAtTime(.001,t+duration);o.start(t);o.stop(t+duration+.02);o.onended=()=>{o.disconnect();g.disconnect()}}
- }catch(e){}
-}
-// Use short excerpts of licensed recordings when available; use the existing synthesized sounds if a file cannot play.
-const passAudio={};
-const passAudioSources={bell:['./sounds/crossing-bell.mp3'],horn:['./sounds/nathan-p5.mp3','https://upload.wikimedia.org/wikipedia/commons/f/f3/Nathan_P5.ogg']};
-let passSoundGeneration=0;
-function stopPassAudio(){passSoundGeneration++;for(const a of Object.values(passAudio)){try{a.pause();a.currentTime=0}catch(e){}}}
-function playPassClip(kind,test=false){
- if(!test&&(!p.passSounds||quiet()||document.hidden))return;
- const generation=passSoundGeneration;
- const a=passAudio[kind]||(passAudio[kind]=new Audio());
- const paths=passAudioSources[kind];let i=0;
- const status=$('passSoundStatus');
- function fallback(){if(generation!==passSoundGeneration)return;railwaySound(kind);if(test&&status)status.textContent=kind==='bell'?'Bell recording not yet available; using synthesized ding.':'Recording unavailable; using synthesized horn.'}
- function attempt(){
-  if(generation!==passSoundGeneration)return;
-  if(i>=paths.length){fallback();return}
-  a.src=paths[i++];a.volume=kind==='horn'?.26:.38;
-  let played=false;
-  try{const promise=a.play();if(promise&&promise.then)promise.then(()=>{if(generation!==passSoundGeneration)return;played=true;if(test&&status)status.textContent='Playing '+kind+' recording.';setTimeout(()=>{if(generation===passSoundGeneration)a.pause()},kind==='horn'?4e3:5e3)}).catch(()=>{if(!played)attempt()});else fallback()}catch(e){attempt()}
- }
- attempt()
-}
-function testPassSounds(){stopPassAudio();playPassClip('bell',true);playPassClip('horn',true)}
-function playPassingTrain(){stopPassAudio();playPassClip('bell');playPassClip('horn')}
 function railwayScenery(focus){
  let out='<g aria-hidden="true" pointer-events="none">';
  out+='<path d="M0 64Q160 33 320 60T660 56T1000 59V0H0Z" fill="#c9d9b9"/>'; 
@@ -296,7 +298,6 @@ function svg(){
  visible.filter(q=>q.id!==s.id&&q.id!=='ogilvie'&&(!full||major.has(q.id))).forEach((q,i)=>stationLabel(q,i%2));
  for(let q of visible){if(q.id==='ogilvie')continue;let x=X(q.x),selected=q.id===s.id,strong=named.has(q.id);
  out+='<circle cx="'+x+'" cy="160" r="'+(selected?6:strong?4.8:2.8)+'" fill="'+(selected?bronze:strong?ink:'#a4aa90')+'"/>'}
- if(s.custom)out+='<circle cx="'+focus+'" cy="160" r="6" fill="'+bronze+'"/>';
  function skyline(x,y,scale){return '<g transform="translate('+x+' '+y+') scale('+scale+')" fill="'+bronze+'"><path d="M-15 8V-3h5v-7h5V10h2V-15h3v-4h2v4h3V10h2V-5h4v-5h3V10z"/><path d="M-17 10h34" stroke="'+bronze+'" stroke-width="1.5"/></g>'}
  if(terminal)out+=skyline(X(terminal.x),160,.85);
  else if(range[1]<end)out+=skyline(966,51,.48)+'<text x="953" y="55" text-anchor="end" font-size="11" fill="'+bronze+'">Ogilvie →</text>';
@@ -330,8 +331,8 @@ function svg(){
  document.querySelectorAll('[data-train]').forEach(g=>{g.onclick=()=>detail(g.dataset.train);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(g.dataset.train)}}})
 }
 function render(){
- trains=[];let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
- $('status').textContent='LOADING TRAIN DATA · V18.7';
+ applyAppearance();trains=[];let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
+ $('status').textContent='LOADING TRAIN DATA · V19';
  $('note').textContent='Independent app · Not sponsored or operated by Metra · Loading the official schedule.';
  if(p.mode==='commute')commute();else{$('cards').innerHTML='<article class="panel"><h2>Loading official schedule</h2><p>If this persists, refresh the application in Settings.</p></article>';svg()}
 }
@@ -370,7 +371,7 @@ function timetable(north){
 const expired=dateKey(day)>data.validThrough;
 $('departures').innerHTML='<div class="meta commute-warning">'+(expired?'SCHEDULE EXPIRED · UPDATED DATA REQUIRED':'OFFICIAL SCHEDULE · LIVE PREDICTIONS NOT CONNECTED')+'</div><div class="commute-grid">'+timetable(true)+timetable(false)+'</div><p class="commute-alt">Schedule imported Nov 30, 2026 · Valid through Dec 31, 2026 · Verify service changes with Metra.</p>';
 }
-function detail(id){let t=trains.find(t=>t.id===id);if(!t)return;$('detailTitle').textContent='Demo train '+id;$('detailBody').innerHTML='<p>Direction: '+(t.dir===1?'South · Ogilvie':'North · Kenosha')+'</p><p>Simulated speed: '+t.speed+' mph</p><p>Simulated delay: '+t.delay+' min</p><p>Service: '+(t.express?'Express':'Local')+'</p><p>Passing observation point: '+fmt(prediction(t,point()))+'</p><p>Actual stopping pattern and GPS positions require live feeds.</p>';$('details').showModal()}function quiet(){let h=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());return p.quietStart<=p.quietEnd?h>=p.quietStart&&h<p.quietEnd:h>=p.quietStart||h<p.quietEnd}function sound(play){if(quiet())return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=play?330:660;g.gain.setValueAtTime(.09,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.45);o.start();o.stop(audio.currentTime+.5)}catch(e){}}function notify(s){if(!p.chime&&!p.voice||quiet())return;trains.forEach(t=>{let n=timeLeft(t,s);p.alerts.split(',').map(Number).filter(v=>Number.isFinite(v)&&v>=0).forEach(v=>{let k=s.id+t.key+':'+v;if(n<=v&&n>v-.15&&!announced.has(k)){announced.add(k);if(p.chime)sound(false);if(p.voice&&'speechSynthesis'in window){let u=new SpeechSynthesisUtterance('Demo train '+(v?'in '+v+' minutes':'passing now'));speechSynthesis.speak(u)}}})});if(announced.size>300)announced.clear()}document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));$('location').onchange=()=>{p.location=$('location').value;save();render()};function changeZoom(z){if(!['regional','full'].includes(z))return;p.zoom=z;save();syncView();render()}
+function detail(id){/* No train detail until the official data engine loads. */}document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));$('location').onchange=()=>{p.location=$('location').value;save();render()};function changeZoom(z){if(!['regional','full'].includes(z))return;p.zoom=z;save();syncView();render()}
 $('zoom').onchange=()=>changeZoom($('zoom').value);
 document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>changeZoom(b.dataset.zoom));
 $('ambientEnter').onclick=()=>setAmbient(true);
@@ -388,5 +389,5 @@ function syncCommuteStation(){
 function selectCommuteStation(sid){if(!['RAVINIA','BRAESIDE','HIGHLANDPK'].includes(sid))return;p.commuteSid=sid;save();syncCommuteStation();commute()}
 document.querySelectorAll('[data-commute]').forEach(b=>b.onclick=()=>selectCommuteStation(b.dataset.commute));
 $('departures').addEventListener('click',e=>{const b=e.target.closest('[data-alt-station]');if(b)selectCommuteStation(b.dataset.altStation)});
-$('alternatives').onchange=()=>commute();$('commuteStation').onchange=()=>commute();$('closeDetails').onclick=()=>$('details').close();$('refreshApp').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('live');u.searchParams.set('v','18.7');u.searchParams.set('refresh',String(Date.now()));location.replace(u.href)};$('settings').onclick=()=>{['chime','voice','passSounds'].forEach(k=>$(k).checked=p[k]);['alerts','quietStart','quietEnd','language'].forEach(k=>$(k).value=p[k]);$('prefs').showModal()};$('testPassSounds').onclick=testPassSounds;$('saveSettings').onclick=()=>{['chime','voice','passSounds'].forEach(k=>p[k]=$(k).checked);['alerts','quietStart','quietEnd','language'].forEach(k=>p[k]=$(k).value);save();$('prefs').close();if(!p.passSounds)stopPassAudio();if(p.chime)sound(false);render()};$('segment').innerHTML=stations.slice(0,-1).map((s,i)=>'<option value="'+i+'">'+esc(s.name)+' — '+esc(stations[i+1].name)+'</option>').join('');$('savePoint').onclick=()=>{let name=$('pointName').value.trim();if(!name)return;let i=Number($('segment').value),f=Number($('fraction').value)/100;p.points.push({id:'custom-'+Date.now(),name,x:stations[i].x+(stations[i+1].x-stations[i].x)*f,custom:true});p.location=p.points[p.points.length-1].id;save();locations();$('pointName').value='';render()};bindStationTips();locations();$('zoom').value=p.zoom;let requested=new URLSearchParams(location.search).get('mode');mode(requested||p.mode);setInterval(()=>render(),2000);
-</script><script src="schedule-fallback.js?v=18.7"></script><script src="live-preview.js?v=18.7"></script></body></html>
+$('alternatives').onchange=()=>commute();$('commuteStation').onchange=()=>commute();$('closeDetails').onclick=()=>$('details').close();$('refreshApp').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('live');u.searchParams.set('v','19');u.searchParams.set('refresh',String(Date.now()));location.replace(u.href)};$('settings').onclick=()=>{$('appearance').value=p.appearance;$('prefs').showModal()};$('appearance').onchange=()=>{const value=$('appearance').value;if(!['auto','day','night'].includes(value))return;p.appearance=value;save();applyAppearance()};$('saveSettings').onclick=()=>$('prefs').close();save();bindStationTips();locations();$('zoom').value=p.zoom;let requested=new URLSearchParams(location.search).get('mode');mode(requested||p.mode);setInterval(()=>render(),2000);
+</script><script src="schedule-fallback.js?v=19"></script><script src="live-preview.js?v=19"></script></body></html>
