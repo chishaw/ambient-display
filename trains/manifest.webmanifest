@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Ravinia Railway",
   "short_name": "Railway",
-  "start_url": "./?mode=adult&v=19.6",
+  "start_url": "./?mode=adult&v=19.7",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F2EBDD",
