@@ -1,4 +1,4 @@
-/* Ravinia Railway v18.5. Live with official schedule fallback only. */
+/* Ravinia Railway v18.6. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -284,7 +284,7 @@ function checkPassages(s){
 render=function(){
  let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
  let pos=feedFresh('positions'),pred=feedFresh('tripupdates');
- $('status').textContent=(!schedule?'Schedule unavailable':pos&&pred?'Live GPS + predictions':pos?'Live GPS · scheduled times':pred?'Live predictions · estimated positions':liveBusy&&!lastPoll?'Connecting · schedule estimates':'Schedule estimates · GPS unavailable')+' · V18.5';
+ $('status').textContent=(!schedule?'Schedule unavailable':pos&&pred?'Live GPS + predictions':pos?'Live GPS · scheduled times':pred?'Live predictions · estimated positions':liveBusy&&!lastPoll?'Connecting · schedule estimates':'Schedule estimates · GPS unavailable')+' · V18.6';
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;
  $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
  const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
