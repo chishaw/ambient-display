@@ -1,0 +1,9 @@
+# Kids Railway V1.0
+
+Independent educational UP-N railway display, extracted from Ravinia Railway V18.6 (source commit 2a2f16bb7d8c71e1879006bd64d2a0d449668147). Original tracker remains unchanged. The local railway-engine.js preserves the official timetable and GPS projection logic, while ../trains/stations.js and ../trains/schedule-fallback.js supply shared route and timetable data. Worker: https://ravinia-railway.cubland.workers.dev/ . No separate data service.
+
+Wooden Railway and Miniature Metra; regional/full view, custom observation points, English/Hebrew/Spanish lessons and browser-native voices. Sound is on by default for intentional taps; automatic expected-arrival bell and GPS approach/passage bell/horn are off by default. Quiet hours are optional and use Chicago time. A solid train is a reported GPS position, a dashed train is estimated. Train art is representative, not actual consists. Automatic GPS sounds require fresh GPS observations. Browser autoplay restrictions may require interaction before automatic sound is available. Preferences use kids-railway-v1; the official timetable cache is shared intentionally.
+
+Sound credits: [Electronic Railroad Crossing Bell Constant Ringing](https://freesound.org/people/WeenyBeany/sounds/737301/) by WeenyBeany, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [Nathan P5](https://commons.wikimedia.org/wiki/File:Nathan_P5.ogg) by HarveyHenkelmann, [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Local recordings reused from ../trains/sounds/; playback shortened and volume reduced. A synthesized fallback is used if audio cannot play.
+
+Device testing: verify both themes and directions, tapping trains/stations, sound mute and quiet hours, language voices, regional/full range, custom points, fallback and Fully Kiosk horizontal app-switch swipe. No claim of confirmed physical passage from timetable-only data.
