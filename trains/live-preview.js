@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.5. Live with official schedule fallback only. */
+/* Ravinia Railway v19.6. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -211,6 +211,21 @@ const alertBox=$('liveAlerts');
 const detailClock=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true});
 function detailTime(time){return time==null||!Number.isFinite(time)?'—':detailClock.format(new Date(time))+(dateKey(time)!==dateKey(now())?' · '+dayFmt.format(new Date(time)):'')}
 function detailStop(id){return id==='OTC'?'Ogilvie':schedule.stops[id]?.name||id}
+// Next served station inferred from position; skipped stops are excluded.
+function nextServedStop(t,u){
+ if(!Number.isFinite(t.mile)||![-1,1].includes(t.dir))return {name:'Unavailable',time:null,source:'Position unavailable'};
+ const q=rowsWithMiles(t.trip).find(q=>(q.mile-t.mile)*t.dir>.025&&!skipped(u,q.row[0]));
+ if(!q)return {name:'No further stop',time:null,source:'At or near destination'};
+ const row=q.row,at=now(),pred=arrTime(u,row,t.k),sched=scheduled(row,t.k,'arrival');
+ let time=null,source='Arrival time unavailable';
+ if(pred&&pred.time>=at-60000){time=pred.time;source='Predicted'}
+ else{
+  const e=!t.estimated?trainEstimate({...t,u},{sid:row[0],mile:q.mile}):null;
+  if(e&&Number.isFinite(e.time)&&e.time>=at-60000){time=e.time;source=e.source.startsWith('Scheduled')?'Scheduled':e.source.toLowerCase().includes('estimate')?'Estimated':'Predicted'}
+  else if(Number.isFinite(sched)&&sched>=at-60000){time=sched;source='Scheduled'}
+ }
+ return {name:detailStop(row[0]),time,source};
+}
 function journeyDetails(t,s){
  const rows=t.trip.stops,first=rows[0],last=rows[rows.length-1],u=updateFor(t.tripId,t.k),target=locationTarget(s),at=now();
  const dep=scheduled(first,t.k,'departure'),dp=eventTime(u,first,t.k,'departure');
@@ -231,13 +246,13 @@ function journeyDetails(t,s){
   if(past&&!t.estimated&&predicted&&predicted.time>at){observation.time=sched;observation.source=stopsHere?'Scheduled':'Schedule estimate'}
  }
  // Keep the observation and terminal as separate rows even when the point is a terminal.
- return {direction:t.dir===1?'Southbound':'Northbound',destination:destination.name,rows:[departure,observation,destination]}
+ return {direction:t.dir===1?'Southbound':'Northbound',destination:destination.name,next:nextServedStop(t,u),rows:[departure,observation,destination]}
 }
 function detailLive(id){
  const t=trains.find(t=>t.id===id);if(!t)return;
  const j=journeyDetails(t,point());
  $('detailTitle').textContent='Train '+id+' · '+j.direction+' to '+j.destination;
- $('detailBody').innerHTML='<div class="journey-timeline">'+j.rows.map((r,i)=>'<div class="journey-stop'+(i===1?' journey-observation':'')+'"><div class="journey-dot" aria-hidden="true"></div><div class="journey-place"><small>'+esc(r.label)+'</small><strong>'+esc(r.name)+'</strong></div><div class="journey-time"><strong>'+esc(detailTime(r.time))+'</strong><small>'+esc(r.source)+'</small></div></div>').join('')+'</div>';
+ $('detailBody').innerHTML='<div class="journey-next-summary" style="margin-bottom:14px"><div><small>Next stop · '+(t.estimated?'Schedule-based':'Position-based')+'</small><strong>'+esc(j.next.name)+'</strong></div><div class="journey-time"><strong>'+esc(detailTime(j.next.time))+'</strong><small>'+esc(j.next.source)+'</small></div></div><div class="journey-timeline">'+j.rows.map((r,i)=>'<div class="journey-stop'+(i===1?' journey-observation':'')+'"><div class="journey-dot" aria-hidden="true"></div><div class="journey-place"><small>'+esc(r.label)+'</small><strong>'+esc(r.name)+'</strong></div><div class="journey-time"><strong>'+esc(detailTime(r.time))+'</strong><small>'+esc(r.source)+'</small></div></div>').join('')+'</div>';
  $('details').showModal()
 }
 detail=detailLive;commute=commuteLive;if($('alternatives'))$('alternatives').onchange=commuteLive;if($('commuteStation'))$('commuteStation').onchange=commuteLive;
