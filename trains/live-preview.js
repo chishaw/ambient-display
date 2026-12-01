@@ -1,4 +1,4 @@
-/* Ravinia Railway v19.7. Live with official schedule fallback only. */
+/* Ravinia Railway v19.8. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -113,14 +113,17 @@ function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locat
 function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir)).filter(t=>t.stopsHere===true);return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
 function label(t){return t.stopsHere?'Stops here':'Passes through'}
 function countdown(t){if(t.time==null)return 'ETA unavailable';let n=Math.ceil((t.time-now())/60000);return n<=0?'Due now':n>=60?Math.floor(n/60)+'h '+(n%60)+'m':n+' min'}
+const ambientChoices=new Map();
 function ambientNextTrain(north,south){
+ ambientChoices.clear();
  function plaque(dir,items){
   const t=items.filter(t=>t.stopsHere===true&&Number.isFinite(t.time)).sort((a,b)=>a.time-b.time)[0],color=dir===-1?'north':'south',label=dir===-1?'← Northbound':'Southbound →';
   const minutes=t?Math.max(0,Math.ceil((t.time-now())/60000)):null;
   const timing=minutes==null?'—':minutes+' min';
   const source=t?(String(t.source).startsWith('Scheduled')?'Scheduled':String(t.source).toLowerCase().includes('estimate')?'Estimated':''):'';
   const qualifier=source;
-  return '<article class="ambient-plaque '+color+'" aria-label="'+esc(label+' next train '+timing+(qualifier?' '+qualifier:''))+'"><div class="plaque-label">'+esc(label)+'</div><div class="plaque-time">'+esc(timing)+'</div><div class="plaque-source">'+esc(qualifier)+'</div></article>';
+  if(t)ambientChoices.set(String(dir),t);
+  return '<button type="button" class="ambient-plaque '+color+'" data-ambient-direction="'+dir+'"'+(t?'':' disabled')+' aria-label="'+esc(label+' next train '+timing+(qualifier?' '+qualifier:'')+(t?' · Show train details':''))+'"><span class="plaque-label">'+esc(label)+'</span><span class="plaque-time">'+esc(timing)+'</span><span class="plaque-source">'+esc(qualifier)+'</span></button>';
  }
  return plaque(-1,north)+plaque(1,south);
 }
@@ -214,6 +217,7 @@ function detailTime(time){return time==null||!Number.isFinite(time)?'—':detail
 function detailStop(id){return id==='OTC'?'Ogilvie':schedule.stops[id]?.name||id}
 // Next served station inferred from position; skipped stops are excluded.
 function nextServedStop(t,u){
+ if(t.notStarted){const row=t.trip.stops[0],prediction=eventTime(u,row,t.k,'departure');return {sid:row[0],mile:geometry.stopMiles[row[0]],name:detailStop(row[0]),time:prediction??scheduled(row,t.k,'departure'),source:prediction!=null?'Predicted departure':'Scheduled departure'}}
  if(!Number.isFinite(t.mile)||![-1,1].includes(t.dir))return {name:'Unavailable',time:null,source:'Position unavailable'};
  const q=rowsWithMiles(t.trip).find(q=>(q.mile-t.mile)*t.dir>.025&&servesStation(q.row,u));
  if(!q)return {name:'No further stop',time:null,source:'At or near destination'};
@@ -247,13 +251,13 @@ function journeyDetails(t,s){
  const rows=t.trip.stops,first=rows[0],last=rows[rows.length-1],u=updateFor(t.tripId,t.k),target=locationTarget(s),at=now();
  const dep=scheduled(first,t.k,'departure'),dp=eventTime(u,first,t.k,'departure');
  const arr=scheduled(last,t.k,'arrival'),ap=arrTime(u,last,t.k);
- const pastStart=!t.estimated&&(t.mile-geometry.stopMiles[first[0]])*t.dir>.03;
+ const pastStart=!t.estimated&&Number.isFinite(t.mile)&&(t.mile-geometry.stopMiles[first[0]])*t.dir>.03;
  const departure={sid:first[0],mile:geometry.stopMiles[first[0]],label:pastStart?'Departed':'Departure',name:detailStop(first[0]),time:dp??dep,source:dp!=null?'Reported time':'Scheduled'};
  const destination={sid:last[0],mile:geometry.stopMiles[last[0]],label:'Expected arrival',name:detailStop(last[0]),time:ap?.time??arr,source:ap?'Predicted':'Scheduled'};
  if(skipped(u,last[0])){destination.time=null;destination.source='Stop skipped'}
  const observation={sid:target.sid,mile:target.mile,observation:true,label:'Observation point',name:s.name,time:null,source:'Not on this route'};
  if(tripSpan(t.trip,target.mile)){
-  const row=target.sid&&rows.find(r=>r[0]===target.sid),stopsHere=servesStation(row,u),past=(target.mile-t.mile)*t.dir<-.10;
+  const row=target.sid&&rows.find(r=>r[0]===target.sid),stopsHere=servesStation(row,u),past=Number.isFinite(t.mile)&&(target.mile-t.mile)*t.dir<-.10;
   observation.label=stopsHere?(past&&!t.estimated?'Arrival':'Expected arrival'):(past?'Estimated pass by':'Expected pass by');
   const predicted=stopsHere?arrTime(u,row,t.k):null;
   const estimate=!t.estimated&&!past?trainEstimate({...t,u},target):null;
@@ -262,16 +266,42 @@ function journeyDetails(t,s){
   observation.source=predicted?'Predicted':estimate?.time!=null&&!estimate.source.startsWith('Scheduled')?'Estimated':stopsHere?'Scheduled':'Schedule estimate';
   if(past&&!t.estimated&&predicted&&predicted.time>at){observation.time=sched;observation.source=stopsHere?'Scheduled':'Schedule estimate'}
  }
+ if(t.countdownArrival&&observation.source!=='Not on this route'){
+  observation.time=t.countdownArrival.time;
+  const source=String(t.countdownArrival.source);
+  observation.source=source.startsWith('Scheduled')?'Scheduled':source.toLowerCase().includes('estimate')?'Estimated':'Predicted';
+ }
  const next=nextServedStop(t,u);
  return {direction:t.dir===1?'Southbound':'Northbound',destination:destination.name,rows:orderedJourneyRows(departure,observation,destination,next,t.dir),nextUnavailable:!next.sid?next.source:null}
 }
 function detailLive(id){
- const t=trains.find(t=>t.id===id);if(!t)return;
+ const t=trains.find(t=>t.id===id);if(t)showJourney(t);
+}
+function showJourney(t){
  const j=journeyDetails(t,point());
- $('detailTitle').textContent='Train '+id+' · '+j.direction+' to '+j.destination;
+ $('detailTitle').textContent='Train '+t.id+' · '+j.direction+' to '+j.destination;
  $('detailBody').innerHTML='<div class="journey-timeline">'+j.rows.map(r=>'<div class="journey-stop'+(r.observation?' journey-observation':'')+(r.next?' journey-next':'')+'"><div class="journey-dot" aria-hidden="true"></div><div class="journey-place"><small>'+esc(r.label)+'</small><strong>'+esc(r.name)+'</strong></div><div class="journey-time"><strong>'+esc(detailTime(r.time))+'</strong><small>'+esc(r.source)+'</small></div></div>').join('')+'</div>'+(j.nextUnavailable?'<small class="muted">'+esc(j.nextUnavailable)+'</small>':'');
  $('details').showModal()
 }
+// Use the exact trip and service date represented by the plaque, not just the train number.
+function plaqueJourney(candidate){
+ if(!candidate||!schedule||!geometry)return null;
+ const trip=schedule.trips[candidate.tripId],k=candidate.k,u=updateFor(candidate.tripId,k);
+ if(!trip||!validDate(k)||cancelled(u))return null;
+ const matches=t=>t.tripId===candidate.tripId&&t.k===k;
+ const current=trains.find(matches)||active.find(matches)||scheduledMarkers(now()).find(matches);
+ if(current)return {...current,countdownArrival:candidate};
+ const first=trip.stops[0],departure=eventTime(u,first,k,'departure')??scheduled(first,k,'departure');
+ // A future train has not yet started according to the available timetable/prediction.
+ // Do not assign a made-up in-progress position when neither GPS nor schedule supports one.
+ const notStarted=Number.isFinite(departure)&&now()<departure;
+ return {id:candidate.id,tripId:candidate.tripId,k,trip,dir:candidate.dir,mile:notStarted?geometry.stopMiles[first[0]]:null,estimated:true,notStarted,countdownArrival:candidate};
+}
+$('cards').addEventListener('click',e=>{
+ const b=e.target.closest('[data-ambient-direction]');
+ if(!b||b.disabled||p.mode!=='adult'||p.ambient!==true)return;
+ const t=plaqueJourney(ambientChoices.get(b.dataset.ambientDirection));if(t)showJourney(t);
+});
 detail=detailLive;commute=commuteLive;if($('alternatives'))$('alternatives').onchange=commuteLive;if($('commuteStation'))$('commuteStation').onchange=commuteLive;
 render=function(){
  applyAppearance();let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
@@ -284,7 +314,9 @@ render=function(){
  if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML=p.mode==='adult'&&p.ambient===true?ambientNextTrain([],[]):'<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}return}
  active=buildActive();trains=pos?active:scheduledMarkers(now());
  if(p.mode==='commute'){commuteLive();return}
- svg();const north=approaching(s,-1),south=approaching(s,1);$('cards').innerHTML=p.mode==='adult'&&p.ambient===true?ambientNextTrain(north,south):arrivalCard(s,-1,north)+arrivalCard(s,1,south);
+ svg();const north=approaching(s,-1),south=approaching(s,1);
+ const markup=p.mode==='adult'&&p.ambient===true?ambientNextTrain(north,south):arrivalCard(s,-1,north)+arrivalCard(s,1,south);
+ if($('cards').innerHTML!==markup)$('cards').innerHTML=markup;
 };
 const requestedMode=new URLSearchParams(location.search).get('mode');mode(requestedMode||p.mode);
 loadSchedule();loadLive();setInterval(loadLive,30000);setInterval(loadSchedule,30*60000);function resumeLive(){if(now()-lastPoll>30000||lastPollError)loadLive();if(!schedule||scheduleError)loadSchedule()}
