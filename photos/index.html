@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2EBDD"><meta name="referrer" content="no-referrer"><title>Personal Photo Gallery · Ambient</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#F2EBDD;color:#38332D;font-family:Georgia,serif}#stage{position:fixed;inset:0;display:grid;place-items:center;touch-action:manipulation}#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .7s ease;pointer-events:none}#stage img.active{opacity:1}#status{z-index:1;text-align:center;padding:24px;line-height:1.5}#panel{position:fixed;z-index:3;bottom:12px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:#F2EBDD;padding:12px 14px;border:1px solid #cfc4af;border-radius:8px;box-shadow:0 4px 24px #0003;max-height:85vh;overflow:auto}#panel[hidden],#explore[hidden],#status[hidden]{display:none}button,input,select{font:16px Arial,sans-serif;padding:10px;border:1px solid #96632F;border-radius:5px;background:#fff8;color:#38332D}button{cursor:pointer}label{display:block;margin:8px 0}input[type=password]{width:min(100%,540px)}.controls{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;align-items:center}#panel .controls label{margin:0;display:inline-flex;align-items:center;gap:6px}#panel button,#panel select{font-size:14px;padding:8px 10px}#panel button:disabled{opacity:.4;cursor:default}#panel summary{font-size:13px;color:#795328;cursor:pointer}#message:empty{display:none}#message:not(:empty){margin-bottom:8px}h1{font-weight:400;margin:0 0 8px}#message{font:14px Arial,sans-serif;color:#795328;line-height:1.5}#explore{position:fixed;inset:0;z-index:4;background:#171717}#scroller{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#detail{display:block;object-fit:contain;width:100%;height:100%;transform-origin:center;pointer-events:none;-webkit-user-drag:none}#tools{position:absolute;top:10px;right:10px;display:flex;gap:5px;background:#F2EBDD;padding:5px;border-radius:5px}a{color:#96632F}@media(prefers-reduced-motion:reduce){#stage img{transition:none}}
+*{box-sizing:border-box}body{margin:0;background:#F2EBDD;color:#38332D;font-family:Georgia,serif}#stage{position:fixed;inset:0;display:grid;place-items:center;touch-action:manipulation}#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .7s ease;pointer-events:none}#stage img.active{opacity:1}#clip{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#F2EBDD;pointer-events:none;opacity:0;transition:opacity .25s ease}#clip.active{opacity:1}#videoSettings{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 8px;font:14px Arial,sans-serif}#videoSettings label{display:inline-flex;align-items:center;gap:5px;margin:0}#status{z-index:1;text-align:center;padding:24px;line-height:1.5}#panel{position:fixed;z-index:3;bottom:12px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:#F2EBDD;padding:12px 14px;border:1px solid #cfc4af;border-radius:8px;box-shadow:0 4px 24px #0003;max-height:85vh;overflow:auto}#panel[hidden],#explore[hidden],#status[hidden]{display:none}button,input,select{font:16px Arial,sans-serif;padding:10px;border:1px solid #96632F;border-radius:5px;background:#fff8;color:#38332D}button{cursor:pointer}label{display:block;margin:8px 0}input[type=password]{width:min(100%,540px)}.controls{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;align-items:center}#panel .controls label{margin:0;display:inline-flex;align-items:center;gap:6px}#panel button,#panel select{font-size:14px;padding:8px 10px}#panel button:disabled{opacity:.4;cursor:default}#panel summary{font-size:13px;color:#795328;cursor:pointer}#message:empty{display:none}#message:not(:empty){margin-bottom:8px}h1{font-weight:400;margin:0 0 8px}#message{font:14px Arial,sans-serif;color:#795328;line-height:1.5}#explore{position:fixed;inset:0;z-index:4;background:#171717}#scroller{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}#detail{display:block;object-fit:contain;width:100%;height:100%;transform-origin:center;pointer-events:none;-webkit-user-drag:none}#tools{position:absolute;top:10px;right:10px;display:flex;gap:5px;background:#F2EBDD;padding:5px;border-radius:5px}a{color:#96632F}@media(prefers-reduced-motion:reduce){#stage img{transition:none}}
 </style></head><body>
-<main id="stage" aria-label="Photo slideshow"><img alt="" referrerpolicy="no-referrer"><img alt="" referrerpolicy="no-referrer"><div id="status" role="status">Personal Photo Gallery</div></main>
+<main id="stage" aria-label="Photo slideshow"><img alt="" referrerpolicy="no-referrer"><img alt="" referrerpolicy="no-referrer"><video id="clip" muted playsinline preload="none" disablepictureinpicture></video><div id="status" role="status">Personal Photo Gallery</div></main>
 <section id="panel" hidden aria-label="Slideshow controls"><div id="message" role="status"></div><div class="controls"><button id="prev" disabled>Previous photo</button><button id="next">Next photo</button><button id="pause">Pause</button><button id="zoom">Explore image</button><button id="refresh">Refresh album</button><label>Interval <select id="interval"><option value="15">15 sec</option><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></label><button id="close">Close</button></div>
-<details id="setup"><summary>Connection settings</summary><label>Private access token<br><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button id="save">Save and connect</button> <button id="forget">Forget connection</button><p>Stored only in this browser. Use a trusted device.</p></details></section>
+<div id="videoSettings"><label><input id="playVideos" type="checkbox" checked> Play videos</label><label><input id="videoSound" type="checkbox"> Video sound</label></div><details id="setup"><summary>Connection settings</summary><label>Private access token<br><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button id="save">Save and connect</button> <button id="forget">Forget connection</button><p>Stored only in this browser. Use a trusted device.</p></details></section>
 <section id="explore" hidden><div id="scroller"><img id="detail" alt="Personal photograph" referrerpolicy="no-referrer"></div><div id="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="closeExplore">Close</button></div></section>
 <script>
 'use strict';
@@ -22,31 +22,79 @@ function updatePrevious(){$('prev').disabled=busy||historyTarget(-1)<0}
 function stored(k){try{return localStorage.getItem(k)||''}catch{return ''}}
 function store(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
 token=stored(key);
+const clip=$('clip'),videoKey='ambient.personal.videos.v2',soundKey='ambient.personal.sound.v2';
+let playVideos=stored(videoKey)!=='off',videoSound=stored(soundKey)==='on';
+let videoSession=0,videoActive=false,videoPlaying=false,watchdog=null,lastProgress=0,lastMediaTime=0,playPending=false;
+$('playVideos').checked=playVideos;$('videoSound').checked=videoSound;$('videoSound').disabled=!playVideos;
+function videoUrl(p){const base=p&&typeof p.url==='string'?p.url.replace(/=w1920-h1200$/,'=dv'):'';return p&&p.isVideo===true&&p.videoUrl===base?base:null}
+function canRun(){return !busy&&!paused&&!document.hidden&&$('panel').hidden&&$('explore').hidden}
+function releaseVideo(){
+  videoSession++;videoActive=false;videoPlaying=false;playPending=false;clearInterval(watchdog);watchdog=null;
+  clip.onplaying=clip.onended=clip.onerror=clip.ontimeupdate=null;
+  clip.pause();clip.classList.remove('active');clip.removeAttribute('src');clip.load();
+}
+function suspendVideo(){clearInterval(watchdog);watchdog=null;if(videoActive)clip.pause()}
+function videoFallback(id){if(id!==videoSession||!videoActive)return;releaseVideo();schedule()}
+function finishVideo(id){if(id!==videoSession||!videoActive)return;releaseVideo();if(canRun())next();else schedule()}
+function prepareVideo(p){
+  const url=videoUrl(p);
+  if(!playVideos||!url)return;
+  const id=++videoSession;videoActive=true;videoPlaying=false;
+  clip.defaultMuted=!videoSound;clip.muted=!videoSound;
+  clip.onplaying=()=>{if(id!==videoSession)return;if(!canRun()){clip.pause();return}videoPlaying=true;clip.classList.add('active')};
+  clip.onended=()=>finishVideo(id);
+  clip.onerror=()=>videoFallback(id);
+  clip.ontimeupdate=()=>{if(id===videoSession&&videoActive&&clip.currentTime>=60)finishVideo(id)};
+  clip.src=url;
+}
+function runVideo(){
+  if(!videoActive||!canRun())return;
+  const id=videoSession;
+  if(!watchdog){lastProgress=Date.now();lastMediaTime=clip.currentTime||0;watchdog=setInterval(()=>{
+    if(id!==videoSession||!videoActive||!canRun())return;
+    const t=clip.currentTime||0;
+    if(t>=60||clip.ended){finishVideo(id);return}
+    if(Math.abs(t-lastMediaTime)>.05){lastMediaTime=t;lastProgress=Date.now()}
+    else if(Date.now()-lastProgress>15000)videoFallback(id);
+  },1000)}
+  if(!clip.paused||playPending)return;
+  playPending=true;
+  Promise.resolve().then(()=>{if(id!==videoSession||!canRun())return;return clip.play()}).catch(()=>{
+    if(id!==videoSession||!canRun())return;
+    if(!clip.muted){clip.muted=true;return clip.play().catch(()=>{if(canRun())videoFallback(id)})}
+    videoFallback(id);
+  }).finally(()=>{if(id===videoSession){playPending=false;if(!canRun())clip.pause();else if(videoActive&&clip.paused)runVideo()}});
+}
+$('playVideos').onchange=()=>{playVideos=$('playVideos').checked;store(videoKey,playVideos?'on':'off');$('videoSound').disabled=!playVideos;if(!playVideos&&videoActive)releaseVideo();else if(playVideos&&!videoActive&&current)prepareVideo(current);schedule()};
+$('videoSound').onchange=()=>{videoSound=$('videoSound').checked;store(soundKey,videoSound?'on':'off');clip.defaultMuted=!videoSound;clip.muted=!videoSound};
+document.addEventListener('visibilitychange',schedule);
+window.addEventListener('pagehide',suspendVideo);
+window.addEventListener('pageshow',schedule);
 const options=[15,30,45,60,120,300];let seconds=Number(new URLSearchParams(location.search).get('interval')||stored(delayKey)||45);if(!options.includes(seconds))seconds=45;$('interval').value=String(seconds);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function refill(){queue=shuffle(photos.slice());if(queue.length>1&&current&&queue[0].url===current.url)queue.push(queue.shift())}
-function schedule(){clearTimeout(timer);if(!paused&&$('panel').hidden&&$('explore').hidden&&photos.length)timer=setTimeout(next,seconds*1000)}
+function schedule(){clearTimeout(timer);if(!canRun()){suspendVideo();return}if(videoActive){runVideo();return}if(photos.length)timer=setTimeout(next,seconds*1000)}
 function prime(){const forward=historyTarget(1);if(forward<0&&!queue.length)refill();const p=forward>=0?viewed[forward]:queue[0];if(!p||p.url===preloadUrl)return;preload=new Image();preload.referrerPolicy='no-referrer';preloadUrl=p.url;preload.src=p.url}
 function load(img,url){return new Promise((resolve,reject)=>{let t;const finish=ok=>{clearTimeout(t);img.onload=img.onerror=null;ok?resolve():reject(Error('Image unavailable'))};img.onload=()=>finish(true);img.onerror=()=>finish(false);t=setTimeout(()=>finish(false),12000);img.src=url})}
 async function showPhoto(p){
   const back=1-front;
   await load(layers[back],p.url);
-  layers[back].classList.add('active');layers[front].classList.remove('active');
-  front=back;current=p;$('status').hidden=true;
+  releaseVideo();layers[back].classList.add('active');layers[front].classList.remove('active');
+  front=back;current=p;$('status').hidden=true;prepareVideo(p);
 }
 async function navigate(direction){
   if(busy||!photos.length){schedule();return}
   if(direction<0&&historyTarget(-1)<0)return;
-  clearTimeout(timer);busy=true;updatePrevious();
+  clearTimeout(timer);busy=true;suspendVideo();updatePrevious();
   try{
     let i=historyTarget(direction);
     while(i>=0&&i<viewed.length){
       if(inAlbum(viewed[i])){
-        try{await showPhoto(viewed[i]);historyIndex=i;prime();return}catch{}
+        try{await showPhoto(photos.find(p=>p.url===viewed[i].url));historyIndex=i;prime();return}catch{}
       }
       i+=direction;
     }
-    if(direction<0){$('message').textContent='Previous photographs are unavailable.';return}
+    if(direction<0){$('message').textContent='Previous items are unavailable.';return}
     for(let attempt=0;attempt<Math.min(photos.length,5);attempt++){
       if(!queue.length)refill();
       const p=queue.shift();
@@ -66,7 +114,7 @@ async function navigate(direction){
 }
 function next(){return navigate(1)}
 function previous(){return navigate(-1)}
-function openPanel(){clearTimeout(timer);$('panel').hidden=false}
+function openPanel(){$('panel').hidden=false;schedule()}
 function closePanel(){$('panel').hidden=true;schedule()}
 function retryAfter(ms){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>sync(false),ms)}
 async function sync(connecting=false){if(syncing||!token)return;syncing=true;const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),25000);try{const res=await fetch(endpoint,{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal});if(!res.ok)throw Error(res.status===401?'Access token rejected': 'Connection returned '+res.status);const data=await res.json();const list=[...new Map((Array.isArray(data.photos)?data.photos:[]).filter(p=>p&&typeof p.url==='string'&&/^https:\/\/lh3\.googleusercontent\.com\/pw\/[A-Za-z0-9_-]+=w1920-h1200$/.test(p.url)).map(p=>[p.url,p])).values()];if(!list.length)throw Error('No photos found');photos=list;refill();updatePrevious();$('message').textContent='';if(connecting){const saved=store(key,token);$('token').value='';$('setup').open=false;if(saved)closePanel();else $('message').textContent='Browser storage unavailable; token must be re-entered after restart.'}if(!current||!photos.some(p=>p.url===current.url)){await next()}else{prime();schedule()}retryAfter(3600000)}catch(err){$('message').textContent='Album refresh failed: '+err.message;if(!current){$('status').textContent='Album unavailable — check connection settings';$('setup').open=true;openPanel()}retryAfter(300000)}finally{clearTimeout(timeout);syncing=false}}
@@ -146,7 +194,7 @@ viewer.addEventListener('touchend',e=>beginGesture(e.touches));
 viewer.addEventListener('touchcancel',e=>beginGesture(e.touches));
 detail.addEventListener('load',renderZoom);
 window.addEventListener('resize',()=>{if(!$('explore').hidden){gesture=null;renderZoom()}});
-$('zoom').onclick=()=>{if(!current)return;clearTimeout(timer);gesture=null;panX=panY=0;$('explore').hidden=false;setZoom(1);$('detail').onerror=()=>{$('detail').onerror=null;$('detail').src=current.url};$('detail').src=current.url.replace('=w1920-h1200','=w3200-h2400');$('panel').hidden=true;$('explore').hidden=false;renderZoom()};
+$('zoom').onclick=()=>{if(!current)return;clearTimeout(timer);suspendVideo();gesture=null;panX=panY=0;$('explore').hidden=false;setZoom(1);$('detail').onerror=()=>{$('detail').onerror=null;$('detail').src=current.url};$('detail').src=current.url.replace('=w1920-h1200','=w3200-h2400');$('panel').hidden=true;$('explore').hidden=false;renderZoom()};
 $('plus').onclick=()=>setZoom(zoomLevel+.5);$('minus').onclick=()=>setZoom(zoomLevel-.5);$('closeExplore').onclick=()=>{gesture=null;$('explore').hidden=true;$('detail').removeAttribute('src');openPanel()};
 $('save').onclick=()=>{if(syncing||busy){$('message').textContent='A request is in progress; try again shortly.';return}const v=$('token').value.trim();if(v.length<24){$('message').textContent='Enter your Cloudflare access token (at least 24 characters).';return}token=v;$('message').textContent='Connecting to your album…';sync(true)};
 $('forget').onclick=()=>{try{localStorage.removeItem(key)}catch{}location.reload()};
