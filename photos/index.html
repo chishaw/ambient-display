@@ -210,22 +210,49 @@ function decodeSample(src,signal,direct=false){
     timer=setTimeout(()=>finish(Error('Sample decode timed out')),5000);img.src=src;
   });
 }
+const sampleTypes=['image/jpeg','image/png','image/webp','image/avif','image/gif'];
+function sampleFailure(message){const err=new Error(message);err.sampleDiagnostic=true;return err}
+function workerSampleError(status,data){
+  if(status===401||status===403)return 'Worker authentication failed ('+status+')';
+  if(status===404||status===405)return 'Worker sample route missing — deploy V2.7';
+  if(status===503)return 'Worker is not configured (503)';
+  const messages={'google-http':'Google image server HTTP','google-not-image':'Google returned a non-image response','google-timeout':'Google image request timed out','google-fetch-failed':'Worker could not reach Google image server','redirect-blocked':'Google redirect outside allowed image hosts','redirect-limit':'Google redirect limit exceeded','sample-size':'Thumbnail too large','sample-empty':'Empty thumbnail','invalid-photo-url':'Invalid photo URL','invalid-request':'Invalid thumbnail request'};
+  if(data&&Object.prototype.hasOwnProperty.call(messages,data.error)){
+    const n=data.upstreamStatus;return messages[data.error]+(Number.isInteger(n)&&n>=100&&n<=599?' '+n:'');
+  }
+  return 'Worker HTTP '+status+(status===502?' — deploy V2.7 for Google diagnostics':'');
+}
 async function getSample(p,signal){
-  const base=sampleBase(p);
+  let base;try{base=sampleBase(p)}catch{throw sampleFailure('Invalid photo URL')}
+  let failure='Worker sample route missing — deploy V2.7';
   if(!sampleRouteUnavailable){
     try{
-      const res=await fetch(endpoint.replace(/\/album$/,'/sample'),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({base}),cache:'no-store',signal});
-      if(res.status===404||res.status===405){sampleRouteUnavailable=true;throw Error('Worker upgrade required')}
-      if(!res.ok)throw Error('Sample request failed ('+res.status+')');
-      const type=res.headers.get('Content-Type')||'';
-      if(!/^image\/(jpeg|png|webp)(;|$)/i.test(type))throw Error('Invalid sample type');
-      const blob=await res.blob();
-      if(!blob.size||blob.size>128*1024)throw Error('Invalid sample size');
-      const objectUrl=URL.createObjectURL(blob);
-      try{return {pixels:await decodeSample(objectUrl,signal),source:'Worker'}}finally{URL.revokeObjectURL(objectUrl)}
-    }catch(err){if(signal.aborted)throw err}
+      const res=await fetch(endpoint.replace(/\/album$/,'/sample'),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({base,format:'base64'}),cache:'no-store',signal});
+      if(!res.ok){
+        if(res.status===404||res.status===405)sampleRouteUnavailable=true;
+        let data=null;try{data=await res.json()}catch{}
+        throw sampleFailure(workerSampleError(res.status,data));
+      }
+      const type=(res.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase();
+      let src;
+      if(type==='application/json'){
+        let data;try{data=await res.json()}catch{throw sampleFailure('Invalid Worker JSON response')}
+        if(data?.sampleVersion!==2||!sampleTypes.includes(data.type)||typeof data.data!=='string'||!data.data.length||data.data.length>174764||!/^[A-Za-z0-9+/]+={0,2}$/.test(data.data))throw sampleFailure('Invalid Worker thumbnail payload');
+        src='data:'+data.type+';base64,'+data.data;
+      }else if(sampleTypes.includes(type)){
+        const bytes=new Uint8Array(await res.arrayBuffer());
+        if(!bytes.length||bytes.length>128*1024)throw sampleFailure('Invalid Worker thumbnail size');
+        let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+        src='data:'+type+';base64,'+btoa(binary);
+      }else throw sampleFailure('Worker did not return an image or thumbnail JSON');
+      try{return {pixels:await decodeSample(src,signal),source:'Worker'}}catch{throw sampleFailure('Worker thumbnail received; browser image decoding or pixel analysis failed')}
+    }catch(err){
+      failure=err.sampleDiagnostic?err.message:signal.aborted?'Worker request timed out':'Worker network or CORS request failed';
+      if(signal.aborted)throw sampleFailure(failure);
+    }
   }
-  return {pixels:await decodeSample(base+'=w64-h64',signal,true),source:'direct'};
+  try{return {pixels:await decodeSample(base+'=w64-h64',signal,true),source:'direct'}}
+  catch{throw sampleFailure(failure)}
 }
 function clearBlurLayer(index){
   const job=blurJobs[index];if(job){job.cancel();blurJobs[index]=null}
@@ -315,7 +342,8 @@ function applyAppearance(preserveBlur=false){
       hint.textContent='Adaptive color '+color.toUpperCase()+' · '+source+(colors.length<items.length?' · partial pair':'')+'. Videos always use black.';
     }else{
       paintFrame(frameColors.charcoal);
-      hint.textContent=sampleRouteUnavailable?'Adaptive color unavailable — deploy Worker V2.6. Using charcoal.':'Adaptive color sample failed; using charcoal.';
+      const failure=results.find(x=>x.status==='rejected')?.reason;
+      hint.textContent='Adaptive: '+(failure?.sampleDiagnostic?failure.message:'Sample unavailable')+'. Using charcoal.';
     }
   }).finally(()=>{clearTimeout(timer);if(sampleController===controller)sampleController=null});
 }
