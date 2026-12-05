@@ -61,12 +61,19 @@
 #photoBorder2{position:absolute;z-index:1;pointer-events:none;box-sizing:border-box;border:3px solid transparent}
 #photoBorder2[hidden],#exploreLeft[hidden],#exploreRight[hidden]{display:none}
 #tools button[aria-pressed=true]{background:#96632F;color:white}
+#stage{overflow:hidden;--photo-transition:700ms}
+#stage img{transition:opacity var(--photo-transition) ease}
+#stage.transitioning img{transition:none}
+#stage.transitioning #photoBorder,#stage.transitioning #photoBorder2{visibility:hidden}
+#transitionCurtain{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2}
+#transitionCurtain[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#stage img{transition:none!important}}
 </style></head><body>
-<main id="stage" aria-label="Photo slideshow"><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><video id="clip" muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video><div id="photoBorder" hidden aria-hidden="true"></div><div id="photoBorder2" hidden aria-hidden="true"></div><div id="status" role="status">Personal Photo Gallery</div></main>
+<main id="stage" aria-label="Photo slideshow"><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><video id="clip" muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video><div id="photoBorder" hidden aria-hidden="true"></div><div id="photoBorder2" hidden aria-hidden="true"></div><div id="transitionCurtain" hidden aria-hidden="true"></div><div id="status" role="status">Personal Photo Gallery</div></main>
 <section id="panel" hidden aria-label="Slideshow controls"><div id="message" role="status"></div>
 <div class="controls transport"><button id="prev" disabled aria-label="Previous photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Previous</span></button><button id="pause" class="primary" aria-label="Pause slideshow"><span id="pauseIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg></span><span id="pauseLabel">Pause</span></button><button id="next" aria-label="Next photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><span>Next</span></button><button id="zoom" aria-label="Explore image"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5m-2.5-2.5v5"/></svg><span>Explore</span></button></div>
 <div class="controls secondary"><label class="interval-control"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Interval</span> <select id="interval" aria-label="Slideshow interval"><option value="15">15 sec</option><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></label><button id="refresh" aria-label="Refresh album"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.8 7.1M20 4v6h-6"/></svg><span>Refresh</span></button><button id="close" aria-label="Close menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-<div id="videoSettings"><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Play videos</span><input id="playVideos" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3m13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span>Video sound</span><input id="videoSound" type="checkbox"><span class="switch" aria-hidden="true"></span></label></div><section id="albumSettings" aria-label="Photo albums"><div class="album-title">Photo albums</div><div id="albumChoices"><label><input type="checkbox" id="album-main" checked><span id="albumName-main">Main album</span></label><label><input type="checkbox" id="album-second" disabled><span id="albumName-second">Album 2</span></label><label><input type="checkbox" id="album-third" disabled><span id="albumName-third">Album 3</span></label></div><div class="album-actions"><button id="albumAll" disabled>Select all</button><button id="albumMain" disabled>Main only</button><button id="albumApply" disabled>Apply</button></div><div id="albumNotice" role="status"></div></section><div id="radioSettings"><div class="radio-row"><span class="radio-heading">♫ Background music</span><button id="radioToggle" aria-pressed="false">Play</button></div><div class="radio-row"><select id="radioCategory" aria-label="Music category"><option value="piano">Classical piano</option><option value="classical">Classical music</option><option value="jazz">Jazz</option><option value="guitar">Classical guitar</option><option value="relax">Relaxing classical</option><option value="ambient">Ambient & electronic</option><option value="bossa">Bossa nova</option><option value="jewish">Israeli &amp; Jewish music</option><option value="world">World music</option><option value="nature">Nature sounds</option></select></div><div class="radio-row"><span>Volume</span><input id="radioVolume" aria-label="Music volume" type="range" min="0" max="100" step="5" value="25"><span id="radioVolumeLabel">25%</span></div><div id="radioStatus" role="status"></div></div><details id="appearance"><summary>Appearance</summary><div class="appearance-options"><label>Frame color<select id="frameColor"><option value="charcoal">Charcoal</option><option value="black">Black</option><option value="parchment">Parchment</option><option value="slate">Muted slate blue</option><option value="forest">Muted forest green</option><option value="adaptive">Adaptive</option></select></label><label>Thin border<select id="thinBorder"><option value="off">Off</option><option value="white">White</option><option value="charcoal">Charcoal</option><option value="auto">Auto</option></select></label><label>Portrait layout<select id="portraitLayout"><option value="pair">Side by side</option><option value="single">Single photo</option></select></label><label>Photo motion<select id="photoMotion"><option value="gentle">Ken Burns — gentle</option><option value="off">Off</option></select></label></div><p id="appearanceHint">Videos always use black.</p></details><details id="setup"><summary>Connection settings</summary><p id="albumDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Album not yet loaded.</p><p id="videoDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Video playback: not attempted yet.</p><button id="testVideo" disabled>Test automatic video</button><label>Private access token<br><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button id="save">Save and connect</button> <button id="forget">Forget connection</button><p>Stored only in this browser. Use a trusted device.</p></details></section>
+<div id="videoSettings"><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Play videos</span><input id="playVideos" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3m13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span>Video sound</span><input id="videoSound" type="checkbox"><span class="switch" aria-hidden="true"></span></label></div><section id="albumSettings" aria-label="Photo albums"><div class="album-title">Photo albums</div><div id="albumChoices"><label><input type="checkbox" id="album-main" checked><span id="albumName-main">Main album</span></label><label><input type="checkbox" id="album-second" disabled><span id="albumName-second">Album 2</span></label><label><input type="checkbox" id="album-third" disabled><span id="albumName-third">Album 3</span></label></div><div class="album-actions"><button id="albumAll" disabled>Select all</button><button id="albumMain" disabled>Main only</button><button id="albumApply" disabled>Apply</button></div><div id="albumNotice" role="status"></div></section><div id="radioSettings"><div class="radio-row"><span class="radio-heading">♫ Background music</span><button id="radioToggle" aria-pressed="false">Play</button></div><div class="radio-row"><select id="radioCategory" aria-label="Music category"><option value="piano">Classical piano</option><option value="classical">Classical music</option><option value="jazz">Jazz</option><option value="guitar">Classical guitar</option><option value="relax">Relaxing classical</option><option value="ambient">Ambient & electronic</option><option value="bossa">Bossa nova</option><option value="jewish">Israeli &amp; Jewish music</option><option value="world">World music</option><option value="nature">Nature sounds</option></select></div><div class="radio-row"><span>Volume</span><input id="radioVolume" aria-label="Music volume" type="range" min="0" max="100" step="5" value="25"><span id="radioVolumeLabel">25%</span></div><div id="radioStatus" role="status"></div></div><details id="appearance"><summary>Appearance</summary><div class="appearance-options"><label>Frame color<select id="frameColor"><option value="charcoal">Charcoal</option><option value="black">Black</option><option value="parchment">Parchment</option><option value="slate">Muted slate blue</option><option value="forest">Muted forest green</option><option value="adaptive">Adaptive</option></select></label><label>Thin border<select id="thinBorder"><option value="off">Off</option><option value="white">White</option><option value="charcoal">Charcoal</option><option value="auto">Auto</option></select></label><label>Portrait layout<select id="portraitLayout"><option value="pair">Side by side</option><option value="single">Single photo</option></select></label><label>Photo motion<select id="photoMotion"><option value="off">Off</option><option value="gentle">Ken Burns</option><option value="in">Zoom in</option><option value="out">Zoom out</option><option value="horizontal">Horizontal pan</option><option value="vertical">Vertical pan</option><option value="floating">Floating</option><option value="breathing">Breathing</option><option value="random">Random motion</option><option value="intelligent">Intelligent motion</option></select></label><label>Motion intensity<select id="motionIntensity"><option value="gentle">Gentle</option><option value="moderate">Moderate</option><option value="cinematic">Cinematic</option></select></label><label>Photo transition<select id="photoTransition"><option value="crossfade">Crossfade</option><option value="black">Fade through black</option><option value="slide">Gallery slide</option><option value="reveal">Soft reveal</option><option value="focus">Focus transition</option><option value="push">Push and pull</option><option value="instant">Instant</option><option value="random">Random</option></select></label><label>Transition duration<select id="transitionDuration"><option value="0.5">0.5 seconds</option><option value="1">1 second</option><option value="1.5">1.5 seconds</option><option value="2">2 seconds</option><option value="3">3 seconds</option></select></label></div><p id="appearanceHint">Videos always use black.</p></details><details id="setup"><summary>Connection settings</summary><p id="albumDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Album not yet loaded.</p><p id="videoDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Video playback: not attempted yet.</p><button id="testVideo" disabled>Test automatic video</button><label>Private access token<br><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button id="save">Save and connect</button> <button id="forget">Forget connection</button><p>Stored only in this browser. Use a trusted device.</p></details></section>
 <section id="explore" hidden><div id="scroller"><img id="detail" alt="Personal photograph" referrerpolicy="no-referrer"></div><div id="tools"><button id="exploreLeft" hidden aria-pressed="true">Left</button><button id="exploreRight" hidden aria-pressed="false">Right</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="closeExplore">Close</button></div></section>
 <script type="application/json" id="radioCatalog">{"piano":{"label":"Classical piano","stations":[["YourClassical Peaceful Piano","https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3"],["YourClassical Peaceful Piano","https://peacefulpiano.stream.publicradio.org/peacefulpiano.aac"]]},"classical":{"label":"Classical music","stations":[["YourClassical Essentials","https://favorites.stream.publicradio.org/favorites.mp3"],["YourClassical Chamber Music","https://chambermusic.stream.publicradio.org/chambermusic.mp3"],["YourClassical Radio","https://ycradio.stream.publicradio.org/ycradio.mp3"]]},"jazz":{"label":"Jazz","stations":[["Jazz24","https://knkx-live-a.edge.audiocdn.com/6285_128k"]]},"guitar":{"label":"Classical guitar","stations":[["YourClassical Guitar","https://favorites.stream.publicradio.org/guitar.mp3"],["YourClassical Guitar","https://favorites.stream.publicradio.org/guitar.aac"]]},"relax":{"label":"Relaxing classical","stations":[["YourClassical Relax","https://relax.stream.publicradio.org/relax.mp3"],["YourClassical Relax","https://relax.stream.publicradio.org/relax.aac"]]},"ambient":{"label":"Ambient & electronic","stations":[["9128.live","https://streams.radio.co/s0aa1e6f4a/listen"]]},"bossa":{"label":"Bossa nova","stations":[["1.FM Bossa Nova Hits","https://strm112.1.fm/bossanova_mobile_mp3"]]},"jewish":{"label":"Israeli & Jewish music","stations":[["JewishMusic Stream","https://stream.jewishmusicstream.com:8000/stream"],["Kol Chai Music","https://media2.93fm.co.il/livemusic"]]},"world":{"label":"World music","stations":[["Radio Paradise Global Mix","https://stream.radioparadise.com/global-128"],["Radio Paradise Global Mix","https://stream.radioparadise.com/global-flac"]]},"nature":{"label":"Nature sounds","stations":[["myNoise Pure Nature","https://purenature-mynoise.radioca.st/stream"]]}}</script>
 <script>
@@ -88,8 +95,13 @@ function updatePrevious(){$('prev').disabled=busy||historyTarget(-1)<0;$('testVi
 function stored(k){try{return localStorage.getItem(k)||''}catch{return ''}}
 function store(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
 token=stored(key);
-const motionKey='ambient.personal.motion.v1';
-let motionEnabled=stored(motionKey)!=='off',motion=null,motionBorder=null,motionSerial=0;
+const motionKey='ambient.personal.motion.v1',intensityKey='ambient.personal.motionIntensity.v1',transitionKey='ambient.personal.transition.v1',transitionDurationKey='ambient.personal.transitionDuration.v1';
+const motionModes=['off','gentle','in','out','horizontal','vertical','floating','breathing','random','intelligent'];
+const transitionModes=['crossfade','black','slide','reveal','focus','push','instant','random'];
+function readChoice(key,choices,fallback){const v=stored(key);return choices.includes(v)?v:fallback}
+let motionMode=readChoice(motionKey,motionModes,'intelligent'),motionIntensity=readChoice(intensityKey,['gentle','moderate','cinematic'],'gentle'),
+transitionMode=readChoice(transitionKey,transitionModes,'crossfade'),transitionSeconds=Number(readChoice(transitionDurationKey,['0.5','1','1.5','2','3'],'1'));
+let motion=null,motionBorder=null,motionSerial=0,slideTransition=null,transitionSerial=0;
 const motionLayers=new Map();
 const pairKey='ambient.personal.portraitPair.v1';
 let pairEnabled=stored(pairKey)!=='single';
@@ -178,14 +190,37 @@ $('thinBorder').onchange=()=>{borderChoice=$('thinBorder').value;store(borderKey
 window.addEventListener('resize',updateBorder);
 clip.addEventListener('loadedmetadata',updateBorder);
 applyAppearance();
-function motionAllowed(p,partner,enabled,reduced,wide){
-  return !!p&&p.isVideo===false&&!partner&&enabled&&!reduced&&wide;
+function reducedMotion(){return typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+function motionAllowed(p,partner,mode,reduced,wide){
+  return !!p&&p.isVideo===false&&!partner&&mode!=='off'&&!reduced&&wide;
 }
-function motionFrames(w,h,serial){
-  // A restrained 5% zoom, with a tiny pan that alternates direction.
-  const dx=Math.round(w*.009)*(serial%2?1:-1),dy=Math.round(h*.006)*(serial%3?1:-1);
-  const start='translate(0px,0px) scale(1)',end='translate('+dx+'px,'+dy+'px) scale(1.05)';
-  return serial%4===0?[{transform:end},{transform:start}]:[{transform:start},{transform:end}];
+function chooseMotion(mode,ratio,serial){
+  if(mode==='intelligent'){
+    if(ratio>=1.85)return 'horizontal';
+    if(ratio<.9)return 'vertical';
+    return ['in','out','gentle'][serial%3];
+  }
+  if(mode==='random')return ['gentle','in','out','horizontal','vertical','floating','breathing'][Math.floor(Math.random()*7)];
+  return mode;
+}
+function motionFrames(w,h,serial,mode,intensity,ratio){
+  const amount={gentle:.05,moderate:.09,cinematic:.14}[intensity]||.05;
+  const style=chooseMotion(mode,ratio,serial);
+  const rect=fitRect(w,h,ratio,1);
+  // Base pan distances on the actual photograph, not the empty letterbox.
+  const iw=rect?.width||w,ih=rect?.height||h;
+  const dx=iw*amount*.24*(serial%2?1:-1),dy=ih*amount*.2*(serial%3?1:-1);
+  const frame=(x,y,s)=>({transform:'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) scale('+s.toFixed(4)+')'});
+  const normal=frame(0,0,1),zoom=frame(0,0,1+amount);
+  switch(style){
+    case 'in':return [normal,zoom];
+    case 'out':return [zoom,normal];
+    case 'horizontal':return [frame(-dx,0,1+amount),frame(dx,0,1+amount)];
+    case 'vertical':return [frame(0,-dy,1+amount),frame(0,dy,1+amount)];
+    case 'floating':return [frame(-dx*.55,-dy*.55,1),frame(dx*.55,dy*.55,1)];
+    case 'breathing':return [normal,frame(0,0,1+amount*.7),normal];
+    default:{const end=frame(dx,dy,1+amount);return serial%4===0?[end,normal]:[normal,end]}
+  }
 }
 function cancelMotionBorder(){if(motionBorder){motionBorder.cancel();motionBorder=null}border.style.transformOrigin=''}
 function cancelLayerMotion(layer){
@@ -205,13 +240,14 @@ function syncMotionBorder(){
     if(motion.animation.playState==='running')motionBorder.play();
   }catch{cancelMotionBorder()}
 }
-function startMotion(){
+function startMotion(elapsed=0){
+  if(slideTransition)return;
   const layer=layers[front];cancelLayerMotion(layer);
-  const reduced=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!motionAllowed(current,currentPair,motionEnabled,reduced,stage.clientWidth>stage.clientHeight)||!layer.animate)return;
-  // Delay until the crossfade settles; keep the motion within the slideshow interval.
-  const timing={duration:Math.max(1000,seconds*1000-800),delay:700,fill:'both',easing:'ease-in-out'};
-  const frames=motionFrames(stage.clientWidth,stage.clientHeight,++motionSerial);
+  if(!motionAllowed(current,currentPair,motionMode,reducedMotion(),stage.clientWidth>stage.clientHeight)||!layer.animate)return;
+  const ratio=layer.naturalWidth/layer.naturalHeight;
+  if(!Number.isFinite(ratio)||ratio<=0)return;
+  const timing={duration:Math.max(1000,seconds*1000-elapsed),fill:'both',easing:'ease-in-out'};
+  const frames=motionFrames(stage.clientWidth,stage.clientHeight,++motionSerial,motionMode,motionIntensity,ratio);
   try{
     const animation=layer.animate(frames,timing);animation.pause();animation.currentTime=0;
     motion={animation,frames,timing,layer};motionLayers.set(layer,animation);syncMotionBorder();
@@ -223,19 +259,88 @@ function pauseMotion(){
 }
 function reconcileMotion(){
   if(!motion)return;
-  if(!canRun()||videoActive){pauseMotion();return}
+  if(!canRun()||videoActive||videoTestTimer!==null){pauseMotion();return}
   if(motion.animation.playState==='paused'){
-    if((motion.animation.currentTime||0)>=motion.timing.delay+motion.timing.duration)return;
+    if((motion.animation.currentTime||0)>=motion.timing.duration)return;
     motion.animation.play();
     if(motionBorder){motionBorder.currentTime=motion.animation.currentTime||0;motionBorder.play()}
   }
 }
-$('photoMotion').value=motionEnabled?'gentle':'off';
-$('photoMotion').onchange=()=>{
-  motionEnabled=$('photoMotion').value==='gentle';store(motionKey,motionEnabled?'gentle':'off');
-  resetMotion();if(motionEnabled){startMotion();reconcileMotion()}
-};
-window.addEventListener('resize',()=>{resetMotion();startMotion();reconcileMotion()});
+function chooseTransition(mode,reduced,hasPrevious,video){
+  if(reduced||!hasPrevious||mode==='instant')return 'instant';
+  if(video)return 'crossfade';
+  if(mode==='random')return ['crossfade','black','slide','reveal','push'][Math.floor(Math.random()*5)];
+  return mode;
+}
+function transitionFrames(mode,incoming,sign,base='none'){
+  const identity=base==='none'?'':(' '+base);
+  const offset=x=>'translateX('+x+'vw)'+identity;
+  const scale=s=>'scale('+s+')'+identity;
+  if(mode==='slide')return incoming?[{opacity:0,transform:offset(sign*18)},{opacity:1,transform:offset(0)}]:[{opacity:1,transform:offset(0)},{opacity:0,transform:offset(-sign*18)}];
+  if(mode==='reveal')return incoming?[{opacity:1,clipPath:sign>0?'inset(0 100% 0 0)':'inset(0 0 0 100%)'},{opacity:1,clipPath:'inset(0 0 0 0)'}]:[{opacity:1},{opacity:0,offset:1}];
+  if(mode==='focus')return incoming?[{opacity:0,filter:'blur(5px)'},{opacity:1,filter:'blur(0px)'}]:[{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(5px)'}];
+  if(mode==='push')return incoming?[{opacity:0,transform:scale(1.06)},{opacity:1,transform:scale(1)}]:[{opacity:1,transform:scale(1)},{opacity:0,transform:scale(.95)}];
+  if(mode==='black')return incoming?[{opacity:0},{opacity:0,offset:.5},{opacity:1}]:[{opacity:1},{opacity:0,offset:.5},{opacity:0}];
+  return incoming?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}];
+}
+function finishTransition(resume=false){
+  const t=slideTransition;if(!t)return;
+  slideTransition=null;clearTimeout(t.timer);
+  for(const a of t.animations)a.cancel();
+  $('transitionCurtain').hidden=true;
+  stage.classList.remove('transitioning');
+  if(t.oldPrimary&&!t.oldPrimary.classList.contains('active'))cancelLayerMotion(t.oldPrimary);
+  if(t.oldPartner&&!t.oldPartner.classList.contains('active')&&!t.oldPartner.onload)t.oldPartner.removeAttribute('src');
+  if(resume){startMotion(t.duration);reconcileMotion()}
+}
+function beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner){
+  const duration=mode==='instant'?0:transitionSeconds*1000;
+  const t={duration,animations:[],timer:null,oldPrimary,oldPartner};
+  slideTransition=t;const sign=++transitionSerial%2?1:-1;
+  if(!duration){finishTransition(true);return}
+  // CSS crossfade fallback for older WebViews without Web Animations.
+  if(!incoming[0]?.animate){
+    stage.classList.remove('transitioning');
+    t.timer=setTimeout(()=>{if(slideTransition===t)finishTransition(true)},duration+30);return;
+  }
+  try{
+    for(const img of outgoing){
+      const base=getComputedStyle(img).transform;
+      t.animations.push(img.animate(transitionFrames(mode,false,sign,base),{duration,easing:'ease-in-out',fill:'both'}));
+    }
+    for(const img of incoming)t.animations.push(img.animate(transitionFrames(mode,true,sign),{duration,easing:'ease-in-out',fill:'both'}));
+    if(mode==='black'){
+      const curtain=$('transitionCurtain');curtain.hidden=false;
+      t.animations.push(curtain.animate([{opacity:0},{opacity:1,offset:.5},{opacity:0}],{duration,easing:'linear',fill:'both'}));
+    }
+  }catch{
+    for(const a of t.animations)a.cancel();t.animations=[];$('transitionCurtain').hidden=true;
+    try{
+      for(const img of outgoing)t.animations.push(img.animate([{opacity:1},{opacity:0}],{duration,fill:'both'}));
+      for(const img of incoming)t.animations.push(img.animate([{opacity:0},{opacity:1}],{duration,fill:'both'}));
+    }catch{}
+  }
+  t.timer=setTimeout(()=>{if(slideTransition===t)finishTransition(true)},duration+35);
+}
+function applyMotionChoice(){
+  motionMode=$('photoMotion').value;motionIntensity=$('motionIntensity').value;
+  store(motionKey,motionMode);store(intensityKey,motionIntensity);
+  $('motionIntensity').disabled=motionMode==='off';
+  resetMotion();startMotion();reconcileMotion();
+}
+function applyTransitionChoice(){
+  transitionMode=$('photoTransition').value;transitionSeconds=Number($('transitionDuration').value);
+  store(transitionKey,transitionMode);store(transitionDurationKey,String(transitionSeconds));
+  $('transitionDuration').disabled=transitionMode==='instant';
+  stage.style.setProperty('--photo-transition',transitionSeconds*1000+'ms');
+}
+$('photoMotion').value=motionMode;$('motionIntensity').value=motionIntensity;
+$('photoTransition').value=transitionMode;$('transitionDuration').value=String(transitionSeconds);
+$('motionIntensity').disabled=motionMode==='off';$('transitionDuration').disabled=transitionMode==='instant';
+stage.style.setProperty('--photo-transition',transitionSeconds*1000+'ms');
+$('photoMotion').onchange=$('motionIntensity').onchange=applyMotionChoice;
+$('photoTransition').onchange=$('transitionDuration').onchange=applyTransitionChoice;
+window.addEventListener('resize',()=>{finishTransition(false);resetMotion();startMotion();reconcileMotion()});
 window.addEventListener('pagehide',pauseMotion);
 
 function canRun(){return !busy&&!paused&&!document.hidden&&$('panel').hidden&&$('explore').hidden}
@@ -344,6 +449,7 @@ function schedule(){clearTimeout(timer);timer=null;reconcileMotion();if(videoTes
 function prime(){const forward=historyTarget(1);if(forward<0&&!queue.length)refill();const p=forward>=0?viewed[forward]:queue[0];if(!p||p.url===preloadUrl)return;preload=new Image();preload.referrerPolicy='no-referrer';preloadUrl=p.url;preload.src=p.url}
 function load(img,url){return new Promise((resolve,reject)=>{let t;const finish=ok=>{clearTimeout(t);img.onload=img.onerror=null;ok?resolve():reject(Error('Image unavailable'))};img.onload=()=>finish(true);img.onerror=()=>finish(false);t=setTimeout(()=>finish(false),12000);img.src=url})}
 async function showPhoto(p,partner=null){
+  finishTransition(false);
   const back=1-front,left=layers[back],right=pairLayers[back];
   cancelLayerMotion(left);left.classList.remove('pair-left');right.classList.remove('active');
   const candidate=pairEnabled&&partner&&compatiblePortrait(p,partner)&&inAlbum(partner)?partner:null;
@@ -352,15 +458,19 @@ async function showPhoto(p,partner=null){
   const ready=await rightReady;
   if(!inAlbum(p))throw Error('Photo no longer in selected albums');
   const paired=ready&&pairEnabled&&inAlbum(candidate)&&left.naturalHeight>left.naturalWidth&&right.naturalHeight>right.naturalWidth;
+  const oldPrimary=layers[front],oldPartner=pairLayers[front],oldMotion=motionLayers.get(oldPrimary);
+  const outgoing=current?[oldPrimary,...(currentPair?[oldPartner]:[])]:[];
+  const incoming=paired?[left,right]:[left];
+  const mode=chooseTransition(transitionMode,reducedMotion(),!!current,current?.isVideo===true||p.isVideo===true);
+  if(oldMotion)oldMotion.pause();
+  motion=null;cancelMotionBorder();
   releaseVideo();
+  if(mode==='instant'||left.animate)stage.classList.add('transitioning');
   if(paired){left.classList.add('pair-left');right.classList.add('active')}
   else right.removeAttribute('src');
-  left.classList.add('active');layers[front].classList.remove('active');pairLayers[front].classList.remove('active');
-  // Release the old partner after the crossfade, unless its buffer is reused.
-  const old=pairLayers[front],oldSrc=old.getAttribute('src'),oldPrimary=layers[front],oldMotion=motionLayers.get(oldPrimary);
-  if(oldMotion){oldMotion.pause();motion=null;cancelMotionBorder();setTimeout(()=>{if(motionLayers.get(oldPrimary)===oldMotion&&!oldPrimary.classList.contains('active'))cancelLayerMotion(oldPrimary)},800)}
-  setTimeout(()=>{if(!old.classList.contains('active')&&old.getAttribute('src')===oldSrc&&!old.onload)old.removeAttribute('src')},800);
-  front=back;current=p;currentPair=paired?candidate:null;$('status').hidden=true;applyAppearance();prepareVideo(p);startMotion();
+  left.classList.add('active');oldPrimary.classList.remove('active');oldPartner.classList.remove('active');
+  front=back;current=p;currentPair=paired?candidate:null;$('status').hidden=true;applyAppearance();prepareVideo(p);
+  beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner);
   return currentPair;
 }
 function rememberSlide(p,partner){
@@ -467,7 +577,7 @@ function updateAlbumChoices(data){
 }
 function clearAlbumDisplay(){
   clearTimeout(timer);timer=null;clearTimeout(videoTestTimer);videoTestTimer=null;
-  resetMotion();current=null;currentPair=null;releaseVideo();cancelSample();appearanceSerial++;colorCache.clear();
+  finishTransition(false);resetMotion();current=null;currentPair=null;releaseVideo();cancelSample();appearanceSerial++;colorCache.clear();
   for(const layer of [...layers,...pairLayers]){layer.classList.remove('active','pair-left');layer.removeAttribute('src')}
   if(preload){preload.removeAttribute('src');preload=null}preloadUrl='';
   $('detail').removeAttribute('src');$('explore').hidden=true;
@@ -638,7 +748,7 @@ stage.addEventListener('pointerup',e=>{
   tapTimer=setTimeout(()=>{clearTap();singleTap()},tapWindow);
 });
 $('panel').addEventListener('pointerdown',()=>{start=null;clearTap()});
-$('close').onclick=closePanel;$('prev').onclick=previous;$('next').onclick=next;$('refresh').onclick=()=>sync(false);$('interval').onchange=()=>{seconds=Number($('interval').value);store(delayKey,String(seconds));resetMotion();startMotion();schedule()};$('pause').onclick=()=>{paused=!paused;$('pauseLabel').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-label',paused?'Resume slideshow':'Pause slideshow');$('pauseIcon').innerHTML=paused?"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 5 11 7-11 7z\"/></svg>":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5v14M15 5v14\" stroke-width=\"3\"/></svg>";schedule()};
+$('close').onclick=closePanel;$('prev').onclick=previous;$('next').onclick=next;$('refresh').onclick=()=>sync(false);$('interval').onchange=()=>{seconds=Number($('interval').value);store(delayKey,String(seconds));finishTransition(false);resetMotion();startMotion();schedule()};$('pause').onclick=()=>{paused=!paused;$('pauseLabel').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-label',paused?'Resume slideshow':'Pause slideshow');$('pauseIcon').innerHTML=paused?"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 5 11 7-11 7z\"/></svg>":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5v14M15 5v14\" stroke-width=\"3\"/></svg>";schedule()};
 const viewer=$('scroller'),detail=$('detail');
 let panX=0,panY=0,gesture=null;
 function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
