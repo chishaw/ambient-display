@@ -393,7 +393,7 @@ function pauseMotion(){
 }
 function reconcileMotion(){
   if(!motion)return;
-  if(!canRun()||videoActive||videoTestTimer!==null){pauseMotion();return}
+  if(slideTransition||!canRun()||videoActive||videoTestTimer!==null){pauseMotion();return}
   if(motion.animation.playState==='paused'){
     if((motion.animation.currentTime||0)>=motion.timing.duration)return;
     motion.animation.play();
@@ -426,7 +426,7 @@ function finishTransition(resume=false){
   if(t.oldPrimary&&!t.oldPrimary.classList.contains('active'))cancelLayerMotion(t.oldPrimary);
   if(t.oldPartner&&!t.oldPartner.classList.contains('active')&&!t.oldPartner.onload)t.oldPartner.removeAttribute('src');
   if(t.oldBlurIndex!==undefined&&!blurLayers[t.oldBlurIndex].classList.contains('active'))clearBlurLayer(t.oldBlurIndex);
-  if(resume){startMotion(t.duration);reconcileMotion()}
+  if(resume){if(!motion)startMotion(t.duration);reconcileMotion()}
 }
 function beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner,oldBlurIndex,blurIn,blurOut){
   const duration=mode==='instant'?0:transitionSeconds*1000;
@@ -443,7 +443,10 @@ function beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner,oldBlurInd
       const base=getComputedStyle(img).transform;
       t.animations.push(img.animate(transitionFrames(mode,false,sign,base),{duration,easing:'ease-in-out',fill:'both'}));
     }
-    for(const img of incoming)t.animations.push(img.animate(transitionFrames(mode,true,sign),{duration,easing:'ease-in-out',fill:'both'}));
+    for(const img of incoming){
+      const base=motion&&motion.layer===img?motion.frames[0].transform:'none';
+      t.animations.push(img.animate(transitionFrames(mode,true,sign,base),{duration,easing:'ease-in-out',fill:'both'}));
+    }
     // The blurred frame uses the same transition clock as the photographs.
     const bgMode=mode==='focus'?'crossfade':mode;
     if(blurOut)t.animations.push(blurOut.animate(transitionFrames(bgMode,false,sign),{duration,easing:'ease-in-out',fill:'both'}));
@@ -467,7 +470,7 @@ function applyMotionChoice(){
   motionMode=$('photoMotion').value;motionIntensity=$('motionIntensity').value;
   store(motionKey,motionMode);store(intensityKey,motionIntensity);
   $('motionIntensity').disabled=motionMode==='off';
-  resetMotion();startMotion();reconcileMotion();
+  finishTransition(false);resetMotion();startMotion();reconcileMotion();
 }
 function applyTransitionChoice(){
   transitionMode=$('photoTransition').value;transitionSeconds=Number($('transitionDuration').value);
@@ -618,6 +621,9 @@ async function showPhoto(p,partner=null){
   if(blurOut)blurOut.classList.remove('active');
   const blurIn=frameChoice==='blur'&&!screenOff&&p.isVideo!==true?activateBlur(back,paired?candidate:null):null;
   front=back;current=p;currentPair=paired?candidate:null;$('status').hidden=true;applyAppearance(true);prepareVideo(p);
+  // Establish the incoming photo's first motion pose before it becomes visible.
+  // Leave it paused until its transition is finished.
+  startMotion(mode==='instant'?0:transitionSeconds*1000);
   beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner,oldBlurIndex,blurIn,blurOut);
   // Handle the uncommon case where the frame setting changed during photo loading.
   if(frameChoice==='blur'&&!screenOff&&p.isVideo!==true&&!blurIn)showBlur();
