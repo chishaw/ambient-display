@@ -72,12 +72,17 @@
 #screenBlackout[hidden]{display:none}
 #panel #screenOff{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;border:1px solid #d9cdbb;background:#faf5ea;border-radius:8px;font-size:12px;color:#514438;margin:4px 0 8px}
 #screenOff svg{width:16px;height:16px;color:#96632F;flex:none}
+#ambientBackdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#252525}
+#ambientBackdrop[hidden],#ambientRight[hidden]{display:none}
+#ambientBackdrop>div{position:absolute;inset:-18px;background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(16px) brightness(.72) saturate(.9);pointer-events:none}
+#ambientBackdrop.paired #ambientLeft{right:calc(50% - 18px)}
+#ambientBackdrop.paired #ambientRight{left:calc(50% - 18px)}
 </style></head><body>
-<main id="stage" aria-label="Photo slideshow"><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><video id="clip" muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video><div id="photoBorder" hidden aria-hidden="true"></div><div id="photoBorder2" hidden aria-hidden="true"></div><div id="transitionCurtain" hidden aria-hidden="true"></div><div id="status" role="status">Personal Photo Gallery</div></main>
+<main id="stage" aria-label="Photo slideshow"><div id="ambientBackdrop" hidden aria-hidden="true"><div id="ambientLeft"></div><div id="ambientRight" hidden></div></div><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><video id="clip" muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video><div id="photoBorder" hidden aria-hidden="true"></div><div id="photoBorder2" hidden aria-hidden="true"></div><div id="transitionCurtain" hidden aria-hidden="true"></div><div id="status" role="status">Personal Photo Gallery</div></main>
 <section id="panel" hidden aria-label="Slideshow controls"><div id="message" role="status"></div>
 <div class="controls transport"><button id="prev" disabled aria-label="Previous photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Previous</span></button><button id="pause" class="primary" aria-label="Pause slideshow"><span id="pauseIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg></span><span id="pauseLabel">Pause</span></button><button id="next" aria-label="Next photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><span>Next</span></button><button id="zoom" aria-label="Explore image"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5m-2.5-2.5v5"/></svg><span>Explore</span></button></div>
 <div class="controls secondary"><label class="interval-control"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Interval</span> <select id="interval" aria-label="Slideshow interval"><option value="15">15 sec</option><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></label><button id="refresh" aria-label="Refresh album"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.8 7.1M20 4v6h-6"/></svg><span>Refresh</span></button><button id="close" aria-label="Close menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-<button id="screenOff" aria-label="Screen off — hold black screen to resume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z"/></svg><span>Screen off · Hold to resume</span></button><div id="videoSettings"><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Play videos</span><input id="playVideos" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3m13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span>Video sound</span><input id="videoSound" type="checkbox"><span class="switch" aria-hidden="true"></span></label></div><section id="albumSettings" aria-label="Photo albums"><div class="album-title">Photo albums</div><div id="albumChoices"><label><input type="checkbox" id="album-main" checked><span id="albumName-main">Main album</span></label><label><input type="checkbox" id="album-second" disabled><span id="albumName-second">Album 2</span></label><label><input type="checkbox" id="album-third" disabled><span id="albumName-third">Album 3</span></label></div><div class="album-actions"><button id="albumAll" disabled>Select all</button><button id="albumMain" disabled>Main only</button><button id="albumApply" disabled>Apply</button></div><div id="albumNotice" role="status"></div></section><div id="radioSettings"><div class="radio-row"><span class="radio-heading">♫ Background music</span><button id="radioToggle" aria-pressed="false">Play</button></div><div class="radio-row"><select id="radioCategory" aria-label="Music category"><option value="piano">Classical piano</option><option value="classical">Classical music</option><option value="jazz">Jazz</option><option value="guitar">Classical guitar</option><option value="relax">Relaxing classical</option><option value="ambient">Ambient & electronic</option><option value="bossa">Bossa nova</option><option value="jewish">Israeli &amp; Jewish music</option><option value="world">World music</option><option value="nature">Nature sounds</option></select></div><div class="radio-row"><span>Volume</span><input id="radioVolume" aria-label="Music volume" type="range" min="0" max="100" step="5" value="25"><span id="radioVolumeLabel">25%</span></div><div id="radioStatus" role="status"></div></div><details id="appearance"><summary>Appearance</summary><div class="appearance-options"><label>Frame color<select id="frameColor"><option value="charcoal">Charcoal</option><option value="black">Black</option><option value="parchment">Parchment</option><option value="slate">Muted slate blue</option><option value="forest">Muted forest green</option><option value="adaptive">Adaptive</option></select></label><label>Thin border<select id="thinBorder"><option value="off">Off</option><option value="white">White</option><option value="charcoal">Charcoal</option><option value="auto">Auto</option></select></label><label>Portrait layout<select id="portraitLayout"><option value="pair">Side by side</option><option value="single">Single photo</option></select></label><label>Photo motion<select id="photoMotion"><option value="off">Off</option><option value="gentle">Ken Burns</option><option value="in">Zoom in</option><option value="out">Zoom out</option><option value="horizontal">Horizontal pan</option><option value="vertical">Vertical pan</option><option value="floating">Floating</option><option value="breathing">Breathing</option><option value="random">Random motion</option><option value="intelligent">Intelligent motion</option></select></label><label>Motion intensity<select id="motionIntensity"><option value="gentle">Gentle</option><option value="moderate">Moderate</option><option value="cinematic">Cinematic</option></select></label><label>Photo transition<select id="photoTransition"><option value="crossfade">Crossfade</option><option value="black">Fade through black</option><option value="slide">Gallery slide</option><option value="reveal">Soft reveal</option><option value="focus">Focus transition</option><option value="push">Push and pull</option><option value="instant">Instant</option><option value="random">Random</option></select></label><label>Transition duration<select id="transitionDuration"><option value="0.5">0.5 seconds</option><option value="1">1 second</option><option value="1.5">1.5 seconds</option><option value="2">2 seconds</option><option value="3">3 seconds</option></select></label></div><p id="appearanceHint">Videos always use black.</p></details><details id="setup"><summary>Connection settings</summary><p id="albumDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Album not yet loaded.</p><p id="videoDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Video playback: not attempted yet.</p><button id="testVideo" disabled>Test automatic video</button><label>Private access token<br><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button id="save">Save and connect</button> <button id="forget">Forget connection</button><p>Stored only in this browser. Use a trusted device.</p></details></section>
+<button id="screenOff" aria-label="Screen off — hold black screen to resume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z"/></svg><span>Screen off · Hold to resume</span></button><div id="videoSettings"><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Play videos</span><input id="playVideos" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3m13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span>Video sound</span><input id="videoSound" type="checkbox"><span class="switch" aria-hidden="true"></span></label></div><section id="albumSettings" aria-label="Photo albums"><div class="album-title">Photo albums</div><div id="albumChoices"><label><input type="checkbox" id="album-main" checked><span id="albumName-main">Main album</span></label><label><input type="checkbox" id="album-second" disabled><span id="albumName-second">Album 2</span></label><label><input type="checkbox" id="album-third" disabled><span id="albumName-third">Album 3</span></label></div><div class="album-actions"><button id="albumAll" disabled>Select all</button><button id="albumMain" disabled>Main only</button><button id="albumApply" disabled>Apply</button></div><div id="albumNotice" role="status"></div></section><div id="radioSettings"><div class="radio-row"><span class="radio-heading">♫ Background music</span><button id="radioToggle" aria-pressed="false">Play</button></div><div class="radio-row"><select id="radioCategory" aria-label="Music category"><option value="piano">Classical piano</option><option value="classical">Classical music</option><option value="jazz">Jazz</option><option value="guitar">Classical guitar</option><option value="relax">Relaxing classical</option><option value="ambient">Ambient & electronic</option><option value="bossa">Bossa nova</option><option value="jewish">Israeli &amp; Jewish music</option><option value="world">World music</option><option value="nature">Nature sounds</option></select></div><div class="radio-row"><span>Volume</span><input id="radioVolume" aria-label="Music volume" type="range" min="0" max="100" step="5" value="25"><span id="radioVolumeLabel">25%</span></div><div id="radioStatus" role="status"></div></div><details id="appearance"><summary>Appearance</summary><div class="appearance-options"><label>Frame color<select id="frameColor"><option value="charcoal">Charcoal</option><option value="black">Black</option><option value="parchment">Parchment</option><option value="slate">Muted slate blue</option><option value="forest">Muted forest green</option><option value="adaptive">Adaptive</option><option value="blur">Ambient Blur</option></select></label><label>Thin border<select id="thinBorder"><option value="off">Off</option><option value="white">White</option><option value="charcoal">Charcoal</option><option value="auto">Auto</option></select></label><label>Portrait layout<select id="portraitLayout"><option value="pair">Side by side</option><option value="single">Single photo</option></select></label><label>Photo motion<select id="photoMotion"><option value="off">Off</option><option value="gentle">Ken Burns</option><option value="in">Zoom in</option><option value="out">Zoom out</option><option value="horizontal">Horizontal pan</option><option value="vertical">Vertical pan</option><option value="floating">Floating</option><option value="breathing">Breathing</option><option value="random">Random motion</option><option value="intelligent">Intelligent motion</option></select></label><label>Motion intensity<select id="motionIntensity"><option value="gentle">Gentle</option><option value="moderate">Moderate</option><option value="cinematic">Cinematic</option></select></label><label>Photo transition<select id="photoTransition"><option value="crossfade">Crossfade</option><option value="black">Fade through black</option><option value="slide">Gallery slide</option><option value="reveal">Soft reveal</option><option value="focus">Focus transition</option><option value="push">Push and pull</option><option value="instant">Instant</option><option value="random">Random</option></select></label><label>Transition duration<select id="transitionDuration"><option value="0.5">0.5 seconds</option><option value="1">1 second</option><option value="1.5">1.5 seconds</option><option value="2">2 seconds</option><option value="3">3 seconds</option></select></label></div><p id="appearanceHint">Videos always use black.</p></details><details id="setup"><summary>Connection settings</summary><p id="albumDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Album not yet loaded.</p><p id="videoDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Video playback: not attempted yet.</p><button id="testVideo" disabled>Test automatic video</button><label>Private access token<br><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button id="save">Save and connect</button> <button id="forget">Forget connection</button><p>Stored only in this browser. Use a trusted device.</p></details></section>
 <section id="explore" hidden><div id="scroller"><img id="detail" alt="Personal photograph" referrerpolicy="no-referrer"></div><div id="tools"><button id="exploreLeft" hidden aria-pressed="true">Left</button><button id="exploreRight" hidden aria-pressed="false">Right</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="closeExplore">Close</button></div></section>
 <div id="screenBlackout" hidden tabindex="0" role="button" aria-label="Screen off. Press and hold for 1.2 seconds to resume."></div>
 <script type="application/json" id="radioCatalog">{"piano":{"label":"Classical piano","stations":[["YourClassical Peaceful Piano","https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3"],["YourClassical Peaceful Piano","https://peacefulpiano.stream.publicradio.org/peacefulpiano.aac"]]},"classical":{"label":"Classical music","stations":[["YourClassical Essentials","https://favorites.stream.publicradio.org/favorites.mp3"],["YourClassical Chamber Music","https://chambermusic.stream.publicradio.org/chambermusic.mp3"],["YourClassical Radio","https://ycradio.stream.publicradio.org/ycradio.mp3"]]},"jazz":{"label":"Jazz","stations":[["Jazz24","https://knkx-live-a.edge.audiocdn.com/6285_128k"]]},"guitar":{"label":"Classical guitar","stations":[["YourClassical Guitar","https://favorites.stream.publicradio.org/guitar.mp3"],["YourClassical Guitar","https://favorites.stream.publicradio.org/guitar.aac"]]},"relax":{"label":"Relaxing classical","stations":[["YourClassical Relax","https://relax.stream.publicradio.org/relax.mp3"],["YourClassical Relax","https://relax.stream.publicradio.org/relax.aac"]]},"ambient":{"label":"Ambient & electronic","stations":[["9128.live","https://streams.radio.co/s0aa1e6f4a/listen"]]},"bossa":{"label":"Bossa nova","stations":[["1.FM Bossa Nova Hits","https://strm112.1.fm/bossanova_mobile_mp3"]]},"jewish":{"label":"Israeli & Jewish music","stations":[["JewishMusic Stream","https://stream.jewishmusicstream.com:8000/stream"],["Kol Chai Music","https://media2.93fm.co.il/livemusic"]]},"world":{"label":"World music","stations":[["Radio Paradise Global Mix","https://stream.radioparadise.com/global-128"],["Radio Paradise Global Mix","https://stream.radioparadise.com/global-flac"]]},"nature":{"label":"Nature sounds","stations":[["myNoise Pure Nature","https://purenature-mynoise.radioca.st/stream"]]}}</script>
@@ -122,10 +127,10 @@ const frameKey='ambient.personal.frame.v2',borderKey='ambient.personal.border.v2
 const frameColors={charcoal:'#252525',black:'#000000',parchment:'#F2EBDD',slate:'#394B59',forest:'#3D4938'};
 let frameChoice=stored(frameKey)||'charcoal',borderChoice=stored(borderKey)||'off';
 if(['ivory','warmgray'].includes(frameChoice)){frameChoice='parchment';store(frameKey,frameChoice)}
-if(!Object.prototype.hasOwnProperty.call(frameColors,frameChoice)&&frameChoice!=='adaptive')frameChoice='charcoal';
+if(!Object.prototype.hasOwnProperty.call(frameColors,frameChoice)&&!['adaptive','blur'].includes(frameChoice))frameChoice='charcoal';
 if(!['off','white','charcoal','auto'].includes(borderChoice))borderChoice='off';
 $('frameColor').value=frameChoice;$('thinBorder').value=borderChoice;
-let actualFrame=frameColors.charcoal,appearanceSerial=0,sampleImage=null,sampleTimeout=null;
+let actualFrame=frameColors.charcoal,appearanceSerial=0,sampleController=null,sampleRouteUnavailable=false;
 const colorCache=new Map(),border=$('photoBorder');
 function luminance(hex){const n=parseInt(hex.slice(1),16);return .2126*(n>>16&255)+.7152*(n>>8&255)+.0722*(n&255)}
 function fitRect(w,h,iw,ih){
@@ -152,45 +157,124 @@ function updateBorder(){
 }
 function paintFrame(color){actualFrame=color;stage.style.backgroundColor=color;$('status').style.color=luminance(color)<128?'#F2EBDD':'#38332D';updateBorder()}
 function mutedColor(pixels){
-  // Prefer the most common muted hue; ignore near-white/black and transparent pixels.
-  const bins=new Map();
+  const bins=new Map();let nr=0,ng=0,nb=0,n=0;
   for(let i=0;i<pixels.length;i+=4){
     const r=pixels[i],g=pixels[i+1],b=pixels[i+2],a=pixels[i+3];
-    if(a<128||Math.max(r,g,b)<25||Math.min(r,g,b)>235)continue;
+    if(a<128)continue;
+    nr+=r;ng+=g;nb+=b;n++;
+    const max=Math.max(r,g,b),min=Math.min(r,g,b),chroma=max-min;
+    if(max<22||min>240||chroma<20)continue;
     const key=(r>>5)*64+(g>>5)*8+(b>>5);
-    const bin=bins.get(key)||[0,0,0,0];bin[0]+=r;bin[1]+=g;bin[2]+=b;bin[3]++;bins.set(key,bin);
+    const bin=bins.get(key)||[0,0,0,0,0];bin[0]+=r;bin[1]+=g;bin[2]+=b;bin[3]++;bin[4]+=1+chroma/150;bins.set(key,bin);
   }
-  let best=null;for(const bin of bins.values())if(!best||bin[3]>best[3])best=bin;
-  if(!best)return '#252525';
-  const rgb=best.slice(0,3).map(v=>v/best[3]),gray=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
-  const target=Math.max(38,Math.min(105,gray*.48));
-  return '#'+rgb.map(v=>Math.round(Math.max(22,Math.min(145,target+(v-gray)*.32))).toString(16).padStart(2,'0')).join('');
+  if(!n)return '#252525';
+  let best=null;for(const bin of bins.values())if(!best||bin[4]>best[4])best=bin;
+  const rgb=best&&best[3]>=Math.max(3,n*.025)?best.slice(0,3).map(v=>v/best[3]):[nr/n,ng/n,nb/n];
+  const gray=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2],target=Math.max(48,Math.min(205,gray*.83+20));
+  return '#'+rgb.map(v=>Math.round(Math.max(20,Math.min(235,target+(v-gray)*.65))).toString(16).padStart(2,'0')).join('');
 }
-function cancelSample(){
-  clearTimeout(sampleTimeout);sampleTimeout=null;
-  if(sampleImage){sampleImage.onload=sampleImage.onerror=null;sampleImage.removeAttribute('src');sampleImage=null}
+function mixFrameColors(colors){
+  const rgb=[0,0,0];
+  for(const color of colors)for(let i=0;i<3;i++)rgb[i]+=parseInt(color.slice(1+i*2,3+i*2),16);
+  return '#'+rgb.map(v=>Math.round(v/colors.length).toString(16).padStart(2,'0')).join('');
+}
+function sampleBase(p){
+  const base=p?.url?.replace(/=w1920-h1200$/,'')||'';
+  if(!/^https:\/\/lh3\.googleusercontent\.com\/pw\/[A-Za-z0-9_-]+$/.test(base))throw Error('Invalid photo URL');
+  return base;
+}
+function cancelSample(){if(sampleController){sampleController.abort();sampleController=null}}
+function decodeSample(src,signal,direct=false){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();let done=false,timer;
+    const finish=(err,value)=>{
+      if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',abort);
+      img.onload=img.onerror=null;img.removeAttribute('src');
+      if(err)reject(err);else resolve(value);
+    };
+    const abort=()=>finish(Error('Sample canceled'));
+    if(signal.aborted){abort();return}
+    signal.addEventListener('abort',abort,{once:true});
+    img.referrerPolicy='no-referrer';if(direct)img.crossOrigin='anonymous';
+    img.onload=()=>{try{
+      const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,32,32);finish(null,ctx.getImageData(0,0,32,32).data);
+    }catch(err){finish(err)}};
+    img.onerror=()=>finish(Error('Image sample unavailable'));
+    timer=setTimeout(()=>finish(Error('Sample decode timed out')),5000);img.src=src;
+  });
+}
+async function getSample(p,signal){
+  const base=sampleBase(p);
+  if(!sampleRouteUnavailable){
+    try{
+      const res=await fetch(endpoint.replace(/\/album$/,'/sample'),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({base}),cache:'no-store',signal});
+      if(res.status===404||res.status===405){sampleRouteUnavailable=true;throw Error('Worker upgrade required')}
+      if(!res.ok)throw Error('Sample request failed ('+res.status+')');
+      const type=res.headers.get('Content-Type')||'';
+      if(!/^image\/(jpeg|png|webp)(;|$)/i.test(type))throw Error('Invalid sample type');
+      const blob=await res.blob();
+      if(!blob.size||blob.size>128*1024)throw Error('Invalid sample size');
+      const objectUrl=URL.createObjectURL(blob);
+      try{return {pixels:await decodeSample(objectUrl,signal),source:'Worker'}}finally{URL.revokeObjectURL(objectUrl)}
+    }catch(err){if(signal.aborted)throw err}
+  }
+  return {pixels:await decodeSample(base+'=w64-h64',signal,true),source:'direct'};
+}
+function clearBlur(){
+  $('ambientBackdrop').hidden=true;$('ambientBackdrop').classList.remove('paired');
+  for(const id of ['ambientLeft','ambientRight']){$(id).style.backgroundImage='none'}
+  $('ambientRight').hidden=true;
+}
+function showBlur(){
+  const backdrop=$('ambientBackdrop'),left=$('ambientLeft'),right=$('ambientRight');
+  try{
+    left.style.backgroundImage='url("'+sampleBase(current)+'=w64-h64")';
+    right.hidden=!currentPair;backdrop.classList.toggle('paired',!!currentPair);
+    right.style.backgroundImage=currentPair?'url("'+sampleBase(currentPair)+'=w64-h64")':'none';
+    backdrop.hidden=false;
+  }catch{clearBlur()}
+}
+async function colorFor(p,signal){
+  const cached=colorCache.get(p.url);if(cached)return {...cached,cached:true};
+  const {pixels,source}=await getSample(p,signal);
+  if(signal.aborted)throw Error('Sample canceled');
+  const entry={color:mutedColor(pixels),source};
+  colorCache.set(p.url,entry);if(colorCache.size>400)colorCache.delete(colorCache.keys().next().value);
+  return entry;
 }
 function applyAppearance(){
-  const id=++appearanceSerial;cancelSample();
-  $('appearanceHint').textContent='Videos always use black.';
+  const id=++appearanceSerial;cancelSample();clearBlur();
+  const hint=$('appearanceHint');
+  hint.textContent='Videos always use black.';
   if(current&&current.isVideo===true){paintFrame('#000000');return}
+  if(frameChoice==='blur'&&current){paintFrame(frameColors.charcoal);if(!screenOff){showBlur();hint.textContent='Ambient Blur · low-resolution image background. Videos always use black.'}return}
   if(frameChoice!=='adaptive'||!current){paintFrame(frameColors[frameChoice]||frameColors.charcoal);return}
-  const url=current.url;
-  if(colorCache.has(url)){paintFrame(colorCache.get(url));return}
-  paintFrame(frameColors.charcoal);
-  const img=new Image();sampleImage=img;img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
-  function complete(color){
-    if(id!==appearanceSerial)return;
-    cancelSample();
-    if(color){colorCache.set(url,color);if(colorCache.size>100)colorCache.delete(colorCache.keys().next().value);paintFrame(color)}
-    else $('appearanceHint').textContent='Adaptive color unavailable for this image; using charcoal. Videos always use black.';
+  if(screenOff)return;
+  const items=[current,...(currentPair?[currentPair]:[])];
+  const cached=items.map(p=>colorCache.get(p.url));
+  if(cached.every(Boolean)){
+    const color=mixFrameColors(cached.map(x=>x.color));paintFrame(color);
+    hint.textContent='Adaptive color '+color.toUpperCase()+' · cached. Videos always use black.';return;
   }
-  img.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,32,32);complete(mutedColor(ctx.getImageData(0,0,32,32).data))}catch{complete(null)}};
-  img.onerror=()=>complete(null);
-  sampleTimeout=setTimeout(()=>complete(null),5000);
-  img.src=url.replace(/=w1920-h1200$/,'=w64-h64');
+  // Do not delay loading the slide or reset the existing frame while sampling.
+  hint.textContent='Analyzing photo color…';
+  const controller=new AbortController();sampleController=controller;
+  const timer=setTimeout(()=>controller.abort(),12000);
+  Promise.allSettled(items.map(p=>colorFor(p,controller.signal))).then(results=>{
+    if(id!==appearanceSerial||screenOff)return;
+    const colors=results.filter(x=>x.status==='fulfilled').map(x=>x.value);
+    if(colors.length){
+      const color=mixFrameColors(colors.map(x=>x.color));paintFrame(color);
+      const source=colors.some(x=>x.source==='Worker')?'Worker':'direct';
+      hint.textContent='Adaptive color '+color.toUpperCase()+' · '+source+(colors.length<items.length?' · partial pair':'')+'. Videos always use black.';
+    }else{
+      paintFrame(frameColors.charcoal);
+      hint.textContent=sampleRouteUnavailable?'Adaptive color unavailable — deploy Worker V2.6. Using charcoal.':'Adaptive color sample failed; using charcoal.';
+    }
+  }).finally(()=>{clearTimeout(timer);if(sampleController===controller)sampleController=null});
 }
-$('frameColor').onchange=()=>{frameChoice=$('frameColor').value;store(frameKey,frameChoice);applyAppearance()};
+$('frameColor').onchange=()=>{frameChoice=$('frameColor').value;store(frameKey,frameChoice);sampleRouteUnavailable=false;applyAppearance()};
 $('thinBorder').onchange=()=>{borderChoice=$('thinBorder').value;store(borderKey,borderChoice);updateBorder()};
 window.addEventListener('resize',updateBorder);
 clip.addEventListener('loadedmetadata',updateBorder);
@@ -898,7 +982,7 @@ function wakeEligible(press,id,x,y,now){
 function cancelWake(){wakePress=null}
 function enterBlackout(){
   if(screenOff)return;
-  screenOff=true;cancelWake();start=null;clearTap();
+  screenOff=true;cancelWake();start=null;clearTap();++appearanceSerial;cancelSample();clearBlur();
   blackout.hidden=false;
   clearTimeout(videoTestTimer);videoTestTimer=null;
   finishTransition(false);pauseMotion();suspendVideo();
@@ -909,7 +993,7 @@ function enterBlackout(){
 function leaveBlackout(){
   if(!screenOff)return;
   cancelWake();clearTap();start=null;dismissedAt=performance.now();
-  screenOff=false;blackout.hidden=true;blackout.blur();
+  screenOff=false;blackout.hidden=true;blackout.blur();applyAppearance();
   if(!motion)startMotion();
   radioReconcile();schedule();
   if(!current&&photos.length&&!busy)next();
