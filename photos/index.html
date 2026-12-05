@@ -72,13 +72,19 @@
 #screenBlackout[hidden]{display:none}
 #panel #screenOff{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;border:1px solid #d9cdbb;background:#faf5ea;border-radius:8px;font-size:12px;color:#514438;margin:4px 0 8px}
 #screenOff svg{width:16px;height:16px;color:#96632F;flex:none}
-#ambientBackdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#252525}
-#ambientBackdrop[hidden],#ambientRight[hidden]{display:none}
-#ambientBackdrop>div{position:absolute;inset:-18px;background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(16px) brightness(.72) saturate(.9);pointer-events:none}
-#ambientBackdrop.paired #ambientLeft{right:calc(50% - 18px)}
-#ambientBackdrop.paired #ambientRight{left:calc(50% - 18px)}
+#ambientBackdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#ambientBackdrop .ambient-layer{position:absolute;inset:0;overflow:hidden;opacity:0;background:#252525;transition:opacity var(--photo-transition) ease;pointer-events:none}
+#ambientBackdrop .ambient-layer.active{opacity:1}
+#ambientBackdrop .ambient-layer[hidden],#ambientBackdrop .ambient-right[hidden]{display:none}
+#ambientBackdrop .ambient-layer>div{position:absolute;inset:0;overflow:hidden}
+#ambientBackdrop .ambient-layer.paired .ambient-left{right:50%}
+#ambientBackdrop .ambient-layer.paired .ambient-right{left:50%}
+#stage #ambientBackdrop img{position:absolute;inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);object-fit:cover;filter:blur(16px) brightness(.72) saturate(.9);opacity:0;transition:none;pointer-events:none}
+#stage #ambientBackdrop img.ready{opacity:1}
+#stage.transitioning #ambientBackdrop .ambient-layer{transition:none}
+@media(prefers-reduced-motion:reduce){#ambientBackdrop .ambient-layer{transition:none!important}}
 </style></head><body>
-<main id="stage" aria-label="Photo slideshow"><div id="ambientBackdrop" hidden aria-hidden="true"><div id="ambientLeft"></div><div id="ambientRight" hidden></div></div><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><video id="clip" muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video><div id="photoBorder" hidden aria-hidden="true"></div><div id="photoBorder2" hidden aria-hidden="true"></div><div id="transitionCurtain" hidden aria-hidden="true"></div><div id="status" role="status">Personal Photo Gallery</div></main>
+<main id="stage" aria-label="Photo slideshow"><div id="ambientBackdrop" aria-hidden="true"><div class="ambient-layer" id="ambientLayer0" hidden><div class="ambient-left"><img alt="" referrerpolicy="no-referrer"></div><div class="ambient-right" hidden><img alt="" referrerpolicy="no-referrer"></div></div><div class="ambient-layer" id="ambientLayer1" hidden><div class="ambient-left"><img alt="" referrerpolicy="no-referrer"></div><div class="ambient-right" hidden><img alt="" referrerpolicy="no-referrer"></div></div></div><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="primary-photo" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><img class="pair-right" alt="" referrerpolicy="no-referrer"><video id="clip" muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video><div id="photoBorder" hidden aria-hidden="true"></div><div id="photoBorder2" hidden aria-hidden="true"></div><div id="transitionCurtain" hidden aria-hidden="true"></div><div id="status" role="status">Personal Photo Gallery</div></main>
 <section id="panel" hidden aria-label="Slideshow controls"><div id="message" role="status"></div>
 <div class="controls transport"><button id="prev" disabled aria-label="Previous photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Previous</span></button><button id="pause" class="primary" aria-label="Pause slideshow"><span id="pauseIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg></span><span id="pauseLabel">Pause</span></button><button id="next" aria-label="Next photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><span>Next</span></button><button id="zoom" aria-label="Explore image"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5m-2.5-2.5v5"/></svg><span>Explore</span></button></div>
 <div class="controls secondary"><label class="interval-control"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Interval</span> <select id="interval" aria-label="Slideshow interval"><option value="15">15 sec</option><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></label><button id="refresh" aria-label="Refresh album"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.8 7.1M20 4v6h-6"/></svg><span>Refresh</span></button><button id="close" aria-label="Close menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -131,7 +137,7 @@ if(!Object.prototype.hasOwnProperty.call(frameColors,frameChoice)&&!['adaptive',
 if(!['off','white','charcoal','auto'].includes(borderChoice))borderChoice='off';
 $('frameColor').value=frameChoice;$('thinBorder').value=borderChoice;
 let actualFrame=frameColors.charcoal,appearanceSerial=0,sampleController=null,sampleRouteUnavailable=false;
-const colorCache=new Map(),border=$('photoBorder');
+const colorCache=new Map(),border=$('photoBorder'),blurLayers=[ $('ambientLayer0'),$('ambientLayer1') ],blurJobs=[null,null];
 function luminance(hex){const n=parseInt(hex.slice(1),16);return .2126*(n>>16&255)+.7152*(n>>8&255)+.0722*(n&255)}
 function fitRect(w,h,iw,ih){
   if(!(w>0&&h>0&&iw>0&&ih>0))return null;
@@ -221,19 +227,58 @@ async function getSample(p,signal){
   }
   return {pixels:await decodeSample(base+'=w64-h64',signal,true),source:'direct'};
 }
-function clearBlur(){
-  $('ambientBackdrop').hidden=true;$('ambientBackdrop').classList.remove('paired');
-  for(const id of ['ambientLeft','ambientRight']){$(id).style.backgroundImage='none'}
-  $('ambientRight').hidden=true;
+function clearBlurLayer(index){
+  const job=blurJobs[index];if(job){job.cancel();blurJobs[index]=null}
+  const node=blurLayers[index];node.classList.remove('active','paired');node.hidden=true;
+  node.querySelector('.ambient-right').hidden=true;
+  for(const img of node.querySelectorAll('img')){img.onload=img.onerror=null;img.classList.remove('ready');img.removeAttribute('src')}
+}
+function clearBlur(){clearBlurLayer(0);clearBlurLayer(1)}
+function blurThumbnail(img,p){
+  let finish;
+  const promise=new Promise(resolve=>{
+    let done=false;
+    finish=ok=>{
+      if(done)return;done=true;img.onload=img.onerror=null;
+      if(ok)img.classList.add('ready');else{img.classList.remove('ready');img.removeAttribute('src')}
+      resolve(ok);
+    };
+    try{
+      img.onload=()=>finish(true);img.onerror=()=>finish(false);
+      img.src=sampleBase(p)+'=w64-h64';
+      if(img.complete&&img.naturalWidth>0)finish(true);
+    }catch{finish(false)}
+  });
+  return {promise,cancel:()=>finish(false)};
+}
+function prepareBlur(index,p,partner){
+  clearBlurLayer(index);
+  if(frameChoice!=='blur'||screenOff||!p||p.isVideo===true)return null;
+  const node=blurLayers[index],right=node.querySelector('.ambient-right'),imgs=node.querySelectorAll('img');
+  node.classList.toggle('paired',!!partner);right.hidden=!partner;node.hidden=false;
+  const requests=[blurThumbnail(imgs[0],p)];if(partner)requests.push(blurThumbnail(imgs[1],partner));
+  let timer;
+  const job={node,requests,promise:Promise.all(requests.map(r=>r.promise)),cancel(){clearTimeout(timer);requests.forEach(r=>r.cancel())},async settle(){
+    // Photo loading and thumbnail loading overlap; wait at most 350ms extra.
+    await Promise.race([job.promise,new Promise(resolve=>{timer=setTimeout(resolve,350)})]);
+    job.cancel();
+  }};
+  blurJobs[index]=job;return job;
+}
+function activateBlur(index,partner){
+  const node=blurLayers[index];
+  if(node.hidden)return null;
+  if(!partner){node.classList.remove('paired');node.querySelector('.ambient-right').hidden=true;const img=node.querySelector('.ambient-right img');img.classList.remove('ready');img.removeAttribute('src')}
+  node.classList.add('active');return node;
 }
 function showBlur(){
-  const backdrop=$('ambientBackdrop'),left=$('ambientLeft'),right=$('ambientRight');
-  try{
-    left.style.backgroundImage='url("'+sampleBase(current)+'=w64-h64")';
-    right.hidden=!currentPair;backdrop.classList.toggle('paired',!!currentPair);
-    right.style.backgroundImage=currentPair?'url("'+sampleBase(currentPair)+'=w64-h64")':'none';
-    backdrop.hidden=false;
-  }catch{clearBlur()}
+  const index=front,p=current,partner=currentPair,id=appearanceSerial;
+  const job=prepareBlur(index,p,partner);
+  if(!job)return;
+  job.settle().then(()=>{
+    if(id!==appearanceSerial||index!==front||blurJobs[index]!==job||screenOff||frameChoice!=='blur')return;
+    activateBlur(index,partner);
+  });
 }
 async function colorFor(p,signal){
   const cached=colorCache.get(p.url);if(cached)return {...cached,cached:true};
@@ -243,12 +288,12 @@ async function colorFor(p,signal){
   colorCache.set(p.url,entry);if(colorCache.size>400)colorCache.delete(colorCache.keys().next().value);
   return entry;
 }
-function applyAppearance(){
-  const id=++appearanceSerial;cancelSample();clearBlur();
+function applyAppearance(preserveBlur=false){
+  const id=++appearanceSerial;cancelSample();if(!preserveBlur)clearBlur();
   const hint=$('appearanceHint');
   hint.textContent='Videos always use black.';
   if(current&&current.isVideo===true){paintFrame('#000000');return}
-  if(frameChoice==='blur'&&current){paintFrame(frameColors.charcoal);if(!screenOff){showBlur();hint.textContent='Ambient Blur · low-resolution image background. Videos always use black.'}return}
+  if(frameChoice==='blur'&&current){paintFrame(frameColors.charcoal);if(!screenOff){if(!preserveBlur)showBlur();hint.textContent='Ambient Blur · low-resolution image background. Videos always use black.'}return}
   if(frameChoice!=='adaptive'||!current){paintFrame(frameColors[frameChoice]||frameColors.charcoal);return}
   if(screenOff)return;
   const items=[current,...(currentPair?[currentPair]:[])];
@@ -274,7 +319,7 @@ function applyAppearance(){
     }
   }).finally(()=>{clearTimeout(timer);if(sampleController===controller)sampleController=null});
 }
-$('frameColor').onchange=()=>{frameChoice=$('frameColor').value;store(frameKey,frameChoice);sampleRouteUnavailable=false;applyAppearance()};
+$('frameColor').onchange=()=>{finishTransition(true);frameChoice=$('frameColor').value;store(frameKey,frameChoice);sampleRouteUnavailable=false;applyAppearance()};
 $('thinBorder').onchange=()=>{borderChoice=$('thinBorder').value;store(borderKey,borderChoice);updateBorder()};
 window.addEventListener('resize',updateBorder);
 clip.addEventListener('loadedmetadata',updateBorder);
@@ -380,11 +425,12 @@ function finishTransition(resume=false){
   stage.classList.remove('transitioning');
   if(t.oldPrimary&&!t.oldPrimary.classList.contains('active'))cancelLayerMotion(t.oldPrimary);
   if(t.oldPartner&&!t.oldPartner.classList.contains('active')&&!t.oldPartner.onload)t.oldPartner.removeAttribute('src');
+  if(t.oldBlurIndex!==undefined&&!blurLayers[t.oldBlurIndex].classList.contains('active'))clearBlurLayer(t.oldBlurIndex);
   if(resume){startMotion(t.duration);reconcileMotion()}
 }
-function beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner){
+function beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner,oldBlurIndex,blurIn,blurOut){
   const duration=mode==='instant'?0:transitionSeconds*1000;
-  const t={duration,animations:[],timer:null,oldPrimary,oldPartner};
+  const t={duration,animations:[],timer:null,oldPrimary,oldPartner,oldBlurIndex};
   slideTransition=t;const sign=++transitionSerial%2?1:-1;
   if(!duration){finishTransition(true);return}
   // CSS crossfade fallback for older WebViews without Web Animations.
@@ -398,6 +444,10 @@ function beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner){
       t.animations.push(img.animate(transitionFrames(mode,false,sign,base),{duration,easing:'ease-in-out',fill:'both'}));
     }
     for(const img of incoming)t.animations.push(img.animate(transitionFrames(mode,true,sign),{duration,easing:'ease-in-out',fill:'both'}));
+    // The blurred frame uses the same transition clock as the photographs.
+    const bgMode=mode==='focus'?'crossfade':mode;
+    if(blurOut)t.animations.push(blurOut.animate(transitionFrames(bgMode,false,sign),{duration,easing:'ease-in-out',fill:'both'}));
+    if(blurIn)t.animations.push(blurIn.animate(transitionFrames(bgMode,true,sign),{duration,easing:'ease-in-out',fill:'both'}));
     if(mode==='black'){
       const curtain=$('transitionCurtain');curtain.hidden=false;
       t.animations.push(curtain.animate([{opacity:0},{opacity:1,offset:.5},{opacity:0}],{duration,easing:'linear',fill:'both'}));
@@ -407,6 +457,8 @@ function beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner){
     try{
       for(const img of outgoing)t.animations.push(img.animate([{opacity:1},{opacity:0}],{duration,fill:'both'}));
       for(const img of incoming)t.animations.push(img.animate([{opacity:0},{opacity:1}],{duration,fill:'both'}));
+      if(blurOut)t.animations.push(blurOut.animate([{opacity:1},{opacity:0}],{duration,fill:'both'}));
+      if(blurIn)t.animations.push(blurIn.animate([{opacity:0},{opacity:1}],{duration,fill:'both'}));
     }catch{}
   }
   t.timer=setTimeout(()=>{if(slideTransition===t)finishTransition(true)},duration+35);
@@ -542,11 +594,16 @@ async function showPhoto(p,partner=null){
   const back=1-front,left=layers[back],right=pairLayers[back];
   cancelLayerMotion(left);left.classList.remove('pair-left');right.classList.remove('active');
   const candidate=pairEnabled&&partner&&compatiblePortrait(p,partner)&&inAlbum(partner)?partner:null;
+  const blurJob=prepareBlur(back,p,candidate);
   const rightReady=candidate?load(right,candidate.url).then(()=>true,()=>false):Promise.resolve(false);
-  try{await load(left,p.url)}catch(err){await rightReady;right.removeAttribute('src');throw err}
+  try{await load(left,p.url)}catch(err){await rightReady;right.removeAttribute('src');clearBlurLayer(back);throw err}
   const ready=await rightReady;
-  if(!inAlbum(p))throw Error('Photo no longer in selected albums');
+  if(!inAlbum(p)){clearBlurLayer(back);throw Error('Photo no longer in selected albums')}
   const paired=ready&&pairEnabled&&inAlbum(candidate)&&left.naturalHeight>left.naturalWidth&&right.naturalHeight>right.naturalWidth;
+  if(blurJob&&blurJobs[back]===blurJob)await blurJob.settle();
+  if(!inAlbum(p)){clearBlurLayer(back);throw Error('Photo no longer in selected albums')}
+  if(frameChoice!=='blur'||screenOff||p.isVideo===true)clearBlurLayer(back);
+  const oldBlurIndex=front,blurOut=blurLayers[front].classList.contains('active')?blurLayers[front]:null;
   const oldPrimary=layers[front],oldPartner=pairLayers[front],oldMotion=motionLayers.get(oldPrimary);
   const outgoing=current?[oldPrimary,...(currentPair?[oldPartner]:[])]:[];
   const incoming=paired?[left,right]:[left];
@@ -558,8 +615,12 @@ async function showPhoto(p,partner=null){
   if(paired){left.classList.add('pair-left');right.classList.add('active')}
   else right.removeAttribute('src');
   left.classList.add('active');oldPrimary.classList.remove('active');oldPartner.classList.remove('active');
-  front=back;current=p;currentPair=paired?candidate:null;$('status').hidden=true;applyAppearance();prepareVideo(p);
-  beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner);
+  if(blurOut)blurOut.classList.remove('active');
+  const blurIn=frameChoice==='blur'&&!screenOff&&p.isVideo!==true?activateBlur(back,paired?candidate:null):null;
+  front=back;current=p;currentPair=paired?candidate:null;$('status').hidden=true;applyAppearance(true);prepareVideo(p);
+  beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner,oldBlurIndex,blurIn,blurOut);
+  // Handle the uncommon case where the frame setting changed during photo loading.
+  if(frameChoice==='blur'&&!screenOff&&p.isVideo!==true&&!blurIn)showBlur();
   return currentPair;
 }
 function rememberSlide(p,partner){
