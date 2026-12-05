@@ -204,7 +204,7 @@ function chooseMotion(mode,ratio,serial){
   return mode;
 }
 function motionFrames(w,h,serial,mode,intensity,ratio){
-  const amount={gentle:.05,moderate:.09,cinematic:.14}[intensity]||.05;
+  const amount={gentle:.09,moderate:.14,cinematic:.25}[intensity]||.09;
   const style=chooseMotion(mode,ratio,serial);
   const rect=fitRect(w,h,ratio,1);
   // Base pan distances on the actual photograph, not the empty letterbox.
