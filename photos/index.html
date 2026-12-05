@@ -46,18 +46,31 @@
 #radioSettings #radioToggle[aria-pressed=true]{background:#96632F;color:#fffaf0;border-color:#96632F}
 #radioCategory{flex:1;min-width:0}#radioVolume{flex:1;min-width:0;accent-color:#96632F;padding:0}
 #radioStatus{font-size:11px;color:#795328;line-height:1.4}#radioStatus:empty{display:none}
+#albumSettings{border-top:1px solid #d9cdbb;padding:9px 0 6px;font:12px Arial,sans-serif;color:#514438}
+#albumSettings .album-title{font-weight:600;font-size:13px;margin-bottom:5px}
+#albumChoices{display:flex;flex-wrap:wrap;gap:5px 10px}
+#albumChoices label{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:0;max-width:100%;overflow-wrap:anywhere}
+#albumChoices input{width:19px;height:19px;accent-color:#96632F;flex:none}
+#albumSettings .album-actions{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}
+#albumSettings button{border:1px solid #d9cdbb;background:#faf5ea;border-radius:8px;font-size:12px;padding:8px}
+#albumSettings #albumApply:not(:disabled){background:#96632F;color:#fffaf0}
+#albumNotice{font-size:11px;color:#795328;line-height:1.4;margin:5px 0 0}
+#albumNotice:empty{display:none}
 </style></head><body>
 <main id="stage" aria-label="Photo slideshow"><img alt="" referrerpolicy="no-referrer"><img alt="" referrerpolicy="no-referrer"><video id="clip" muted playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video><div id="photoBorder" hidden aria-hidden="true"></div><div id="status" role="status">Personal Photo Gallery</div></main>
 <section id="panel" hidden aria-label="Slideshow controls"><div id="message" role="status"></div>
 <div class="controls transport"><button id="prev" disabled aria-label="Previous photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Previous</span></button><button id="pause" class="primary" aria-label="Pause slideshow"><span id="pauseIcon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg></span><span id="pauseLabel">Pause</span></button><button id="next" aria-label="Next photo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><span>Next</span></button><button id="zoom" aria-label="Explore image"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5m-2.5-2.5v5"/></svg><span>Explore</span></button></div>
 <div class="controls secondary"><label class="interval-control"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Interval</span> <select id="interval" aria-label="Slideshow interval"><option value="15">15 sec</option><option value="30">30 sec</option><option value="45">45 sec</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></label><button id="refresh" aria-label="Refresh album"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.8 7.1M20 4v6h-6"/></svg><span>Refresh</span></button><button id="close" aria-label="Close menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-<div id="videoSettings"><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Play videos</span><input id="playVideos" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3m13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span>Video sound</span><input id="videoSound" type="checkbox"><span class="switch" aria-hidden="true"></span></label></div><div id="radioSettings"><div class="radio-row"><span class="radio-heading">♫ Background music</span><button id="radioToggle" aria-pressed="false">Play</button></div><div class="radio-row"><select id="radioCategory" aria-label="Music category"><option value="piano">Classical piano</option><option value="classical">Classical music</option><option value="jazz">Jazz</option><option value="guitar">Classical guitar</option><option value="relax">Relaxing classical</option><option value="ambient">Ambient & electronic</option><option value="bossa">Bossa nova</option><option value="jewish">Israeli &amp; Jewish music</option><option value="world">World music</option><option value="nature">Nature sounds</option></select></div><div class="radio-row"><span>Volume</span><input id="radioVolume" aria-label="Music volume" type="range" min="0" max="100" step="5" value="25"><span id="radioVolumeLabel">25%</span></div><div id="radioStatus" role="status"></div></div><details id="appearance"><summary>Appearance</summary><div class="appearance-options"><label>Frame color<select id="frameColor"><option value="charcoal">Charcoal</option><option value="black">Black</option><option value="parchment">Parchment</option><option value="slate">Muted slate blue</option><option value="forest">Muted forest green</option><option value="adaptive">Adaptive</option></select></label><label>Thin border<select id="thinBorder"><option value="off">Off</option><option value="white">White</option><option value="charcoal">Charcoal</option><option value="auto">Auto</option></select></label></div><p id="appearanceHint">Videos always use black.</p></details><details id="setup"><summary>Connection settings</summary><p id="albumDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Album not yet loaded.</p><p id="videoDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Video playback: not attempted yet.</p><button id="testVideo" disabled>Test automatic video</button><label>Private access token<br><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button id="save">Save and connect</button> <button id="forget">Forget connection</button><p>Stored only in this browser. Use a trusted device.</p></details></section>
+<div id="videoSettings"><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><span>Play videos</span><input id="playVideos" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label><label><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3m13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span>Video sound</span><input id="videoSound" type="checkbox"><span class="switch" aria-hidden="true"></span></label></div><section id="albumSettings" aria-label="Photo albums"><div class="album-title">Photo albums</div><div id="albumChoices"><label><input type="checkbox" id="album-main" checked><span id="albumName-main">Main album</span></label><label><input type="checkbox" id="album-second" disabled><span id="albumName-second">Album 2</span></label><label><input type="checkbox" id="album-third" disabled><span id="albumName-third">Album 3</span></label></div><div class="album-actions"><button id="albumAll" disabled>Select all</button><button id="albumMain" disabled>Main only</button><button id="albumApply" disabled>Apply</button></div><div id="albumNotice" role="status"></div></section><div id="radioSettings"><div class="radio-row"><span class="radio-heading">♫ Background music</span><button id="radioToggle" aria-pressed="false">Play</button></div><div class="radio-row"><select id="radioCategory" aria-label="Music category"><option value="piano">Classical piano</option><option value="classical">Classical music</option><option value="jazz">Jazz</option><option value="guitar">Classical guitar</option><option value="relax">Relaxing classical</option><option value="ambient">Ambient & electronic</option><option value="bossa">Bossa nova</option><option value="jewish">Israeli &amp; Jewish music</option><option value="world">World music</option><option value="nature">Nature sounds</option></select></div><div class="radio-row"><span>Volume</span><input id="radioVolume" aria-label="Music volume" type="range" min="0" max="100" step="5" value="25"><span id="radioVolumeLabel">25%</span></div><div id="radioStatus" role="status"></div></div><details id="appearance"><summary>Appearance</summary><div class="appearance-options"><label>Frame color<select id="frameColor"><option value="charcoal">Charcoal</option><option value="black">Black</option><option value="parchment">Parchment</option><option value="slate">Muted slate blue</option><option value="forest">Muted forest green</option><option value="adaptive">Adaptive</option></select></label><label>Thin border<select id="thinBorder"><option value="off">Off</option><option value="white">White</option><option value="charcoal">Charcoal</option><option value="auto">Auto</option></select></label></div><p id="appearanceHint">Videos always use black.</p></details><details id="setup"><summary>Connection settings</summary><p id="albumDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Album not yet loaded.</p><p id="videoDiagnostics" role="status" style="font-size:12px;line-height:1.4;color:#795328">Video playback: not attempted yet.</p><button id="testVideo" disabled>Test automatic video</button><label>Private access token<br><input id="token" type="password" autocomplete="off" spellcheck="false"></label><button id="save">Save and connect</button> <button id="forget">Forget connection</button><p>Stored only in this browser. Use a trusted device.</p></details></section>
 <section id="explore" hidden><div id="scroller"><img id="detail" alt="Personal photograph" referrerpolicy="no-referrer"></div><div id="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="closeExplore">Close</button></div></section>
 <script type="application/json" id="radioCatalog">{"piano":{"label":"Classical piano","stations":[["YourClassical Peaceful Piano","https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3"],["YourClassical Peaceful Piano","https://peacefulpiano.stream.publicradio.org/peacefulpiano.aac"]]},"classical":{"label":"Classical music","stations":[["YourClassical Essentials","https://favorites.stream.publicradio.org/favorites.mp3"],["YourClassical Chamber Music","https://chambermusic.stream.publicradio.org/chambermusic.mp3"],["YourClassical Radio","https://ycradio.stream.publicradio.org/ycradio.mp3"]]},"jazz":{"label":"Jazz","stations":[["Jazz24","https://knkx-live-a.edge.audiocdn.com/6285_128k"]]},"guitar":{"label":"Classical guitar","stations":[["YourClassical Guitar","https://favorites.stream.publicradio.org/guitar.mp3"],["YourClassical Guitar","https://favorites.stream.publicradio.org/guitar.aac"]]},"relax":{"label":"Relaxing classical","stations":[["YourClassical Relax","https://relax.stream.publicradio.org/relax.mp3"],["YourClassical Relax","https://relax.stream.publicradio.org/relax.aac"]]},"ambient":{"label":"Ambient & electronic","stations":[["9128.live","https://streams.radio.co/s0aa1e6f4a/listen"]]},"bossa":{"label":"Bossa nova","stations":[["1.FM Bossa Nova Hits","https://strm112.1.fm/bossanova_mobile_mp3"]]},"jewish":{"label":"Israeli & Jewish music","stations":[["JewishMusic Stream","https://stream.jewishmusicstream.com:8000/stream"],["Kol Chai Music","https://media2.93fm.co.il/livemusic"]]},"world":{"label":"World music","stations":[["Radio Paradise Global Mix","https://stream.radioparadise.com/global-128"],["Radio Paradise Global Mix","https://stream.radioparadise.com/global-flac"]]},"nature":{"label":"Nature sounds","stations":[["myNoise Pure Nature","https://purenature-mynoise.radioca.st/stream"]]}}</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), stage=$('stage'),layers=[...stage.querySelectorAll('img')], endpoint='https://ambient-photos.cubland.workers.dev/album', key='ambient.personal.token.v1', delayKey='ambient.personal.interval.v1';
 let token='', photos=[],queue=[],current=null,front=0,paused=false,timer=null,refreshTimer=null,preload=null,preloadUrl='',busy=false,syncing=false,zoomLevel=1;
+const albumSlots=['main','second','third'],albumDefaults={main:'Main album',second:'Album 2',third:'Album 3'};
+let activeAlbums=['main'],availableAlbums=new Set(['main']),albumRun=0,albumRequest=null;
+const albumCollections=new Map();
 const viewed=[],historyLimit=200;
 let historyIndex=-1;
 function inAlbum(p){return photos.some(item=>item.url===p.url)}
@@ -65,7 +78,7 @@ function historyTarget(direction){
   for(let i=historyIndex+direction;i>=0&&i<viewed.length;i+=direction){if(inAlbum(viewed[i]))return i}
   return -1;
 }
-function updatePrevious(){$('prev').disabled=busy||historyTarget(-1)<0;$('testVideo').disabled=busy||!playVideos||!photos.some(p=>videoUrl(p))}
+function updatePrevious(){$('prev').disabled=busy||historyTarget(-1)<0;$('testVideo').disabled=busy||!playVideos||!photos.some(p=>videoUrl(p));updateAlbumApply()}
 function stored(k){try{return localStorage.getItem(k)||''}catch{return ''}}
 function store(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
 token=stored(key);
@@ -304,77 +317,166 @@ function installCollection(incoming,complete){
   updatePrevious();
 }
 function diagnose(label){$('albumDiagnostics').textContent=label+' · '+photos.length.toLocaleString()+' items available · '+photos.filter(p=>p.isVideo===true).length+' videos'}
-async function requestPage(cursor){
+function draftAlbums(){return albumSlots.filter(id=>$('album-'+id).checked&&availableAlbums.has(id))}
+function updateAlbumApply(){
+  const draft=draftAlbums(),changed=draft.join(',')!==activeAlbums.join(',');
+  $('albumApply').disabled=busy||!token||!draft.length||!changed;
+  $('albumAll').disabled=availableAlbums.size<2;
+  $('albumMain').disabled=!availableAlbums.has('main')||draft.join(',')==='main';
+  for(const id of albumSlots)$('album-'+id).disabled=!availableAlbums.has(id);
+}
+function setAlbumDraft(ids){for(const id of albumSlots)$('album-'+id).checked=ids.includes(id);updateAlbumApply()}
+function albumName(id){return $('albumName-'+id).textContent}
+function updateAlbumChoices(data){
+  if(!data||data.albumVersion!==1||!Array.isArray(data.albums))return;
+  const draft=draftAlbums(),configured=new Set();
+  for(const item of data.albums){
+    if(!item||!albumSlots.includes(item.id)||item.configured!==true)continue;
+    configured.add(item.id);
+    if(typeof item.name==='string'&&item.name.trim())$('albumName-'+item.id).textContent=item.name.trim().slice(0,80);
+  }
+  // Keep active slots visible even if a configuration disappears. Never fall back.
+  availableAlbums=new Set([...configured,...activeAlbums]);
+  setAlbumDraft(draft.filter(id=>availableAlbums.has(id)));
+}
+function clearAlbumDisplay(){
+  clearTimeout(timer);timer=null;clearTimeout(videoTestTimer);videoTestTimer=null;
+  current=null;releaseVideo();cancelSample();appearanceSerial++;colorCache.clear();
+  for(const layer of layers){layer.classList.remove('active');layer.removeAttribute('src')}
+  if(preload){preload.removeAttribute('src');preload=null}preloadUrl='';
+  $('detail').removeAttribute('src');$('explore').hidden=true;
+  $('photoBorder').hidden=true;applyAppearance();
+  $('status').hidden=false;$('status').textContent='Loading selected albums…';
+}
+function applyAlbumSelection(){
+  if(busy||!token)return;
+  const selected=draftAlbums();
+  if(!selected.length||selected.join(',')===activeAlbums.join(','))return;
+  ++albumRun;if(albumRequest)albumRequest.abort();albumRequest=null;
+  clearTimeout(refreshTimer);syncing=false;
+  activeAlbums=selected;albumCollections.clear();photos=[];queue=[];viewed.length=0;historyIndex=-1;
+  clearAlbumDisplay();$('message').textContent='';$('albumNotice').textContent='';
+  updatePrevious();closePanel();sync(false);
+}
+for(const id of albumSlots)$('album-'+id).onchange=updateAlbumApply;
+$('albumAll').onclick=()=>setAlbumDraft(albumSlots.filter(id=>availableAlbums.has(id)));
+$('albumMain').onclick=()=>setAlbumDraft(['main']);
+$('albumApply').onclick=applyAlbumSelection;
+function combinedAlbums(){
+  const urls=new Set(),uids=new Set(),combined=[];
+  for(const id of activeAlbums){
+    for(const p of albumCollections.get(id)||[]){
+      if(urls.has(p.url)||(p.uid&&uids.has(p.uid)))continue;
+      urls.add(p.url);if(p.uid)uids.add(p.uid);combined.push(p);
+    }
+  }
+  return combined;
+}
+function publishAlbum(id,incoming,complete){
+  if(!activeAlbums.includes(id))return;
+  albumCollections.set(id,mergedCollection(albumCollections.get(id)||[],incoming,complete));
+  installCollection(combinedAlbums(),true);
+}
+function assertAlbumRun(run){if(run!==albumRun)throw Object.assign(Error('Selection changed'),{permanent:true})}
+async function albumJSON(url,init,run){
+  assertAlbumRun(run);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+  albumRequest=controller;
+  try{
+    const res=await fetch(url,{...init,signal:controller.signal});
+    assertAlbumRun(run);
+    if(!res.ok)throw Object.assign(Error(res.status===401?'Access token rejected': 'Connection returned '+res.status),{permanent:[400,401,403,404,409].includes(res.status),status:res.status});
+    const data=await res.json();assertAlbumRun(run);return data;
+  }finally{clearTimeout(timeout);if(albumRequest===controller)albumRequest=null}
+}
+async function requestPage(id,cursor,run){
   let last;
   for(let attempt=0;attempt<3;attempt++){
-    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+    assertAlbumRun(run);
     try{
       const headers={Authorization:'Bearer '+token};
-      const init={headers,cache:'no-store',signal:controller.signal};
+      const init={headers,cache:'no-store'};
       if(cursor){init.method='POST';headers['Content-Type']='application/json';init.body=JSON.stringify({cursor})}
-      const res=await fetch(endpoint,init);
-      if(res.status===401)throw Object.assign(Error('Access token rejected'),{permanent:true});
-      if(!res.ok)throw Error('Connection returned '+res.status);
-      return await res.json();
-    }catch(err){last=err;if(err.permanent)throw err}
-    finally{clearTimeout(timeout)}
+      const data=await albumJSON(endpoint+'?album='+encodeURIComponent(id),init,run);
+      if(!data||(data.albumId!==id&&!(id==='main'&&data.albumId===undefined)))throw Object.assign(Error('Album identity mismatch — Worker upgrade required'),{permanent:true});
+      return data;
+    }catch(err){assertAlbumRun(run);last=err;if(err.permanent)throw err}
     if(attempt<2)await new Promise(resolve=>setTimeout(resolve,1000*2**attempt));
   }
   throw last;
 }
 async function sync(connecting=false){
   if(syncing||!token)return;
+  const run=++albumRun,selected=activeAlbums.slice();
   syncing=true;clearTimeout(refreshTimer);
-  const found=new Map(),seen=new Set();let page=0,allValid=true,complete=false;
+  let allComplete=true,connected=false;const warnings=[];
   try{
-    diagnose('Retrieving album');
-    let cursor=null;
-    do{
-      const data=await requestPage(cursor);page++;
-      const parsed=validPage(data);allValid=allValid&&parsed.valid;
-      if(page===1&&!parsed.list.length)throw Error('No photos found');
-      if(data.paginationVersion===1&&data.page!==page)throw Error('Unexpected page number');
-      if(page>1&&!parsed.list.length&&data.nextCursor)throw Error('Empty continuation page');
-      for(const p of parsed.list)found.set(p.url,p);
-      installCollection(parsed.list,false);
-      if(page===1){
-        $('message').textContent='';
-        if(connecting){
-          const saved=store(key,token);$('token').value='';$('setup').open=false;
-          if(saved)closePanel();else $('message').textContent='Browser storage unavailable; token must be re-entered after restart.';
-        }
-        if(!current)await next();
-        else {prime();if(!timer&&!videoActive)schedule()}
+    try{
+      const info=await albumJSON(endpoint.replace(/\/album$/,'/albums'),{headers:{Authorization:'Bearer '+token},cache:'no-store'},run);
+      assertAlbumRun(run);updateAlbumChoices(info);
+    }catch(err){assertAlbumRun(run);if(err.status===401)throw err}
+    for(const id of selected){
+      const found=new Map(),seen=new Set();let page=0,allValid=true,complete=false,cursor=null;
+      try{
+        do{
+          assertAlbumRun(run);diagnose('Retrieving '+albumName(id));
+          const data=await requestPage(id,cursor,run);assertAlbumRun(run);page++;
+          const parsed=validPage(data);allValid=allValid&&parsed.valid;
+          if(page===1&&!parsed.list.length&&!(data.complete===true&&!data.nextCursor&&parsed.valid))throw Error('No photos found');
+          if(data.paginationVersion===1&&data.page!==page)throw Error('Unexpected page number');
+          if(page>1&&!parsed.list.length&&data.nextCursor)throw Error('Empty continuation page');
+          for(const p of parsed.list)found.set(p.url,p);
+          publishAlbum(id,parsed.list,false);
+          if(!connected){
+            connected=true;$('message').textContent='';
+            if(connecting){
+              const saved=store(key,token);$('token').value='';$('setup').open=false;
+              if(saved)closePanel();else $('message').textContent='Browser storage unavailable; token must be re-entered after restart.';
+            }
+          }
+          if(!current&&photos.length&&!busy){await next();assertAlbumRun(run)}
+          else if(current){prime();if(!timer&&!videoActive)schedule()}
+          diagnose(albumName(id)+' · Loaded page '+page);
+          if(data.paginationVersion!==1)throw Error('First page only — Worker upgrade required');
+          cursor=typeof data.nextCursor==='string'&&data.nextCursor?data.nextCursor:null;
+          if(!cursor){
+            complete=data.complete===true&&allValid;
+            if(!complete)throw Error(data.warning||'Album incomplete');
+            break;
+          }
+          if(seen.has(cursor)||page>=100)throw Error('Pagination safety limit reached');
+          seen.add(cursor);await new Promise(resolve=>setTimeout(resolve,250));assertAlbumRun(run);
+        }while(cursor);
+        if(complete)publishAlbum(id,[...found.values()],true);
+      }catch(err){
+        assertAlbumRun(run);
+        warnings.push(albumName(id)+': '+err.message);
+        if(err.status===401)throw err;
       }
-      diagnose('Loaded page '+page+' ('+found.size.toLocaleString()+' retrieved)');
-      if(data.paginationVersion!==1){
-        diagnose('First page only — Worker upgrade required');break;
-      }
-      cursor=typeof data.nextCursor==='string'&&data.nextCursor?data.nextCursor:null;
-      if(!cursor){
-        complete=data.complete===true&&allValid;
-        if(!complete)diagnose(data.warning||'Album incomplete; retained existing items');
-        break;
-      }
-      if(seen.has(cursor)||page>=100)throw Error('Pagination safety limit reached');
-      seen.add(cursor);
-      await new Promise(resolve=>setTimeout(resolve,250));
-    }while(cursor);
-    if(complete){
-      installCollection([...found.values()],true);
-      diagnose('Complete album · '+page+' page'+(page===1?'':'s')+' · '+new Date().toLocaleTimeString());
-      if(current&&!photos.some(p=>p.url===current.url)&&!busy&&$('explore').hidden)await next();
-      else prime();
-      retryAfter(3600000);
-    }else retryAfter(300000);
+      if(!complete)allComplete=false;
+    }
+    assertAlbumRun(run);
+    $('albumNotice').textContent=warnings.join(' · ');
+    if(!photos.length){
+      if(!busy)clearAlbumDisplay();
+      $('status').textContent=warnings.length?'Selected albums unavailable':'Selected albums are empty';
+      if(warnings.length&&!connected){$('message').textContent=warnings.join(' · ');openPanel()}
+    }else if(!busy&&$('explore').hidden&&(!current||!inAlbum(current))){
+      if(current)clearAlbumDisplay();
+      await next();assertAlbumRun(run);
+    }else prime();
+    diagnose(allComplete?'Selected albums refreshed':'Refresh incomplete');
+    retryAfter(allComplete?3600000:300000);
   }catch(err){
+    if(run!==albumRun)return;
     diagnose('Refresh incomplete: '+err.message);
+    $('albumNotice').textContent=err.message;
     if(!current){
       $('message').textContent='Album refresh failed: '+err.message;
       $('status').textContent='Album unavailable — check connection settings';$('setup').open=true;openPanel();
     }
     retryAfter(300000);
-  }finally{syncing=false}
+  }finally{if(run===albumRun){syncing=false;updateAlbumApply()}}
 }
 // Single tap advances when closed; double tap opens; outside tap closes immediately.
 const tapWindow=320,tapSlop=32;
@@ -531,6 +633,7 @@ document.addEventListener('visibilitychange',radioReconcile);
 window.addEventListener('pagehide',()=>{radioHidden=true;radioReconcile()});
 window.addEventListener('pageshow',()=>{radioHidden=false;radioReconcile()});
 radioControls();
+updateAlbumApply();
 
 if(token){$('status').textContent='Loading photographs…';sync(false)}else{$('status').textContent='Connect your Google Photos album';$('setup').open=true;openPanel()}
 </script></body></html>
