@@ -1,4 +1,4 @@
-/* Ravinia Railway v20.1. Live with official schedule fallback only. */
+/* Ravinia Railway v20.2. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -110,6 +110,15 @@ function scheduledMarkers(at){
  return out;
 }
 function nextScheduled(s,dir){if(!schedule||!geometry)return [];let target=locationTarget(s),out=[],today=dateKey(now());for(let k of [-1,0,1,2].map(n=>addDay(today,n)))for(let [id,trip] of Object.entries(schedule.trips)){if(direction(trip)!==dir||!activeService(trip.service,k)||!tripSpan(trip,target.mile))continue;let u=updateFor(id,k);if(cancelled(u)||active.some(t=>t.tripId===id&&t.k===k))continue;let row=target.sid&&trip.stops.find(r=>r[0]===target.sid),stopsHere=servesStation(row,u),sched=row?scheduled(row,k,'arrival'):scheduledPass(trip,k,target.mile);if(sched==null)continue;let pred=stopsHere?arrTime(u,row,k):null,time=pred?pred.time:sched;if(time<now()-10000||time>now()+48*3600000)continue;out.push({id:trainNo(id),tripId:id,k,key:id+'|'+k,dir,time,sched,stopsHere,source:pred?pred.source:stopsHere?'Scheduled only':'Scheduled pass estimate',livePrediction:!!pred})}return out.sort((a,b)=>a.time-b.time)}
+// Stopping status is independent of position accuracy, and follows the selected station.
+function stationService(t,s){
+ if(!t.trip||!Array.isArray(t.trip.stops)||!geometry)return 'unknown';
+ const target=locationTarget(s);if(!target.sid||!Number.isFinite(target.mile))return 'unknown';
+ const u=updateFor(t.tripId,t.k);
+ const row=t.trip.stops.find(r=>r[0]===target.sid);
+ if(servesStation(row,u))return 'stop';
+ return tripSpan(t.trip,target.mile)?'pass':'other';
+}
 function approaching(s,dir){if(!geometry)return [];let target=locationTarget(s);let liveRows=active.filter(t=>t.dir===dir).map(t=>{let e=trainEstimate(t,target);return e?{...t,...e,livePrediction:e.time!=null&&!e.source.startsWith('Scheduled')}:null}).filter(Boolean);let list=liveRows.concat(nextScheduled(s,dir)).filter(t=>t.stopsHere===true);return list.sort((a,b)=>(a.time==null?Infinity:a.time)-(b.time==null?Infinity:b.time))}
 function label(t){return t.stopsHere?'Stops here':'Passes through'}
 function countdown(t){if(t.time==null)return 'ETA unavailable';let n=Math.ceil((t.time-now())/60000);return n<=0?'Due now':n>=60?Math.floor(n/60)+'h '+(n%60)+'m':n+' min'}
@@ -347,6 +356,7 @@ render=function(){
  const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
  if(!schedule||!geometry){trains=[];if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{if(p.mode==='adult'&&p.ambient===true)ambientNextTrain([],[]);else $('cards').innerHTML='<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}return}
  active=buildActive();trains=pos?active:scheduledMarkers(now());
+ for(const t of trains)t.stationService=stationService(t,s);
  if(p.mode==='commute'){commuteLive();return}
  svg();const north=approaching(s,-1),south=approaching(s,1);
  if(p.mode==='adult'&&p.ambient===true)ambientNextTrain(north,south);
