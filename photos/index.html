@@ -428,8 +428,10 @@ function reconcileMotion(){
     if(motionBorder){motionBorder.currentTime=motion.animation.currentTime||0;motionBorder.play()}
   }
 }
-function chooseTransition(mode,reduced,hasPrevious,video){
-  if(reduced||!hasPrevious||mode==='instant')return 'instant';
+function chooseTransition(mode,reduced,hasPrevious,video,manualSweep=0){
+  if(reduced||!hasPrevious)return 'instant';
+  if(manualSweep)return 'reveal';
+  if(mode==='instant')return 'instant';
   if(video)return 'crossfade';
   if(mode==='random')return ['crossfade','black','slide','reveal','push'][Math.floor(Math.random()*5)];
   return mode;
@@ -454,12 +456,12 @@ function finishTransition(resume=false){
   if(t.oldPrimary&&!t.oldPrimary.classList.contains('active'))cancelLayerMotion(t.oldPrimary);
   if(t.oldPartner&&!t.oldPartner.classList.contains('active')&&!t.oldPartner.onload)t.oldPartner.removeAttribute('src');
   if(t.oldBlurIndex!==undefined&&!blurLayers[t.oldBlurIndex].classList.contains('active'))clearBlurLayer(t.oldBlurIndex);
-  if(resume){if(!motion)startMotion(t.duration);reconcileMotion()}
+  if(resume){if(!motion)startMotion(t.duration);reconcileMotion();if(t.manualSweep&&videoActive&&canRun())runVideo()}
 }
-function beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner,oldBlurIndex,blurIn,blurOut){
+function beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner,oldBlurIndex,blurIn,blurOut,manualSweep=0){
   const duration=mode==='instant'?0:transitionSeconds*1000;
-  const t={duration,animations:[],timer:null,oldPrimary,oldPartner,oldBlurIndex};
-  slideTransition=t;const sign=++transitionSerial%2?1:-1;
+  const t={duration,animations:[],timer:null,oldPrimary,oldPartner,oldBlurIndex,manualSweep};
+  slideTransition=t;const sign=manualSweep||(++transitionSerial%2?1:-1);
   if(!duration){finishTransition(true);return}
   // CSS crossfade fallback for older WebViews without Web Animations.
   if(!incoming[0]?.animate){
@@ -556,7 +558,7 @@ function prepareVideo(p){
   videoReport('Video selected; waiting to start.');
 }
 function runVideo(){
-  if(!videoActive||!canRun())return;
+  if(!videoActive||!canRun()||slideTransition?.manualSweep)return;
   const id=videoSession;
   if(!watchdog){lastProgress=Date.now();lastMediaTime=clip.currentTime||0;watchdog=setInterval(()=>{
     if(id!==videoSession||!videoActive||!canRun())return;
@@ -620,7 +622,7 @@ function refill(){queue=shuffle(photos.slice());if(queue.length>1&&current){
 function schedule(){clearTimeout(timer);timer=null;reconcileMotion();if(videoTestTimer!==null){pauseMotion();return}if(!canRun()){suspendVideo();return}if(videoActive){runVideo();return}if(photos.length)timer=setTimeout(next,seconds*1000)}
 function prime(){const forward=historyTarget(1);if(forward<0&&!queue.length)refill();const p=forward>=0?viewed[forward]:queue[0];if(!p||p.url===preloadUrl)return;preload=new Image();preload.referrerPolicy='no-referrer';preloadUrl=p.url;preload.src=p.url}
 function load(img,url){return new Promise((resolve,reject)=>{let t;const finish=ok=>{clearTimeout(t);img.onload=img.onerror=null;ok?resolve():reject(Error('Image unavailable'))};img.onload=()=>finish(true);img.onerror=()=>finish(false);t=setTimeout(()=>finish(false),12000);img.src=url})}
-async function showPhoto(p,partner=null){
+async function showPhoto(p,partner=null,manualSweep=0){
   finishTransition(false);
   const back=1-front,left=layers[back],right=pairLayers[back];
   cancelLayerMotion(left);left.classList.remove('pair-left');right.classList.remove('active');
@@ -638,7 +640,7 @@ async function showPhoto(p,partner=null){
   const oldPrimary=layers[front],oldPartner=pairLayers[front],oldMotion=motionLayers.get(oldPrimary);
   const outgoing=current?[oldPrimary,...(currentPair?[oldPartner]:[])]:[];
   const incoming=paired?[left,right]:[left];
-  const mode=chooseTransition(transitionMode,reducedMotion(),!!current,current?.isVideo===true||p.isVideo===true);
+  const mode=chooseTransition(transitionMode,reducedMotion(),!!current,current?.isVideo===true||p.isVideo===true,manualSweep);
   if(oldMotion)oldMotion.pause();
   motion=null;cancelMotionBorder();
   releaseVideo();
@@ -652,7 +654,7 @@ async function showPhoto(p,partner=null){
   // Establish the incoming photo's first motion pose before it becomes visible.
   // Leave it paused until its transition is finished.
   startMotion(mode==='instant'?0:transitionSeconds*1000);
-  beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner,oldBlurIndex,blurIn,blurOut);
+  beginTransition(mode,incoming,outgoing,oldPrimary,oldPartner,oldBlurIndex,blurIn,blurOut,manualSweep);
   // Handle the uncommon case where the frame setting changed during photo loading.
   if(frameChoice==='blur'&&!screenOff&&p.isVideo!==true&&!blurIn)showBlur();
   return currentPair;
@@ -661,14 +663,15 @@ function rememberSlide(p,partner){
   viewed.splice(historyIndex+1);viewed.push({...p,partner:partner||null});
   if(viewed.length>historyLimit)viewed.shift();historyIndex=viewed.length-1;
 }
-async function navigate(direction,forced=null){
+async function navigate(direction,forced=null,manual=false){
+  const manualSweep=manual?(direction<0?-1:1):0;
   if(videoTestTimer!==null){clearTimeout(videoTestTimer);videoTestTimer=null}
   if(screenOff||busy||!photos.length){schedule();return}
   if(direction<0&&historyTarget(-1)<0)return;
   clearTimeout(timer);busy=true;pauseMotion();suspendVideo();updatePrevious();
   try{
     if(forced){
-      await showPhoto(forced);queue=queue.filter(p=>p.url!==forced.url);
+      await showPhoto(forced,null,manualSweep);queue=queue.filter(p=>p.url!==forced.url);
       rememberSlide(forced,null);prime();return;
     }
     let i=historyTarget(direction);
@@ -677,7 +680,7 @@ async function navigate(direction,forced=null){
         try{
           const entry=viewed[i],p=photos.find(p=>p.url===entry.url);
           const partner=entry.partner&&photos.find(q=>q.url===entry.partner.url);
-          await showPhoto(p,partner);historyIndex=i;prime();return
+          await showPhoto(p,partner,manualSweep);historyIndex=i;prime();return
         }catch{}
       }
       i+=direction;
@@ -689,7 +692,7 @@ async function navigate(direction,forced=null){
       if(!p||!inAlbum(p))continue;
       try{
         const partner=pairEnabled?choosePartner(p,queue,albumCollections,activeAlbums):null;
-        const displayed=await showPhoto(p,partner);
+        const displayed=await showPhoto(p,partner,manualSweep);
         if(displayed)queue=queue.filter(q=>q.url!==displayed.url);
         rememberSlide(p,displayed);prime();return;
       }catch{}
@@ -699,7 +702,8 @@ async function navigate(direction,forced=null){
   }finally{busy=false;updatePrevious();schedule()}
 }
 function next(){return navigate(1)}
-function previous(){return navigate(-1)}
+function previous(){return navigate(-1,null,true)}
+function manualNext(){return navigate(1,null,true)}
 function openPanel(collapsed=false){if(screenOff)return;if(videoTestTimer!==null){clearTimeout(videoTestTimer);videoTestTimer=null;videoReport('Test canceled.')} const panel=$('panel');if(collapsed){for(const detail of panel.querySelectorAll('details'))detail.open=false;panel.scrollTop=0}panel.hidden=false;schedule()}
 function closePanel(){$('panel').hidden=true;schedule()}
 $('testVideo').onclick=()=>{
@@ -906,7 +910,7 @@ function tapDirection(x,left,width){return x-left<width/3?-1:1}
 function singleTap(tap){
   if(!tap||screenOff||!$('explore').hidden||!$('panel').hidden)return;
   if(!photos.length){openPanel();return}
-  if(tap.direction<0)previous();else next();
+  if(tap.direction<0)previous();else manualNext();
 }
 stage.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0){start=null;clearTap();return}
@@ -935,7 +939,7 @@ stage.addEventListener('pointerup',e=>{
   tapTimer=setTimeout(()=>{const pending=lastTap;clearTap();singleTap(pending)},tapWindow);
 });
 $('panel').addEventListener('pointerdown',()=>{start=null;clearTap()});
-$('close').onclick=closePanel;$('prev').onclick=previous;$('next').onclick=next;$('refresh').onclick=()=>sync(false);$('interval').onchange=()=>{seconds=Number($('interval').value);store(delayKey,String(seconds));finishTransition(false);resetMotion();startMotion();schedule()};$('pause').onclick=()=>{paused=!paused;$('pauseLabel').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-label',paused?'Resume slideshow':'Pause slideshow');$('pauseIcon').innerHTML=paused?"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 5 11 7-11 7z\"/></svg>":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5v14M15 5v14\" stroke-width=\"3\"/></svg>";schedule()};
+$('close').onclick=closePanel;$('prev').onclick=previous;$('next').onclick=manualNext;$('refresh').onclick=()=>sync(false);$('interval').onchange=()=>{seconds=Number($('interval').value);store(delayKey,String(seconds));finishTransition(false);resetMotion();startMotion();schedule()};$('pause').onclick=()=>{paused=!paused;$('pauseLabel').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-label',paused?'Resume slideshow':'Pause slideshow');$('pauseIcon').innerHTML=paused?"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 5 11 7-11 7z\"/></svg>":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5v14M15 5v14\" stroke-width=\"3\"/></svg>";schedule()};
 const viewer=$('scroller'),detail=$('detail');
 let panX=0,panY=0,gesture=null;
 function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
