@@ -700,7 +700,7 @@ async function navigate(direction,forced=null){
 }
 function next(){return navigate(1)}
 function previous(){return navigate(-1)}
-function openPanel(){if(screenOff)return;if(videoTestTimer!==null){clearTimeout(videoTestTimer);videoTestTimer=null;videoReport('Test canceled.')} $('panel').hidden=false;schedule()}
+function openPanel(collapsed=false){if(screenOff)return;if(videoTestTimer!==null){clearTimeout(videoTestTimer);videoTestTimer=null;videoReport('Test canceled.')} const panel=$('panel');if(collapsed){for(const detail of panel.querySelectorAll('details'))detail.open=false;panel.scrollTop=0}panel.hidden=false;schedule()}
 function closePanel(){$('panel').hidden=true;schedule()}
 $('testVideo').onclick=()=>{
   const videos=photos.filter(p=>videoUrl(p));if(!videos.length||busy||!playVideos)return;
@@ -898,13 +898,15 @@ async function sync(connecting=false){
     retryAfter(300000);
   }finally{if(run===albumRun){syncing=false;updateAlbumApply()}}
 }
-// Single tap advances when closed; double tap opens; outside tap closes immediately.
+// Left third goes back; right two thirds advance. Double tap opens a collapsed menu.
 const tapWindow=320,tapSlop=32;
 let start=null,lastTap=null,tapTimer=null,dismissedAt=-Infinity;
 function clearTap(){clearTimeout(tapTimer);tapTimer=null;lastTap=null}
-function singleTap(){
-  if(screenOff||!$('explore').hidden||!$('panel').hidden)return;
-  if(photos.length)next();else openPanel();
+function tapDirection(x,left,width){return x-left<width/3?-1:1}
+function singleTap(tap){
+  if(!tap||screenOff||!$('explore').hidden||!$('panel').hidden)return;
+  if(!photos.length){openPanel();return}
+  if(tap.direction<0)previous();else next();
 }
 stage.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0){start=null;clearTap();return}
@@ -925,11 +927,12 @@ stage.addEventListener('pointerup',e=>{
   // Consume the second tap of an outside double-tap; never advance on dismissal.
   if(now-dismissedAt<=tapWindow+180){clearTap();return}
   if(lastTap&&s.time-lastTap.time<=tapWindow&&now-lastTap.time<=tapWindow+180&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<=tapSlop){
-    clearTap();openPanel();return
+    clearTap();openPanel(true);return
   }
-  if(lastTap){clearTap();singleTap()}
-  lastTap={time:now,x:e.clientX,y:e.clientY};
-  tapTimer=setTimeout(()=>{clearTap();singleTap()},tapWindow);
+  if(lastTap){const pending=lastTap;clearTap();singleTap(pending)}
+  const bounds=stage.getBoundingClientRect();
+  lastTap={time:now,x:e.clientX,y:e.clientY,direction:tapDirection(e.clientX,bounds.left,bounds.width)};
+  tapTimer=setTimeout(()=>{const pending=lastTap;clearTap();singleTap(pending)},tapWindow);
 });
 $('panel').addEventListener('pointerdown',()=>{start=null;clearTap()});
 $('close').onclick=closePanel;$('prev').onclick=previous;$('next').onclick=next;$('refresh').onclick=()=>sync(false);$('interval').onchange=()=>{seconds=Number($('interval').value);store(delayKey,String(seconds));finishTransition(false);resetMotion();startMotion();schedule()};$('pause').onclick=()=>{paused=!paused;$('pauseLabel').textContent=paused?'Resume':'Pause';$('pause').setAttribute('aria-label',paused?'Resume slideshow':'Pause slideshow');$('pauseIcon').innerHTML=paused?"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 5 11 7-11 7z\"/></svg>":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5v14M15 5v14\" stroke-width=\"3\"/></svg>";schedule()};
