@@ -103,5 +103,1384 @@
     "id": "israel-es",
     "lang": "es",
     "text": "Israel Railways utiliza trenes eléctricos Siemens Desiro HC con coches extremos de un piso y coches centrales de dos pisos. Busca las puertas rojas."
+  },
+  {
+    "id": "station-kenosha-en",
+    "lang": "en",
+    "text": "This is Kenosha station."
+  },
+  {
+    "id": "station-kenosha-he",
+    "lang": "he",
+    "text": "זאת תחנת Kenosha.",
+    "spoken": "זאת תחנת קנושה."
+  },
+  {
+    "id": "station-kenosha-es",
+    "lang": "es",
+    "text": "Esta es la estación de Kenosha."
+  },
+  {
+    "id": "station-winthrop-en",
+    "lang": "en",
+    "text": "This is Winthrop Harbor station."
+  },
+  {
+    "id": "station-winthrop-he",
+    "lang": "he",
+    "text": "זאת תחנת Winthrop Harbor.",
+    "spoken": "זאת תחנת וינתרופ הארבור."
+  },
+  {
+    "id": "station-winthrop-es",
+    "lang": "es",
+    "text": "Esta es la estación de Winthrop Harbor."
+  },
+  {
+    "id": "station-zion-en",
+    "lang": "en",
+    "text": "This is Zion station."
+  },
+  {
+    "id": "station-zion-he",
+    "lang": "he",
+    "text": "זאת תחנת Zion.",
+    "spoken": "זאת תחנת ציון."
+  },
+  {
+    "id": "station-zion-es",
+    "lang": "es",
+    "text": "Esta es la estación de Zion."
+  },
+  {
+    "id": "station-waukegan-en",
+    "lang": "en",
+    "text": "This is Waukegan station."
+  },
+  {
+    "id": "station-waukegan-he",
+    "lang": "he",
+    "text": "זאת תחנת Waukegan.",
+    "spoken": "זאת תחנת ווקיגן."
+  },
+  {
+    "id": "station-waukegan-es",
+    "lang": "es",
+    "text": "Esta es la estación de Waukegan."
+  },
+  {
+    "id": "station-northchicago-en",
+    "lang": "en",
+    "text": "This is North Chicago station."
+  },
+  {
+    "id": "station-northchicago-he",
+    "lang": "he",
+    "text": "זאת תחנת North Chicago.",
+    "spoken": "זאת תחנת נורת' שיקגו."
+  },
+  {
+    "id": "station-northchicago-es",
+    "lang": "es",
+    "text": "Esta es la estación de North Chicago."
+  },
+  {
+    "id": "station-greatlakes-en",
+    "lang": "en",
+    "text": "This is Great Lakes station."
+  },
+  {
+    "id": "station-greatlakes-he",
+    "lang": "he",
+    "text": "זאת תחנת Great Lakes.",
+    "spoken": "זאת תחנת גרייט לייקס."
+  },
+  {
+    "id": "station-greatlakes-es",
+    "lang": "es",
+    "text": "Esta es la estación de Great Lakes."
+  },
+  {
+    "id": "station-lakebluff-en",
+    "lang": "en",
+    "text": "This is Lake Bluff station."
+  },
+  {
+    "id": "station-lakebluff-he",
+    "lang": "he",
+    "text": "זאת תחנת Lake Bluff.",
+    "spoken": "זאת תחנת לייק בלאף."
+  },
+  {
+    "id": "station-lakebluff-es",
+    "lang": "es",
+    "text": "Esta es la estación de Lake Bluff."
+  },
+  {
+    "id": "station-lakeforest-en",
+    "lang": "en",
+    "text": "This is Lake Forest station."
+  },
+  {
+    "id": "station-lakeforest-he",
+    "lang": "he",
+    "text": "זאת תחנת Lake Forest.",
+    "spoken": "זאת תחנת לייק פורסט."
+  },
+  {
+    "id": "station-lakeforest-es",
+    "lang": "es",
+    "text": "Esta es la estación de Lake Forest."
+  },
+  {
+    "id": "station-fortsheridan-en",
+    "lang": "en",
+    "text": "This is Fort Sheridan station."
+  },
+  {
+    "id": "station-fortsheridan-he",
+    "lang": "he",
+    "text": "זאת תחנת Fort Sheridan.",
+    "spoken": "זאת תחנת פורט שרידן."
+  },
+  {
+    "id": "station-fortsheridan-es",
+    "lang": "es",
+    "text": "Esta es la estación de Fort Sheridan."
+  },
+  {
+    "id": "station-highwood-en",
+    "lang": "en",
+    "text": "This is Highwood station."
+  },
+  {
+    "id": "station-highwood-he",
+    "lang": "he",
+    "text": "זאת תחנת Highwood.",
+    "spoken": "זאת תחנת הייווד."
+  },
+  {
+    "id": "station-highwood-es",
+    "lang": "es",
+    "text": "Esta es la estación de Highwood."
+  },
+  {
+    "id": "station-highlandpark-en",
+    "lang": "en",
+    "text": "This is Highland Park station."
+  },
+  {
+    "id": "station-highlandpark-he",
+    "lang": "he",
+    "text": "זאת תחנת Highland Park.",
+    "spoken": "זאת תחנת היילנד פארק."
+  },
+  {
+    "id": "station-highlandpark-es",
+    "lang": "es",
+    "text": "Esta es la estación de Highland Park."
+  },
+  {
+    "id": "station-ravinia-en",
+    "lang": "en",
+    "text": "This is Ravinia station."
+  },
+  {
+    "id": "station-ravinia-he",
+    "lang": "he",
+    "text": "זאת תחנת Ravinia.",
+    "spoken": "זאת תחנת רביניה."
+  },
+  {
+    "id": "station-ravinia-es",
+    "lang": "es",
+    "text": "Esta es la estación de Ravinia."
+  },
+  {
+    "id": "station-braeside-en",
+    "lang": "en",
+    "text": "This is Braeside station."
+  },
+  {
+    "id": "station-braeside-he",
+    "lang": "he",
+    "text": "זאת תחנת Braeside.",
+    "spoken": "זאת תחנת ברייסייד."
+  },
+  {
+    "id": "station-braeside-es",
+    "lang": "es",
+    "text": "Esta es la estación de Braeside."
+  },
+  {
+    "id": "station-glencoe-en",
+    "lang": "en",
+    "text": "This is Glencoe station."
+  },
+  {
+    "id": "station-glencoe-he",
+    "lang": "he",
+    "text": "זאת תחנת Glencoe.",
+    "spoken": "זאת תחנת גלנקו."
+  },
+  {
+    "id": "station-glencoe-es",
+    "lang": "es",
+    "text": "Esta es la estación de Glencoe."
+  },
+  {
+    "id": "station-hubbard-en",
+    "lang": "en",
+    "text": "This is Hubbard Woods station."
+  },
+  {
+    "id": "station-hubbard-he",
+    "lang": "he",
+    "text": "זאת תחנת Hubbard Woods.",
+    "spoken": "זאת תחנת האברד וודס."
+  },
+  {
+    "id": "station-hubbard-es",
+    "lang": "es",
+    "text": "Esta es la estación de Hubbard Woods."
+  },
+  {
+    "id": "station-winnetka-en",
+    "lang": "en",
+    "text": "This is Winnetka station."
+  },
+  {
+    "id": "station-winnetka-he",
+    "lang": "he",
+    "text": "זאת תחנת Winnetka.",
+    "spoken": "זאת תחנת וינטקה."
+  },
+  {
+    "id": "station-winnetka-es",
+    "lang": "es",
+    "text": "Esta es la estación de Winnetka."
+  },
+  {
+    "id": "station-indianhill-en",
+    "lang": "en",
+    "text": "This is Indian Hill station."
+  },
+  {
+    "id": "station-indianhill-he",
+    "lang": "he",
+    "text": "זאת תחנת Indian Hill.",
+    "spoken": "זאת תחנת אינדיאן היל."
+  },
+  {
+    "id": "station-indianhill-es",
+    "lang": "es",
+    "text": "Esta es la estación de Indian Hill."
+  },
+  {
+    "id": "station-kenilworth-en",
+    "lang": "en",
+    "text": "This is Kenilworth station."
+  },
+  {
+    "id": "station-kenilworth-he",
+    "lang": "he",
+    "text": "זאת תחנת Kenilworth.",
+    "spoken": "זאת תחנת קנילוורת'."
+  },
+  {
+    "id": "station-kenilworth-es",
+    "lang": "es",
+    "text": "Esta es la estación de Kenilworth."
+  },
+  {
+    "id": "station-wilmette-en",
+    "lang": "en",
+    "text": "This is Wilmette station."
+  },
+  {
+    "id": "station-wilmette-he",
+    "lang": "he",
+    "text": "זאת תחנת Wilmette.",
+    "spoken": "זאת תחנת וילמט."
+  },
+  {
+    "id": "station-wilmette-es",
+    "lang": "es",
+    "text": "Esta es la estación de Wilmette."
+  },
+  {
+    "id": "station-central-en",
+    "lang": "en",
+    "text": "This is Central Street station."
+  },
+  {
+    "id": "station-central-he",
+    "lang": "he",
+    "text": "זאת תחנת Central Street.",
+    "spoken": "זאת תחנת סנטרל סטריט."
+  },
+  {
+    "id": "station-central-es",
+    "lang": "es",
+    "text": "Esta es la estación de Central Street."
+  },
+  {
+    "id": "station-davis-en",
+    "lang": "en",
+    "text": "This is Davis Street station."
+  },
+  {
+    "id": "station-davis-he",
+    "lang": "he",
+    "text": "זאת תחנת Davis Street.",
+    "spoken": "זאת תחנת דייוויס סטריט."
+  },
+  {
+    "id": "station-davis-es",
+    "lang": "es",
+    "text": "Esta es la estación de Davis Street."
+  },
+  {
+    "id": "station-main-en",
+    "lang": "en",
+    "text": "This is Main Street station."
+  },
+  {
+    "id": "station-main-he",
+    "lang": "he",
+    "text": "זאת תחנת Main Street.",
+    "spoken": "זאת תחנת מיין סטריט."
+  },
+  {
+    "id": "station-main-es",
+    "lang": "es",
+    "text": "Esta es la estación de Main Street."
+  },
+  {
+    "id": "station-rogers-en",
+    "lang": "en",
+    "text": "This is Rogers Park station."
+  },
+  {
+    "id": "station-rogers-he",
+    "lang": "he",
+    "text": "זאת תחנת Rogers Park.",
+    "spoken": "זאת תחנת רוג'רס פארק."
+  },
+  {
+    "id": "station-rogers-es",
+    "lang": "es",
+    "text": "Esta es la estación de Rogers Park."
+  },
+  {
+    "id": "station-peterson-en",
+    "lang": "en",
+    "text": "This is Peterson/Ridge station.",
+    "spoken": "This is Peterson and Ridge station."
+  },
+  {
+    "id": "station-peterson-he",
+    "lang": "he",
+    "text": "זאת תחנת Peterson/Ridge.",
+    "spoken": "זאת תחנת פיטרסון רידג'."
+  },
+  {
+    "id": "station-peterson-es",
+    "lang": "es",
+    "text": "Esta es la estación de Peterson/Ridge.",
+    "spoken": "Esta es la estación de Peterson y Ridge."
+  },
+  {
+    "id": "station-ravenswood-en",
+    "lang": "en",
+    "text": "This is Ravenswood station."
+  },
+  {
+    "id": "station-ravenswood-he",
+    "lang": "he",
+    "text": "זאת תחנת Ravenswood.",
+    "spoken": "זאת תחנת רייבנסווד."
+  },
+  {
+    "id": "station-ravenswood-es",
+    "lang": "es",
+    "text": "Esta es la estación de Ravenswood."
+  },
+  {
+    "id": "station-clybourn-en",
+    "lang": "en",
+    "text": "This is Clybourn station."
+  },
+  {
+    "id": "station-clybourn-he",
+    "lang": "he",
+    "text": "זאת תחנת Clybourn.",
+    "spoken": "זאת תחנת קלייבורן."
+  },
+  {
+    "id": "station-clybourn-es",
+    "lang": "es",
+    "text": "Esta es la estación de Clybourn."
+  },
+  {
+    "id": "station-ogilvie-en",
+    "lang": "en",
+    "text": "This is Ogilvie station."
+  },
+  {
+    "id": "station-ogilvie-he",
+    "lang": "he",
+    "text": "זאת תחנת Ogilvie.",
+    "spoken": "זאת תחנת אוגילבי."
+  },
+  {
+    "id": "station-ogilvie-es",
+    "lang": "es",
+    "text": "Esta es la estación de Ogilvie."
+  },
+  {
+    "id": "colors-wood-en",
+    "lang": "en",
+    "text": "Red, blue, yellow and green."
+  },
+  {
+    "id": "colors-wood-he",
+    "lang": "he",
+    "text": "אדום, כחול, צהוב וירוק."
+  },
+  {
+    "id": "colors-wood-es",
+    "lang": "es",
+    "text": "Rojo, azul, amarillo y verde."
+  },
+  {
+    "id": "colors-model-en",
+    "lang": "en",
+    "text": "Blue and orange engines, silver coaches."
+  },
+  {
+    "id": "colors-model-he",
+    "lang": "he",
+    "text": "קטרים כחולים וכתומים, קרונות כסופים."
+  },
+  {
+    "id": "colors-model-es",
+    "lang": "es",
+    "text": "Locomotoras azules y naranjas, vagones plateados."
+  },
+  {
+    "id": "colors-steam-en",
+    "lang": "en",
+    "text": "Black engine, red wheels and green coaches."
+  },
+  {
+    "id": "colors-steam-he",
+    "lang": "he",
+    "text": "קטר שחור, גלגלים אדומים וקרונות ירוקים."
+  },
+  {
+    "id": "colors-steam-es",
+    "lang": "es",
+    "text": "Locomotora negra, ruedas rojas y vagones verdes."
+  },
+  {
+    "id": "colors-freight-en",
+    "lang": "en",
+    "text": "Yellow engine, orange, blue and silver freight cars."
+  },
+  {
+    "id": "colors-freight-he",
+    "lang": "he",
+    "text": "קטר צהוב וקרונות משא כתומים, כחולים וכסופים."
+  },
+  {
+    "id": "colors-freight-es",
+    "lang": "es",
+    "text": "Locomotora amarilla y vagones naranjas, azules y plateados."
+  },
+  {
+    "id": "colors-bullet-en",
+    "lang": "en",
+    "text": "White and blue."
+  },
+  {
+    "id": "colors-bullet-he",
+    "lang": "he",
+    "text": "לבן וכחול."
+  },
+  {
+    "id": "colors-bullet-es",
+    "lang": "es",
+    "text": "Blanco y azul."
+  },
+  {
+    "id": "colors-tgv-en",
+    "lang": "en",
+    "text": "Orange, white and dark gray."
+  },
+  {
+    "id": "colors-tgv-he",
+    "lang": "he",
+    "text": "כתום, לבן ואפור כהה."
+  },
+  {
+    "id": "colors-tgv-es",
+    "lang": "es",
+    "text": "Naranja, blanco y gris oscuro."
+  },
+  {
+    "id": "colors-israel-en",
+    "lang": "en",
+    "text": "Blue, white and red doors."
+  },
+  {
+    "id": "colors-israel-he",
+    "lang": "he",
+    "text": "כחול, לבן ודלתות אדומות."
+  },
+  {
+    "id": "colors-israel-es",
+    "lang": "es",
+    "text": "Azul, blanco y puertas rojas."
+  },
+  {
+    "id": "transport-en",
+    "lang": "en",
+    "text": "Trains carry people from town to town. A locomotive provides power and passenger coaches have seats. Always stay behind the safety line at a station."
+  },
+  {
+    "id": "transport-he",
+    "lang": "he",
+    "text": "רכבות מסיעות אנשים מעיר לעיר. הקטר מספק כוח ובקרונות יש מושבים. תמיד נשארים מאחורי קו הבטיחות בתחנה."
+  },
+  {
+    "id": "transport-es",
+    "lang": "es",
+    "text": "Los trenes llevan personas de una ciudad a otra. La locomotora da potencia y los vagones tienen asientos. Siempre quédate detrás de la línea de seguridad en la estación."
+  },
+  {
+    "id": "direction-en",
+    "lang": "en",
+    "text": "North is left. South is right."
+  },
+  {
+    "id": "direction-he",
+    "lang": "he",
+    "text": "צפון הוא משמאל. דרום הוא מימין."
+  },
+  {
+    "id": "direction-es",
+    "lang": "es",
+    "text": "El norte está a la izquierda. El sur a la derecha."
+  },
+  {
+    "id": "count-zero-en",
+    "lang": "en",
+    "text": "Zero trains in this view."
+  },
+  {
+    "id": "count-zero-he",
+    "lang": "he",
+    "text": "אפס רכבות בתצוגה הזאת."
+  },
+  {
+    "id": "count-zero-es",
+    "lang": "es",
+    "text": "Cero trenes en esta vista."
+  },
+  {
+    "id": "count-1-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1. 1 on the railway!"
+  },
+  {
+    "id": "count-1-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1. 1 רכבות!"
+  },
+  {
+    "id": "count-1-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1. ¡1 en la vía!"
+  },
+  {
+    "id": "count-2-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2. 2 on the railway!"
+  },
+  {
+    "id": "count-2-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2. 2 רכבות!"
+  },
+  {
+    "id": "count-2-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2. ¡2 en la vía!"
+  },
+  {
+    "id": "count-3-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3. 3 on the railway!"
+  },
+  {
+    "id": "count-3-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3. 3 רכבות!"
+  },
+  {
+    "id": "count-3-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3. ¡3 en la vía!"
+  },
+  {
+    "id": "count-4-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4. 4 on the railway!"
+  },
+  {
+    "id": "count-4-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4. 4 רכבות!"
+  },
+  {
+    "id": "count-4-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4. ¡4 en la vía!"
+  },
+  {
+    "id": "count-5-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5. 5 on the railway!"
+  },
+  {
+    "id": "count-5-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5. 5 רכבות!"
+  },
+  {
+    "id": "count-5-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5. ¡5 en la vía!"
+  },
+  {
+    "id": "count-6-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6. 6 on the railway!"
+  },
+  {
+    "id": "count-6-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6. 6 רכבות!"
+  },
+  {
+    "id": "count-6-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6. ¡6 en la vía!"
+  },
+  {
+    "id": "count-7-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7. 7 on the railway!"
+  },
+  {
+    "id": "count-7-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7. 7 רכבות!"
+  },
+  {
+    "id": "count-7-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7. ¡7 en la vía!"
+  },
+  {
+    "id": "count-8-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8. 8 on the railway!"
+  },
+  {
+    "id": "count-8-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8. 8 רכבות!"
+  },
+  {
+    "id": "count-8-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8. ¡8 en la vía!"
+  },
+  {
+    "id": "count-9-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9. 9 on the railway!"
+  },
+  {
+    "id": "count-9-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9. 9 רכבות!"
+  },
+  {
+    "id": "count-9-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9. ¡9 en la vía!"
+  },
+  {
+    "id": "count-10-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. 10 on the railway!"
+  },
+  {
+    "id": "count-10-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. 10 רכבות!"
+  },
+  {
+    "id": "count-10-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. ¡10 en la vía!"
+  },
+  {
+    "id": "count-11-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11. 11 on the railway!"
+  },
+  {
+    "id": "count-11-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11. 11 רכבות!"
+  },
+  {
+    "id": "count-11-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11. ¡11 en la vía!"
+  },
+  {
+    "id": "count-12-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12. 12 on the railway!"
+  },
+  {
+    "id": "count-12-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12. 12 רכבות!"
+  },
+  {
+    "id": "count-12-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12. ¡12 en la vía!"
+  },
+  {
+    "id": "count-13-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13. 13 on the railway!"
+  },
+  {
+    "id": "count-13-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13. 13 רכבות!"
+  },
+  {
+    "id": "count-13-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13. ¡13 en la vía!"
+  },
+  {
+    "id": "count-14-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14. 14 on the railway!"
+  },
+  {
+    "id": "count-14-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14. 14 רכבות!"
+  },
+  {
+    "id": "count-14-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14. ¡14 en la vía!"
+  },
+  {
+    "id": "count-15-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15. 15 on the railway!"
+  },
+  {
+    "id": "count-15-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15. 15 רכבות!"
+  },
+  {
+    "id": "count-15-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15. ¡15 en la vía!"
+  },
+  {
+    "id": "count-16-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16. 16 on the railway!"
+  },
+  {
+    "id": "count-16-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16. 16 רכבות!"
+  },
+  {
+    "id": "count-16-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16. ¡16 en la vía!"
+  },
+  {
+    "id": "count-17-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17. 17 on the railway!"
+  },
+  {
+    "id": "count-17-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17. 17 רכבות!"
+  },
+  {
+    "id": "count-17-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17. ¡17 en la vía!"
+  },
+  {
+    "id": "count-18-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18. 18 on the railway!"
+  },
+  {
+    "id": "count-18-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18. 18 רכבות!"
+  },
+  {
+    "id": "count-18-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18. ¡18 en la vía!"
+  },
+  {
+    "id": "count-19-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19. 19 on the railway!"
+  },
+  {
+    "id": "count-19-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19. 19 רכבות!"
+  },
+  {
+    "id": "count-19-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19. ¡19 en la vía!"
+  },
+  {
+    "id": "count-20-en",
+    "lang": "en",
+    "text": "Let’s count the trains. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. 20 on the railway!"
+  },
+  {
+    "id": "count-20-he",
+    "lang": "he",
+    "text": "נספור את הרכבות. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. 20 רכבות!"
+  },
+  {
+    "id": "count-20-es",
+    "lang": "es",
+    "text": "Contemos los trenes. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. ¡20 en la vía!"
+  },
+  {
+    "id": "wood-colors-1-en",
+    "lang": "en",
+    "text": "Train colors: red"
+  },
+  {
+    "id": "wood-colors-1-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: אדום"
+  },
+  {
+    "id": "wood-colors-1-es",
+    "lang": "es",
+    "text": "Colores de los trenes: rojo"
+  },
+  {
+    "id": "wood-colors-2-en",
+    "lang": "en",
+    "text": "Train colors: blue"
+  },
+  {
+    "id": "wood-colors-2-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: כחול"
+  },
+  {
+    "id": "wood-colors-2-es",
+    "lang": "es",
+    "text": "Colores de los trenes: azul"
+  },
+  {
+    "id": "wood-colors-3-en",
+    "lang": "en",
+    "text": "Train colors: red, blue"
+  },
+  {
+    "id": "wood-colors-3-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: אדום, כחול"
+  },
+  {
+    "id": "wood-colors-3-es",
+    "lang": "es",
+    "text": "Colores de los trenes: rojo, azul"
+  },
+  {
+    "id": "wood-colors-4-en",
+    "lang": "en",
+    "text": "Train colors: yellow"
+  },
+  {
+    "id": "wood-colors-4-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: צהוב"
+  },
+  {
+    "id": "wood-colors-4-es",
+    "lang": "es",
+    "text": "Colores de los trenes: amarillo"
+  },
+  {
+    "id": "wood-colors-5-en",
+    "lang": "en",
+    "text": "Train colors: red, yellow"
+  },
+  {
+    "id": "wood-colors-5-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: אדום, צהוב"
+  },
+  {
+    "id": "wood-colors-5-es",
+    "lang": "es",
+    "text": "Colores de los trenes: rojo, amarillo"
+  },
+  {
+    "id": "wood-colors-6-en",
+    "lang": "en",
+    "text": "Train colors: blue, yellow"
+  },
+  {
+    "id": "wood-colors-6-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: כחול, צהוב"
+  },
+  {
+    "id": "wood-colors-6-es",
+    "lang": "es",
+    "text": "Colores de los trenes: azul, amarillo"
+  },
+  {
+    "id": "wood-colors-7-en",
+    "lang": "en",
+    "text": "Train colors: red, blue, yellow"
+  },
+  {
+    "id": "wood-colors-7-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: אדום, כחול, צהוב"
+  },
+  {
+    "id": "wood-colors-7-es",
+    "lang": "es",
+    "text": "Colores de los trenes: rojo, azul, amarillo"
+  },
+  {
+    "id": "wood-colors-8-en",
+    "lang": "en",
+    "text": "Train colors: green"
+  },
+  {
+    "id": "wood-colors-8-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: ירוק"
+  },
+  {
+    "id": "wood-colors-8-es",
+    "lang": "es",
+    "text": "Colores de los trenes: verde"
+  },
+  {
+    "id": "wood-colors-9-en",
+    "lang": "en",
+    "text": "Train colors: red, green"
+  },
+  {
+    "id": "wood-colors-9-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: אדום, ירוק"
+  },
+  {
+    "id": "wood-colors-9-es",
+    "lang": "es",
+    "text": "Colores de los trenes: rojo, verde"
+  },
+  {
+    "id": "wood-colors-10-en",
+    "lang": "en",
+    "text": "Train colors: blue, green"
+  },
+  {
+    "id": "wood-colors-10-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: כחול, ירוק"
+  },
+  {
+    "id": "wood-colors-10-es",
+    "lang": "es",
+    "text": "Colores de los trenes: azul, verde"
+  },
+  {
+    "id": "wood-colors-11-en",
+    "lang": "en",
+    "text": "Train colors: red, blue, green"
+  },
+  {
+    "id": "wood-colors-11-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: אדום, כחול, ירוק"
+  },
+  {
+    "id": "wood-colors-11-es",
+    "lang": "es",
+    "text": "Colores de los trenes: rojo, azul, verde"
+  },
+  {
+    "id": "wood-colors-12-en",
+    "lang": "en",
+    "text": "Train colors: yellow, green"
+  },
+  {
+    "id": "wood-colors-12-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: צהוב, ירוק"
+  },
+  {
+    "id": "wood-colors-12-es",
+    "lang": "es",
+    "text": "Colores de los trenes: amarillo, verde"
+  },
+  {
+    "id": "wood-colors-13-en",
+    "lang": "en",
+    "text": "Train colors: red, yellow, green"
+  },
+  {
+    "id": "wood-colors-13-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: אדום, צהוב, ירוק"
+  },
+  {
+    "id": "wood-colors-13-es",
+    "lang": "es",
+    "text": "Colores de los trenes: rojo, amarillo, verde"
+  },
+  {
+    "id": "wood-colors-14-en",
+    "lang": "en",
+    "text": "Train colors: blue, yellow, green"
+  },
+  {
+    "id": "wood-colors-14-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: כחול, צהוב, ירוק"
+  },
+  {
+    "id": "wood-colors-14-es",
+    "lang": "es",
+    "text": "Colores de los trenes: azul, amarillo, verde"
+  },
+  {
+    "id": "wood-colors-15-en",
+    "lang": "en",
+    "text": "Train colors: red, blue, yellow, green"
+  },
+  {
+    "id": "wood-colors-15-he",
+    "lang": "he",
+    "text": "צבעי הרכבות: אדום, כחול, צהוב, ירוק"
+  },
+  {
+    "id": "wood-colors-15-es",
+    "lang": "es",
+    "text": "Colores de los trenes: rojo, azul, amarillo, verde"
+  },
+  {
+    "id": "safety-signal-en",
+    "lang": "en",
+    "text": "A red railway signal tells a train to stop. Green can mean proceed. This is a toy signal."
+  },
+  {
+    "id": "safety-signal-he",
+    "lang": "he",
+    "text": "אור אדום מורה לרכבת לעצור. אור ירוק יכול להתיר נסיעה. זהו רמזור צעצוע."
+  },
+  {
+    "id": "safety-signal-es",
+    "lang": "es",
+    "text": "Una señal roja indica que el tren debe parar. Verde puede indicar que puede avanzar. Es una señal de juguete."
+  },
+  {
+    "id": "welcome-en",
+    "lang": "en",
+    "text": "Hello! Welcome to the railway."
+  },
+  {
+    "id": "welcome-he",
+    "lang": "he",
+    "text": "שלום! ברוכים הבאים למסילת הרכבת."
+  },
+  {
+    "id": "welcome-es",
+    "lang": "es",
+    "text": "¡Hola! Bienvenidos al ferrocarril."
+  },
+  {
+    "id": "morning-en",
+    "lang": "en",
+    "text": "Good morning, railway!"
+  },
+  {
+    "id": "morning-he",
+    "lang": "he",
+    "text": "בוקר טוב, רכבת!"
+  },
+  {
+    "id": "morning-es",
+    "lang": "es",
+    "text": "¡Buenos días, ferrocarril!"
+  },
+  {
+    "id": "night-en",
+    "lang": "en",
+    "text": "Good night, railway!"
+  },
+  {
+    "id": "night-he",
+    "lang": "he",
+    "text": "לילה טוב, רכבת!"
+  },
+  {
+    "id": "night-es",
+    "lang": "es",
+    "text": "¡Buenas noches, ferrocarril!"
+  },
+  {
+    "id": "birds-en",
+    "lang": "en",
+    "text": "Listen to the birds!"
+  },
+  {
+    "id": "birds-he",
+    "lang": "he",
+    "text": "הקשיבו לציפורים!"
+  },
+  {
+    "id": "birds-es",
+    "lang": "es",
+    "text": "¡Escucha los pájaros!"
+  },
+  {
+    "id": "crossing-safety-en",
+    "lang": "en",
+    "text": "Toy crossing: stop, look and listen!"
+  },
+  {
+    "id": "crossing-safety-he",
+    "lang": "he",
+    "text": "מחסום צעצוע: עצרו, הסתכלו והקשיבו!"
+  },
+  {
+    "id": "crossing-safety-es",
+    "lang": "es",
+    "text": "Paso de juguete: ¡para, mira y escucha!"
+  },
+  {
+    "id": "crossing-open-en",
+    "lang": "en",
+    "text": "Crossing open — green light!"
+  },
+  {
+    "id": "crossing-open-he",
+    "lang": "he",
+    "text": "המחסום פתוח — אור ירוק!"
+  },
+  {
+    "id": "crossing-open-es",
+    "lang": "es",
+    "text": "¡Paso abierto — luz verde!"
+  },
+  {
+    "id": "red-stop-en",
+    "lang": "en",
+    "text": "Red means stop."
+  },
+  {
+    "id": "red-stop-he",
+    "lang": "he",
+    "text": "אדום פירושו עצור."
+  },
+  {
+    "id": "red-stop-es",
+    "lang": "es",
+    "text": "Rojo significa alto."
+  },
+  {
+    "id": "green-go-en",
+    "lang": "en",
+    "text": "Green means go."
+  },
+  {
+    "id": "green-go-he",
+    "lang": "he",
+    "text": "ירוק פירושו סע."
+  },
+  {
+    "id": "green-go-es",
+    "lang": "es",
+    "text": "Verde significa avanzar."
+  },
+  {
+    "id": "red-signal-en",
+    "lang": "en",
+    "text": "Red signal — stop!"
+  },
+  {
+    "id": "red-signal-he",
+    "lang": "he",
+    "text": "אור אדום — עצור!"
+  },
+  {
+    "id": "red-signal-es",
+    "lang": "es",
+    "text": "¡Señal roja — alto!"
+  },
+  {
+    "id": "gate-down-en",
+    "lang": "en",
+    "text": "Crossing gate down."
+  },
+  {
+    "id": "gate-down-he",
+    "lang": "he",
+    "text": "המחסום ירד."
+  },
+  {
+    "id": "gate-down-es",
+    "lang": "es",
+    "text": "Barrera abajo."
+  },
+  {
+    "id": "gate-up-en",
+    "lang": "en",
+    "text": "Crossing gate up — green light!"
+  },
+  {
+    "id": "gate-up-he",
+    "lang": "he",
+    "text": "המחסום עלה — אור ירוק!"
+  },
+  {
+    "id": "gate-up-es",
+    "lang": "es",
+    "text": "¡Barrera arriba — luz verde!"
+  },
+  {
+    "id": "gate-occupied-en",
+    "lang": "en",
+    "text": "The train is passing — gate stays down."
+  },
+  {
+    "id": "gate-occupied-he",
+    "lang": "he",
+    "text": "הרכבת עוברת — המחסום נשאר למטה."
+  },
+  {
+    "id": "gate-occupied-es",
+    "lang": "es",
+    "text": "El tren está pasando — la barrera sigue abajo."
+  },
+  {
+    "id": "wait-green-en",
+    "lang": "en",
+    "text": "Wait for the green signal."
+  },
+  {
+    "id": "wait-green-he",
+    "lang": "he",
+    "text": "חכו לאור ירוק."
+  },
+  {
+    "id": "wait-green-es",
+    "lang": "es",
+    "text": "Espera la señal verde."
+  },
+  {
+    "id": "train-stopped-en",
+    "lang": "en",
+    "text": "Train stopped."
+  },
+  {
+    "id": "train-stopped-he",
+    "lang": "he",
+    "text": "הרכבת עצרה."
+  },
+  {
+    "id": "train-stopped-es",
+    "lang": "es",
+    "text": "El tren se detuvo."
+  },
+  {
+    "id": "reverse-en",
+    "lang": "en",
+    "text": "Change direction!"
+  },
+  {
+    "id": "reverse-he",
+    "lang": "he",
+    "text": "שינוי כיוון!"
+  },
+  {
+    "id": "reverse-es",
+    "lang": "es",
+    "text": "¡Cambia de dirección!"
+  },
+  {
+    "id": "freight-cars-en",
+    "lang": "en",
+    "text": "Clickety-clack! Freight cars carry goods."
+  },
+  {
+    "id": "freight-cars-he",
+    "lang": "he",
+    "text": "טק־טק! קרונות משא מובילים סחורות."
+  },
+  {
+    "id": "freight-cars-es",
+    "lang": "es",
+    "text": "¡Traqueteo! Los vagones de carga llevan mercancías."
+  },
+  {
+    "id": "passenger-cars-en",
+    "lang": "en",
+    "text": "Clickety-clack! Passenger coaches carry people."
+  },
+  {
+    "id": "passenger-cars-he",
+    "lang": "he",
+    "text": "טק־טק! קרונות נוסעים מסיעים אנשים."
+  },
+  {
+    "id": "passenger-cars-es",
+    "lang": "es",
+    "text": "¡Traqueteo! Los vagones llevan pasajeros."
   }
 ]

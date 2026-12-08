@@ -22,7 +22,7 @@ out.mkdir(parents=True, exist_ok=True)
 index = {}
 for item in catalog:
     name = item["id"] + ".wav"
-    assert re.fullmatch(r"[a-z]+-(en|he|es)\.wav", name)
+    assert re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*-(en|he|es)\.wav", name)
     source = args.input / name
     if not source.is_file() or source.is_symlink():
         raise ValueError("Invalid source " + name)
@@ -38,7 +38,7 @@ for item in catalog:
     "// Pre-generated neural narration; exact-text lookup.\nwindow.NOAM_BUNDLED_SPEECH = "
     + json.dumps(index, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
 (out / "CREDITS.md").write_text(
-    "# Neural narration pilot\n\nSynthetic speech, not a human recording. Generated with BlueTTS BlueV3 v3.0.1, "
+    "# Neural narration catalog\n\nSynthetic speech, not a human recording. Generated with BlueTTS BlueV3 v3.0.1, "
     "bundled Noa voice style; no custom voice cloning.\n\n"
     "- Code: https://github.com/maxmelichov/BlueTTS/tree/6ff5ed0cd2df86803fb7054b7ac2b4a051d33795 (MIT).\n"
     "- Model: https://huggingface.co/notmax123/BlueV3-onnx/tree/e9fbcd9 (MIT with component exceptions including OpenRAIL-M).\n"

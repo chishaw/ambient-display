@@ -21,7 +21,7 @@ jobs:
   generate:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -43,7 +43,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/BlueTTS"
           uv run python -c "from huggingface_hub import snapshot_download; import os; snapshot_download('notmax123/BlueV3-onnx', revision='e9fbcd9', allow_patterns=['onnx/*','voices/*','frontend/*','LICENSE*'], local_dir=os.environ['RUNNER_TEMP']+'/blue-model')"
-      - name: Render 21 descriptions
+      - name: Render expanded multilingual learning catalog
         env:
           OMP_NUM_THREADS: '4'
           OPENBLAS_NUM_THREADS: '4'
@@ -59,7 +59,7 @@ jobs:
   publish:
     needs: generate
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: write
       pages: write
@@ -71,7 +71,7 @@ jobs:
           path: ${{ runner.temp }}/noam-voice
       - name: Validate and install narration assets
         run: python3 kids-railway/publish-speech-pilot.py --input "$RUNNER_TEMP/noam-voice"
-      - name: Publish only pilot audio and credits
+      - name: Publish only narration audio and credits
         id: commit
         run: |
           git add -- kids-railway/speech-local.js kids-railway/sounds/voice/
