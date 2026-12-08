@@ -1,4 +1,4 @@
-# Noam's Train Tracker V1.5.1
+# Noam's Train Tracker V1.5.2
 
 Independent educational UP-N railway display, extracted from Ravinia Railway V18.6 (source commit 2a2f16bb7d8c71e1879006bd64d2a0d449668147). Original tracker remains unchanged. The local railway-engine.js preserves the official timetable and GPS projection logic, while ../trains/stations.js and ../trains/schedule-fallback.js supply shared route and timetable data. Worker: https://ravinia-railway.cubland.workers.dev/ . No separate data service.
 
@@ -27,3 +27,7 @@ Separate imaginary railway with a clearly marked mode switch, seven engine theme
 ## V1.5.1 international train artwork
 
 Original SVG drawings of the historic orange SNCF TGV Sud-Est and modern Israel Railways Siemens Desiro HC. TGV: angled cab, orange/gray/white bands, articulated coaches and roof pantograph. Desiro HC: rounded blue cab, single-deck end units, red doors and double-deck middle coaches. Shortened model consists preserve existing touch targets and user-selected car counts; they are not scale drawings. Reference images only, no external image assets embedded: https://commons.wikimedia.org/wiki/File:TGV_original_livery_1987.jpg ; https://www.187-prestigemodels.eu/en/shop/pc/85/111/sncf-tgv-south-east-tgv-sud-est-tgv-pse-/2-rail-direct-current-dc-analog-no-integrated-sound ; https://railcolornews.com/2020/01/10/il-expert-the-desiro-hc-for-israel-on-tests-at-wegberg-wildenrath/ ; https://press.siemens.com/global/en/feature/siemens-and-israel-railways-sign-contract-60-double-decker-regional-trains . Existing sound effects and real/play separation unchanged.
+
+## V1.5.2 crossing and play layout
+
+Tracker toy crossing toggles red/down or green/up on repeated taps; bell uses the existing short recording and stops on a second tap. Play crossing closes automatically before the leading end reaches the road and stays closed until the final car clears, including when stopped across the road. Manual gate remains available but cannot raise an automatically occupied crossing. Crossing lights are separate from the manually controlled railway signal. Play has a wider 1400-unit track, no real diagram above it, and an explicit return button. Original real tracking and train illustrations unchanged. Browser/device testing pending.
