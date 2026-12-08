@@ -1,0 +1,107 @@
+[
+  {
+    "id": "wood-en",
+    "lang": "en",
+    "text": "Wooden toy trains have colorful engines and cars. Real trains carry people or goods."
+  },
+  {
+    "id": "wood-he",
+    "lang": "he",
+    "text": "לרכבות עץ יש קטרים וקרונות צבעוניים. רכבות אמיתיות מסיעות אנשים או מטען."
+  },
+  {
+    "id": "wood-es",
+    "lang": "es",
+    "text": "Los trenes de madera tienen locomotoras y vagones de colores. Los trenes reales llevan personas o mercancías."
+  },
+  {
+    "id": "model-en",
+    "lang": "en",
+    "text": "Metra commuter trains carry passengers between Chicago and nearby towns. Many coaches have two levels."
+  },
+  {
+    "id": "model-he",
+    "lang": "he",
+    "text": "רכבות מטרה מסיעות נוסעים בין שיקגו לערים הסמוכות. לקרונות רבים יש שתי קומות."
+  },
+  {
+    "id": "model-es",
+    "lang": "es",
+    "text": "Los trenes Metra llevan pasajeros entre Chicago y las ciudades cercanas. Muchos vagones tienen dos pisos."
+  },
+  {
+    "id": "steam-en",
+    "lang": "en",
+    "text": "A steam locomotive heats water to make steam. The steam pushes pistons that turn the wheels."
+  },
+  {
+    "id": "steam-he",
+    "lang": "he",
+    "text": "קטר קיטור מחמם מים ליצירת קיטור. הקיטור דוחף בוכנות שמסובבות את הגלגלים."
+  },
+  {
+    "id": "steam-es",
+    "lang": "es",
+    "text": "Una locomotora de vapor calienta agua. El vapor empuja pistones que mueven las ruedas."
+  },
+  {
+    "id": "freight-en",
+    "lang": "en",
+    "text": "Freight trains carry goods. Boxcars protect cargo, tank cars carry liquids and container cars carry large boxes."
+  },
+  {
+    "id": "freight-he",
+    "lang": "he",
+    "text": "רכבות משא מובילות סחורות. קרונות סגורים מגינים על המטען, מכליות מובילות נוזלים וקרונות מכולה נושאים מכולות."
+  },
+  {
+    "id": "freight-es",
+    "lang": "es",
+    "text": "Los trenes de mercancías llevan productos. Los vagones cerrados protegen la carga, las cisternas llevan líquidos y las plataformas llevan contenedores."
+  },
+  {
+    "id": "bullet-en",
+    "lang": "en",
+    "text": "Japan’s Shinkansen is a high-speed passenger railway. A long streamlined nose helps the train move through the air."
+  },
+  {
+    "id": "bullet-he",
+    "lang": "he",
+    "text": "השינקנסן היא רכבת נוסעים מהירה ביפן. החרטום הארוך עוזר לרכבת לנוע באוויר."
+  },
+  {
+    "id": "bullet-es",
+    "lang": "es",
+    "text": "El Shinkansen es un tren de alta velocidad de Japón. Su morro aerodinámico ayuda a atravesar el aire."
+  },
+  {
+    "id": "tgv-en",
+    "lang": "en",
+    "text": "The orange TGV Sud-Est began high-speed passenger service in France in 1981. Its streamlined power cars pull articulated passenger coaches."
+  },
+  {
+    "id": "tgv-he",
+    "lang": "he",
+    "text": "רכבת ה־TGV Sud-Est הכתומה החלה בשירות מהיר בצרפת בשנת 1981. קרונות הנוסעים שלה מחוברים זה לזה."
+  },
+  {
+    "id": "tgv-es",
+    "lang": "es",
+    "text": "El TGV Sud-Est naranja inició el servicio de alta velocidad en Francia en 1981. Sus coches de viajeros están articulados."
+  },
+  {
+    "id": "israel-en",
+    "lang": "en",
+    "text": "Israel Railways uses Siemens Desiro HC electric trains with single-level end cars and double-deck middle coaches. Look for the bright red doors."
+  },
+  {
+    "id": "israel-he",
+    "lang": "he",
+    "text": "רכבת ישראל מפעילה רכבות חשמליות מסוג דזירו HC, עם קרונות קצה חד־קומתיים וקרונות אמצע דו־קומתיים. חפשו את הדלתות האדומות."
+  },
+  {
+    "id": "israel-es",
+    "lang": "es",
+    "text": "Israel Railways utiliza trenes eléctricos Siemens Desiro HC con coches extremos de un piso y coches centrales de dos pisos. Busca las puertas rojas."
+  }
+]

@@ -1,0 +1,98 @@
+name: Generate Noam neural narration pilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/noam-neural-narration.yml'
+      - 'kids-railway/speech-pilot.json'
+      - 'kids-railway/generate-speech-pilot.py'
+      - 'kids-railway/publish-speech-pilot.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noam-neural-narration
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned speech engine
+        run: |
+          git clone https://github.com/maxmelichov/BlueTTS.git "$RUNNER_TEMP/BlueTTS"
+          cd "$RUNNER_TEMP/BlueTTS"
+          git checkout --detach 6ff5ed0cd2df86803fb7054b7ac2b4a051d33795
+          python3 -m pip install uv
+          uv sync --locked
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Download versioned model
+        env:
+          HF_HUB_DISABLE_XET: '1'
+        run: |
+          cd "$RUNNER_TEMP/BlueTTS"
+          uv run python -c "from huggingface_hub import snapshot_download; import os; snapshot_download('notmax123/BlueV3-onnx', revision='e9fbcd9', allow_patterns=['onnx/*','voices/*','frontend/*','LICENSE*'], local_dir=os.environ['RUNNER_TEMP']+'/blue-model')"
+      - name: Render 21 descriptions
+        env:
+          OMP_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '4'
+        run: |
+          cd "$RUNNER_TEMP/BlueTTS"
+          uv run python "$GITHUB_WORKSPACE/kids-railway/generate-speech-pilot.py" --catalog "$GITHUB_WORKSPACE/kids-railway/speech-pilot.json" --model "$RUNNER_TEMP/blue-model" --out "$RUNNER_TEMP/noam-voice"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: noam-neural-voice
+          path: ${{ runner.temp }}/noam-voice/*.wav
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: generate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: noam-neural-voice
+          path: ${{ runner.temp }}/noam-voice
+      - name: Validate and install narration assets
+        run: python3 kids-railway/publish-speech-pilot.py --input "$RUNNER_TEMP/noam-voice"
+      - name: Publish only pilot audio and credits
+        id: commit
+        run: |
+          git add -- kids-railway/speech-local.js kids-railway/sounds/voice/
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --cached --name-only | while IFS= read -r path; do
+            case "$path" in
+              kids-railway/speech-local.js|kids-railway/sounds/voice/CREDITS.md|kids-railway/sounds/voice/*-en.wav|kids-railway/sounds/voice/*-he.wav|kids-railway/sounds/voice/*-es.wav) ;;
+              *) echo "Unexpected staged path: $path"; exit 1 ;;
+            esac
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Bundle Noam multilingual neural narration pilot'
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Request Pages rebuild
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

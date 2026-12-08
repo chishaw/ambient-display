@@ -139,3 +139,7 @@ A tap on the Explore backdrop closes the dialog and stops narration and recordin
 ## V1.5.9 continuous Play Railway audio
 
 Start loops the selected bundled WAV until motion stops, the user stops sound, or audio settings block it. Switching themes during movement replaces the previous clip immediately without resetting motion. Explore remains one-shot. The Shinkansen uses an exact copy of the French TGV WAV in both views, credited as a substitute rather than a Japanese recording. No change to real tracking or other apps. JavaScript syntax and isolated loop/switch/stop checks passed; tablet playback not tested.
+
+## V1.6.0 neural narration pilot
+
+21 exact existing Explore facts (seven themes × English, Hebrew, Spanish) are prepared for generation by a pinned BlueTTS / BlueV3 ONNX workflow. The generation job uses read-only permissions and CPU inference; the publish job validates WAVs and commits only the local narration assets and manifest. Automatic voice selection prefers the bundled narration for matching text; explicit system voice choices and unmatched/dynamic text retain browser speech. Audio failure falls back to system TTS. Stop Sound and closing Explore stop both. No cloud speech API key is required; audio generation runs once on GitHub, not on the tablet. Voices and pronunciation require listening evaluation; no neural files are available until the workflow completes successfully. Other railway apps remain unchanged.
