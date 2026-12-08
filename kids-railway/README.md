@@ -1,49 +1,125 @@
-# Noam's Train Tracker V1.5.4
+#!/usr/bin/env python3
+"""Download existing licensed museum sources and bundle mono PCM WAV files.
+Run on a network-connected computer with Python 3 and ffmpeg installed.
+Only writes under kids-railway/. No credentials or automatic git operations.
+"""
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import tempfile
+import urllib.request
+import wave
 
-Independent educational UP-N railway display, extracted from Ravinia Railway V18.6 (source commit 2a2f16bb7d8c71e1879006bd64d2a0d449668147). Original tracker remains unchanged. The local railway-engine.js preserves the official timetable and GPS projection logic, while ../trains/stations.js and ../trains/schedule-fallback.js supply shared route and timetable data. Worker: https://ravinia-railway.cubland.workers.dev/ . No separate data service.
+ROOT = pathlib.Path(__file__).resolve().parent
+OUT = ROOT / "sounds" / "museum"
+MANIFEST = ROOT / "museum-local.js"
+PREFIX = "window.NOAM_LOCAL_RECORDINGS = "
+MAX_BYTES = 100 * 1024 * 1024
+AGENT = "NoamsTrainTracker/1.0 (educational audio bundling; https://github.com/chishaw/ambient-display)"
 
-Wooden Railway and Miniature Metra; regional/full view, custom observation points, English/Hebrew/Spanish lessons and browser-native voices. Sound is on by default for intentional taps; automatic expected-arrival bell and GPS approach/passage bell/horn are off by default. Quiet hours are optional and use Chicago time. A solid train is a reported GPS position, a dashed train is estimated. Train art is representative, not actual consists. Automatic GPS sounds require fresh GPS observations. Browser autoplay restrictions may require interaction before automatic sound is available. Preferences use kids-railway-v1; the official timetable cache is shared intentionally.
+def sources():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    start = html.index("const MUSEUM_RECORDINGS=") + len("const MUSEUM_RECORDINGS=")
+    return json.JSONDecoder().raw_decode(html[start:])[0]
 
-Sound credits: [Electronic Railroad Crossing Bell Constant Ringing](https://freesound.org/people/WeenyBeany/sounds/737301/) by WeenyBeany, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [Nathan P5](https://commons.wikimedia.org/wiki/File:Nathan_P5.ogg) by HarveyHenkelmann, [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Local recordings reused from ../trains/sounds/; playback shortened and volume reduced. A synthesized fallback is used if audio cannot play.
+def existing():
+    try:
+        value = MANIFEST.read_text(encoding="utf-8")
+        entries = json.JSONDecoder().raw_decode(value[value.index(PREFIX)+len(PREFIX):])[0]
+        return {k:v for k,v in entries.items() if (ROOT / v["url"]).is_file()}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
 
-Device testing: verify both themes and directions, tapping trains/stations, sound mute and quiet hours, language voices, regional/full range, custom points, fallback and Fully Kiosk horizontal app-switch swipe. No claim of confirmed physical passage from timetable-only data.
+def fetch(url, target):
+    req = urllib.request.Request(url, headers={"User-Agent": AGENT})
+    with urllib.request.urlopen(req, timeout=30) as response, target.open("wb") as f:
+        if response.headers.get_content_type() in ("text/html", "application/json"):
+            raise ValueError("Source returned a page, not media")
+        total = 0
+        while True:
+            chunk = response.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > MAX_BYTES:
+                raise ValueError("Download too large")
+            f.write(chunk)
 
-## V1.1 interactive scenery
+def convert(source, target, seconds):
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(source), "-map", "0:a:0", "-vn", "-t", str(seconds),
+        "-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le", str(target),
+    ], check=True, timeout=120)
+    with wave.open(str(target), "rb") as w:
+        if w.getnchannels() != 1 or w.getsampwidth() != 2 or w.getframerate() != 24000:
+            raise ValueError("Unexpected WAV format")
+        if w.getnframes() < 12000:
+            raise ValueError("Recording too short")
+        # FFmpeg may round a duration to a codec frame boundary. Enforce the
+        # exact PCM sample cap ourselves before publishing the file.
+        limit = min(720000, int(seconds * 24000))
+        samples = w.readframes(min(w.getnframes(), limit))
+        if len(samples) < 24000 or len(samples) % 2 or not any(samples):
+            raise ValueError("Recording is silent, truncated, or too short")
+    with wave.open(str(target), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(24000)
+        w.writeframes(samples)
+    return len(samples) / 48000
 
-Tap locomotive for the licensed horn, coaches for synthesized wheel clatter, train number for spoken train information, station house for spoken name, trees for synthesized birds, sun/moon for a fictional day/night illustration, and the clearly separate toy crossing for a five-second bell and gate demonstration. Toy signal teaches the meaning of colors; it does not reflect real signaling. All effects respect mute and quiet hours. Movement interpolates only between received positions on the same map, direction and source; no invented GPS positions or extrapolation. Animation respects reduced-motion preference. Horizontal swipe events remain passive. Device playback and layout remain to be tested.
+def save_manifest(entries):
+    tmp = MANIFEST.with_suffix(".tmp")
+    tmp.write_text("// Generated by bundle-museum-audio.py; source metadata retained.\n" +
+                   PREFIX + json.dumps(entries, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
+    os.replace(tmp, MANIFEST)
+    credits = ["# Bundled train recordings", "",
+        "Converted to mono 24 kHz 16-bit PCM WAV; audio extracted from video where applicable, and shortened when needed. Each recording retains its listed license.", ""]
+    for key, s in entries.items():
+        credits.append(f"- {key}.wav: [{s['title']}]({s['page']}) by {s['author']} — [license]({s['license']}). {s['description']}.")
+    (OUT / "CREDITS.md").write_text("\n".join(credits)+"\n", encoding="utf-8")
 
-## V1.3 train themes and gallery
+def main():
+    if not shutil.which("ffmpeg"):
+        raise SystemExit("Install ffmpeg first.")
+    OUT.mkdir(parents=True, exist_ok=True)
+    entries = existing()
+    catalog = sources()
+    for theme, options in catalog.items():
+        if theme in entries:
+            print(theme, "already bundled")
+            continue
+        if not theme.isalpha():
+            raise ValueError("Invalid theme")
+        for s in options:
+            try:
+                with tempfile.TemporaryDirectory(dir=OUT) as work:
+                    original = pathlib.Path(work) / "original"
+                    converted = pathlib.Path(work) / "recording.wav"
+                    fetch(s["url"], original)
+                    duration = convert(original, converted, min(30, s["seconds"]))
+                    destination = OUT / (theme + ".wav")
+                    os.replace(converted, destination)
+                entry = dict(s, url=destination.relative_to(ROOT).as_posix(), originalUrl=s["url"],
+                             kind="audio", local=True, seconds=round(duration, 2))
+                entries[theme] = entry
+                save_manifest(entries)
+                print(theme, "bundled", entry["seconds"], "seconds")
+                break
+            except (OSError, ValueError, subprocess.SubprocessError, EOFError, wave.Error) as error:
+                print(theme, s["title"], "unavailable:", error)
+    save_manifest(entries)
+    missing = sorted(set(catalog) - set(entries))
+    if missing:
+        raise SystemExit("Not bundled: " + ", ".join(missing))
+    print("All seven recordings bundled. Review credits and commit only kids-railway/.")
 
-Seven selectable visual themes: wooden, miniature Metra, steam, freight, Japanese Shinkansen, French TGV and Israel-inspired passenger train. These illustrations represent UP-N services in tracker mode, not actual foreign or freight services. Explore opens a separate model gallery with arrows, multilingual facts, Listen, Sound and Use theme, available even with no upcoming trains. Steam and high-speed/electric sounds are synthesized; diesel themes reuse the licensed horn. Solid/dashed status and direction are preserved. No live engine logic changed except permitted theme selection and version. Device rendering and sound require testing.
+if __name__ == "__main__":
+    main()
 
-## V1.4 station artwork
+## V1.5.5 recording volume and playback feedback
 
-Copies the original photo-based SVG elevations of Ravinia, Glencoe, Highland Park and Kenilworth from Ravinia Railway into `station-art.js` (source commit 794ce2b584175d2c5c60f9afa49f58e1c07e8df5). The selected observation station is shown as a larger tappable depot for all seven themes, with day/night window colors. All other stations and custom observation points use a labeled generic depot. The illustrations are not photographs or exact architectural drawings. The original `/trains/` files remain unchanged. Play Railway was added in V1.5.
-
-## V1.5 Play Railway and Stop Sound
-
-Separate imaginary railway with a clearly marked mode switch, seven engine themes, 1–5 cars, start/pause, brake, reverse, three speeds, toy signal stopping point, manual crossing gate, and tappable scenery. It functions independently of the Metra feed; automatic live alerts are suppressed in play mode. Train reverses at the ends of the track; no real position is inferred. Play mode, speed and car count persist, but train starts stopped on reload. Stop Sound cancels speech, recorded clips, pending fallback callbacks and tracked Web Audio oscillators; automatic alerts are suppressed for 15 seconds, then resume if enabled. Mute and quiet hours still apply. Stop Sound is also accessible in settings and the train gallery. Physical device/audio testing pending.
-
-## V1.5.1 international train artwork
-
-Original SVG drawings of the historic orange SNCF TGV Sud-Est and modern Israel Railways Siemens Desiro HC. TGV: angled cab, orange/gray/white bands, articulated coaches and roof pantograph. Desiro HC: rounded blue cab, single-deck end units, red doors and double-deck middle coaches. Shortened model consists preserve existing touch targets and user-selected car counts; they are not scale drawings. Reference images only, no external image assets embedded: https://commons.wikimedia.org/wiki/File:TGV_original_livery_1987.jpg ; https://www.187-prestigemodels.eu/en/shop/pc/85/111/sncf-tgv-south-east-tgv-sud-est-tgv-pse-/2-rail-direct-current-dc-analog-no-integrated-sound ; https://railcolornews.com/2020/01/10/il-expert-the-desiro-hc-for-israel-on-tests-at-wegberg-wildenrath/ ; https://press.siemens.com/global/en/feature/siemens-and-israel-railways-sign-contract-60-double-decker-regional-trains . Existing sound effects and real/play separation unchanged.
-
-## V1.5.2 crossing and play layout
-
-Tracker toy crossing toggles red/down or green/up on repeated taps; bell uses the existing short recording and stops on a second tap. Play crossing closes automatically before the leading end reaches the road and stays closed until the final car clears, including when stopped across the road. Manual gate remains available but cannot raise an automatically occupied crossing. Crossing lights are separate from the manually controlled railway signal. Play has a wider 1400-unit track, no real diagram above it, and an explicit return button. Original real tracking and train illustrations unchanged. Browser/device testing pending.
-
-## V1.5.3 Explore: real train recordings
-
-The Explore gallery now streams licensed field recordings (or the sound track of actual train videos) on demand, instead of the horn effect. Press Hear train pass or tap the illustration. Stop Sound, switching trains, narration, closing the gallery, mute, and quiet hours stop playback; automatic alerts do not interrupt the gallery. Source/license details appear for each clip. The TGV and Israeli recordings are from the respective railways, not necessarily the exact illustrated prototype. Remote media requires internet; source descriptions and reuse licenses were checked, but binary download/playback and derived preview/transcode URLs could not be independently tested in the development environment. No audio is bundled; failures show an explicit unavailable message rather than substituting a fake recording. Playback uses reduced volume and a duration limit.
-
-- wood: [Toy Train](https://freesound.org/people/TILE_SFX/sounds/850301/) by TILE_SFX ([license](https://creativecommons.org/publicdomain/zero/1.0/))
-- model: [Metra Train.wav](https://freesound.org/people/everythingsounds/sounds/197139/) by everythingsounds ([license](https://creativecommons.org/licenses/by/4.0/)); [METRA train leaving Chicago](https://commons.wikimedia.org/wiki/File:METRA_train_leaving_Chicago.webm) by GK Tramrunner RU ([license](https://creativecommons.org/licenses/by-sa/4.0/))
-- steam: [2010 UP844 Whistle](https://commons.wikimedia.org/wiki/File:2010_UP844_Whistle.ogg) by Rvassar ([license](https://creativecommons.org/licenses/by-sa/3.0/)); [Steam-Train Molli passes through without whistle](https://freesound.org/people/7z7/sounds/277497/) by 7z7 ([license](https://creativecommons.org/publicdomain/zero/1.0/))
-- freight: [Diesel Freight Train NSW](https://commons.wikimedia.org/wiki/File:Diesel_Freight_Train_NSW.ogv) by Bluedawe ([license](https://creativecommons.org/licenses/by-sa/3.0/)); [Diesel Freight Train NSW](https://commons.wikimedia.org/wiki/File:Diesel_Freight_Train_NSW.ogv) by Bluedawe ([license](https://creativecommons.org/licenses/by-sa/3.0/))
-- bullet: [path_next_to_rail.aif](https://freesound.org/people/Heigh-hoo/sounds/17208/) by Heigh-hoo ([license](https://creativecommons.org/publicdomain/zero/1.0/)); [N700 Series Shinkansen Video 1](https://commons.wikimedia.org/wiki/File:N700_Series_Shinkansen_Video_1.ogv) by Corpse Reviver ([license](https://creativecommons.org/publicdomain/mark/1.0/))
-- tgv: [Passage d'un TGV en Gare de Labenne](https://commons.wikimedia.org/wiki/File:Passage_d%27un_TGV_en_Gare_de_Labenne.webm) by Bastoche* ([license](https://creativecommons.org/licenses/by-sa/4.0/)); [Rivesaltes TGV passing by (rain)](https://freesound.org/people/Sadiquecat/sounds/795484/) by Sadiquecat ([license](https://creativecommons.org/publicdomain/zero/1.0/))
-- israel: [Israel Railways videos MVI 6230](https://commons.wikimedia.org/wiki/File:Israel_Railways_videos_MVI_6230.ogv) by Deror Avi ([license](https://creativecommons.org/licenses/by-sa/3.0/)); [Israel Railways videos MVI 6230](https://commons.wikimedia.org/wiki/File:Israel_Railways_videos_MVI_6230.ogv) by Deror Avi ([license](https://creativecommons.org/licenses/by-sa/3.0/))
-
-## V1.5.4 local WAV support
-
-The gallery prefers bundled WAV files declared in `museum-local.js`; it never accesses an external media URL for a theme that has a local recording. `bundle-museum-audio.py` downloads the existing public licensed source URLs on a network-connected computer, extracts audio, converts it to mono 24 kHz 16-bit PCM WAV (up to 30 seconds per clip), checks the output format, and writes `sounds/museum/` and the local manifest with per-recording credits. Requires Python 3 and FFmpeg. Run `python3 kids-railway/bundle-museum-audio.py` from the repository root, review `kids-railway/sounds/museum/CREDITS.md`, then commit the generated files. No actual audio bytes were obtained in this development session; the manifest starts empty, so existing external playback is unchanged until files are bundled. Local WAVs are hosted by the same GitHub Pages site, not external sources; fully offline operation would separately require browser caching. The download script has not been exercised against live media.
+Explore buttons immediately show a bronze loading state and a green playing state; tapping again stops playback. Ending, errors, switching models, Stop Sound and closing the gallery reset the button. Local recordings are individually leveled to a target active-window RMS of -18 dBFS with at most 30 dB gain and a smooth peak limiter below -1 dBFS; unusually quiet originals are reported in the workflow logs. Playback of leveled files uses 65% browser volume. The bundling workflow updates existing WAVs in place once, records measurements in the manifest and preserves source credits. Cache-busting URLs for the manifest and WAVs help old tablets receive the revised audio. No new recordings are substituted. Device listening remains necessary to judge source quality.
