@@ -1,4 +1,4 @@
-# Noam's Train Tracker V1.5
+# Noam's Train Tracker V1.5.1
 
 Independent educational UP-N railway display, extracted from Ravinia Railway V18.6 (source commit 2a2f16bb7d8c71e1879006bd64d2a0d449668147). Original tracker remains unchanged. The local railway-engine.js preserves the official timetable and GPS projection logic, while ../trains/stations.js and ../trains/schedule-fallback.js supply shared route and timetable data. Worker: https://ravinia-railway.cubland.workers.dev/ . No separate data service.
 
@@ -23,3 +23,7 @@ Copies the original photo-based SVG elevations of Ravinia, Glencoe, Highland Par
 ## V1.5 Play Railway and Stop Sound
 
 Separate imaginary railway with a clearly marked mode switch, seven engine themes, 1–5 cars, start/pause, brake, reverse, three speeds, toy signal stopping point, manual crossing gate, and tappable scenery. It functions independently of the Metra feed; automatic live alerts are suppressed in play mode. Train reverses at the ends of the track; no real position is inferred. Play mode, speed and car count persist, but train starts stopped on reload. Stop Sound cancels speech, recorded clips, pending fallback callbacks and tracked Web Audio oscillators; automatic alerts are suppressed for 15 seconds, then resume if enabled. Mute and quiet hours still apply. Stop Sound is also accessible in settings and the train gallery. Physical device/audio testing pending.
+
+## V1.5.1 international train artwork
+
+Original SVG drawings of the historic orange SNCF TGV Sud-Est and modern Israel Railways Siemens Desiro HC. TGV: angled cab, orange/gray/white bands, articulated coaches and roof pantograph. Desiro HC: rounded blue cab, single-deck end units, red doors and double-deck middle coaches. Shortened model consists preserve existing touch targets and user-selected car counts; they are not scale drawings. Reference images only, no external image assets embedded: https://commons.wikimedia.org/wiki/File:TGV_original_livery_1987.jpg ; https://www.187-prestigemodels.eu/en/shop/pc/85/111/sncf-tgv-south-east-tgv-sud-est-tgv-pse-/2-rail-direct-current-dc-analog-no-integrated-sound ; https://railcolornews.com/2020/01/10/il-expert-the-desiro-hc-for-israel-on-tests-at-wegberg-wildenrath/ ; https://press.siemens.com/global/en/feature/siemens-and-israel-railways-sign-contract-60-double-decker-regional-trains . Existing sound effects and real/play separation unchanged.
