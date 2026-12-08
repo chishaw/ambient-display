@@ -10,7 +10,12 @@ window.NOAM_LOCAL_RECORDINGS = {
     "seconds": 26.0,
     "kind": "audio",
     "originalUrl": "https://cdn.freesound.org/previews/850/850301_18644058-lq.mp3",
-    "local": true
+    "local": true,
+    "levelVersion": 1,
+    "activeBeforeDb": -18.4,
+    "activeAfterDb": -18.0,
+    "peakAfterDb": -1.6,
+    "gainDb": 0.4
   },
   "model": {
     "url": "sounds/museum/model.wav",
@@ -22,7 +27,12 @@ window.NOAM_LOCAL_RECORDINGS = {
     "seconds": 30.0,
     "kind": "audio",
     "originalUrl": "https://cdn.freesound.org/previews/197/197139_3272432-lq.mp3",
-    "local": true
+    "local": true,
+    "levelVersion": 1,
+    "activeBeforeDb": -20.2,
+    "activeAfterDb": -18.0,
+    "peakAfterDb": -5.4,
+    "gainDb": 2.2
   },
   "steam": {
     "url": "sounds/museum/steam.wav",
@@ -34,7 +44,12 @@ window.NOAM_LOCAL_RECORDINGS = {
     "seconds": 30.0,
     "kind": "audio",
     "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4d/2010_UP844_Whistle.ogg",
-    "local": true
+    "local": true,
+    "levelVersion": 1,
+    "activeBeforeDb": -16.5,
+    "activeAfterDb": -18.0,
+    "peakAfterDb": -5.7,
+    "gainDb": -1.5
   },
   "freight": {
     "url": "sounds/museum/freight.wav",
@@ -46,7 +61,12 @@ window.NOAM_LOCAL_RECORDINGS = {
     "seconds": 29.99,
     "kind": "audio",
     "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/37/Diesel_Freight_Train_NSW.ogv/Diesel_Freight_Train_NSW.ogv.240p.vp9.webm",
-    "local": true
+    "local": true,
+    "levelVersion": 1,
+    "activeBeforeDb": -28.4,
+    "activeAfterDb": -18.0,
+    "peakAfterDb": -1.1,
+    "gainDb": 10.4
   },
   "bullet": {
     "url": "sounds/museum/bullet.wav",
@@ -58,7 +78,12 @@ window.NOAM_LOCAL_RECORDINGS = {
     "seconds": 22.55,
     "kind": "audio",
     "originalUrl": "https://cdn.freesound.org/previews/17/17208_21830-lq.mp3",
-    "local": true
+    "local": true,
+    "levelVersion": 1,
+    "activeBeforeDb": -21.9,
+    "activeAfterDb": -18.0,
+    "peakAfterDb": -3.7,
+    "gainDb": 3.9
   },
   "tgv": {
     "url": "sounds/museum/tgv.wav",
@@ -70,7 +95,12 @@ window.NOAM_LOCAL_RECORDINGS = {
     "seconds": 7.73,
     "kind": "audio",
     "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Passage_d%27un_TGV_en_Gare_de_Labenne.webm",
-    "local": true
+    "local": true,
+    "levelVersion": 1,
+    "activeBeforeDb": -15.4,
+    "activeAfterDb": -18.0,
+    "peakAfterDb": -3.5,
+    "gainDb": -2.6
   },
   "israel": {
     "url": "sounds/museum/israel.wav",
@@ -82,6 +112,11 @@ window.NOAM_LOCAL_RECORDINGS = {
     "seconds": 10.99,
     "kind": "audio",
     "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8d/Israel_Railways_videos_MVI_6230.ogv/Israel_Railways_videos_MVI_6230.ogv.240p.vp9.webm",
-    "local": true
+    "local": true,
+    "levelVersion": 1,
+    "activeBeforeDb": -15.6,
+    "activeAfterDb": -18.0,
+    "peakAfterDb": -2.4,
+    "gainDb": -2.4
   }
 };

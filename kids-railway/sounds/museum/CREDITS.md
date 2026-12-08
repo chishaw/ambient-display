@@ -1,6 +1,6 @@
 # Bundled train recordings
 
-Converted to mono 24 kHz 16-bit PCM WAV; audio extracted from video where applicable, and shortened when needed. Each recording retains its listed license.
+Converted to mono 24 kHz 16-bit PCM WAV; audio extracted from video where applicable, and shortened when needed. Volume leveled with a smooth peak limiter where indicated in the manifest. Each recording retains its listed license.
 
 - wood.wav: [Toy Train](https://freesound.org/people/TILE_SFX/sounds/850301/) by TILE_SFX — [license](https://creativecommons.org/publicdomain/zero/1.0/). Actual toy trains moving and coupling.
 - model.wav: [Metra Train.wav](https://freesound.org/people/everythingsounds/sounds/197139/) by everythingsounds — [license](https://creativecommons.org/licenses/by/4.0/). Metra commuter train passing in northern Chicago.
