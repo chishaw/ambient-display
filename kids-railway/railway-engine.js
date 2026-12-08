@@ -1,4 +1,4 @@
-/* Noam's Train Tracker v1.4. Live with official schedule fallback only. */
+/* Noam's Train Tracker v1.5. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
@@ -234,7 +234,7 @@ function liveNotify(s,all){if((!p.chime&&!p.voice)||quiet())return;let levels=p.
 // Children's approach sounds are optional and never imply a scheduled position is confirmed.
 const kidsAnnounced=new Map();
 function notifyKids(s,all){
- if(!p.approachSounds||!p.kidsAudio||quiet()||typeof kidsSpeak!=='function'||document.hidden)return;
+ if(p.playMode||now()<autoSoundResume||!p.approachSounds||!p.kidsAudio||quiet()||typeof kidsSpeak!=='function'||document.hidden)return;
  const tnow=now();
  for(const [k,at] of kidsAnnounced)if(tnow-at>12*3600000)kidsAnnounced.delete(k);
  for(const t of all){
@@ -260,7 +260,7 @@ function kidsCountdown(t){
 const passageState=new Map(),passagePlayed=new Map();
 function checkPassages(s){
  if(typeof playPassingTrain!=='function')return;
- if(!p.passSounds||!p.kidsAudio||quiet()||document.hidden||!geometry||!feedFresh('positions')){
+ if(p.playMode||now()<autoSoundResume||!p.passSounds||!p.kidsAudio||quiet()||document.hidden||!geometry||!feedFresh('positions')){
   passageState.clear();if(quiet()||document.hidden||!p.kidsAudio)stopPassAudio();return;
  }
  const target=locationTarget(s),at=now(),seen=new Set();
@@ -282,6 +282,8 @@ function checkPassages(s){
  for(const k of passageState.keys())if(!seen.has(k))passageState.delete(k);
 }
 render=function(){
+ if(p.playMode){passageState.clear();renderPlay();return}
+ if(quiet()||document.hidden)stopAllSound();
  let s=point();$('clock').textContent=fmt(now());$('heading').textContent=p.mode==='commute'?'Commuter departures':s.name;
  let pos=feedFresh('positions'),pred=feedFresh('tripupdates');
  $('status').textContent=(!schedule?'Waiting for railway data':pos?'Live GPS available':pred?'Estimated positions · live predictions': 'Timetable estimates');

@@ -1,4 +1,4 @@
-# Noam's Train Tracker V1.4
+# Noam's Train Tracker V1.5
 
 Independent educational UP-N railway display, extracted from Ravinia Railway V18.6 (source commit 2a2f16bb7d8c71e1879006bd64d2a0d449668147). Original tracker remains unchanged. The local railway-engine.js preserves the official timetable and GPS projection logic, while ../trains/stations.js and ../trains/schedule-fallback.js supply shared route and timetable data. Worker: https://ravinia-railway.cubland.workers.dev/ . No separate data service.
 
@@ -18,4 +18,8 @@ Seven selectable visual themes: wooden, miniature Metra, steam, freight, Japanes
 
 ## V1.4 station artwork
 
-Copies the original photo-based SVG elevations of Ravinia, Glencoe, Highland Park and Kenilworth from Ravinia Railway into `station-art.js` (source commit 794ce2b584175d2c5c60f9afa49f58e1c07e8df5). The selected observation station is shown as a larger tappable depot for all seven themes, with day/night window colors. All other stations and custom observation points use a labeled generic depot. The illustrations are not photographs or exact architectural drawings. The original `/trains/` files remain unchanged. Play Railway remains planned.
+Copies the original photo-based SVG elevations of Ravinia, Glencoe, Highland Park and Kenilworth from Ravinia Railway into `station-art.js` (source commit 794ce2b584175d2c5c60f9afa49f58e1c07e8df5). The selected observation station is shown as a larger tappable depot for all seven themes, with day/night window colors. All other stations and custom observation points use a labeled generic depot. The illustrations are not photographs or exact architectural drawings. The original `/trains/` files remain unchanged. Play Railway was added in V1.5.
+
+## V1.5 Play Railway and Stop Sound
+
+Separate imaginary railway with a clearly marked mode switch, seven engine themes, 1–5 cars, start/pause, brake, reverse, three speeds, toy signal stopping point, manual crossing gate, and tappable scenery. It functions independently of the Metra feed; automatic live alerts are suppressed in play mode. Train reverses at the ends of the track; no real position is inferred. Play mode, speed and car count persist, but train starts stopped on reload. Stop Sound cancels speech, recorded clips, pending fallback callbacks and tracked Web Audio oscillators; automatic alerts are suppressed for 15 seconds, then resume if enabled. Mute and quiet hours still apply. Stop Sound is also accessible in settings and the train gallery. Physical device/audio testing pending.
