@@ -55,9 +55,13 @@ jobs:
               assert entry["local"] is True and entry["kind"] == "audio"
               assert entry["author"] and entry["page"] and entry["license"]
               with wave.open(str(root / entry["url"]), "rb") as w:
-                  assert (w.getnchannels(), w.getsampwidth(), w.getframerate()) == (1, 2, 24000)
-                  assert 12000 <= w.getnframes() <= 720000
-                  assert any(w.readframes(w.getnframes()))
+                  fmt = (w.getnchannels(), w.getsampwidth(), w.getframerate())
+                  frames = w.getnframes()
+                  samples = w.readframes(frames)
+                  print(f"{theme}: format={fmt}, frames={frames}, bytes={len(samples)}")
+                  assert fmt == (1, 2, 24000), f"{theme}: wrong format {fmt}"
+                  assert 12000 <= frames <= 720000, f"{theme}: invalid sample count {frames}"
+                  assert len(samples) == frames * 2 and any(samples), f"{theme}: silent or truncated audio"
           print(f"Validated {len(entries)} of 7 local recordings")
           print("Missing:", ", ".join(sorted(allowed - entries.keys())) or "none")
           PY

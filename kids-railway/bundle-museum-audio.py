@@ -58,10 +58,18 @@ def convert(source, target, seconds):
             raise ValueError("Unexpected WAV format")
         if w.getnframes() < 12000:
             raise ValueError("Recording too short")
-        samples = w.readframes(w.getnframes())
-        if not any(samples):
-            raise ValueError("Recording is silent")
-        return w.getnframes() / w.getframerate()
+        # FFmpeg may round a duration to a codec frame boundary. Enforce the
+        # exact PCM sample cap ourselves before publishing the file.
+        limit = min(720000, int(seconds * 24000))
+        samples = w.readframes(min(w.getnframes(), limit))
+        if len(samples) < 24000 or len(samples) % 2 or not any(samples):
+            raise ValueError("Recording is silent, truncated, or too short")
+    with wave.open(str(target), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(24000)
+        w.writeframes(samples)
+    return len(samples) / 48000
 
 def save_manifest(entries):
     tmp = MANIFEST.with_suffix(".tmp")
