@@ -234,7 +234,7 @@ function liveNotify(s,all){if((!p.chime&&!p.voice)||quiet())return;let levels=p.
 // Children's approach sounds are optional and never imply a scheduled position is confirmed.
 const kidsAnnounced=new Map();
 function notifyKids(s,all){
- if(p.playMode||now()<autoSoundResume||!p.approachSounds||!p.kidsAudio||quiet()||typeof kidsSpeak!=='function'||document.hidden)return;
+ if($('trainMuseum').open||p.playMode||now()<autoSoundResume||!p.approachSounds||!p.kidsAudio||quiet()||typeof kidsSpeak!=='function'||document.hidden)return;
  const tnow=now();
  for(const [k,at] of kidsAnnounced)if(tnow-at>12*3600000)kidsAnnounced.delete(k);
  for(const t of all){
@@ -260,7 +260,7 @@ function kidsCountdown(t){
 const passageState=new Map(),passagePlayed=new Map();
 function checkPassages(s){
  if(typeof playPassingTrain!=='function')return;
- if(p.playMode||now()<autoSoundResume||!p.passSounds||!p.kidsAudio||quiet()||document.hidden||!geometry||!feedFresh('positions')){
+ if($('trainMuseum').open||p.playMode||now()<autoSoundResume||!p.passSounds||!p.kidsAudio||quiet()||document.hidden||!geometry||!feedFresh('positions')){
   passageState.clear();if(quiet()||document.hidden||!p.kidsAudio)stopPassAudio();return;
  }
  const target=locationTarget(s),at=now(),seen=new Set();
