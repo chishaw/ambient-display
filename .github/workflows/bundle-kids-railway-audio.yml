@@ -1,0 +1,97 @@
+name: Bundle Noam's train recordings
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bundle-kids-railway-audio.yml'
+      - 'kids-railway/bundle-museum-audio.py'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: kids-railway-audio
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Ensure FFmpeg is installed
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+      - name: Download and validate licensed audio
+        id: bundle
+        shell: bash
+        run: |
+          set +e
+          python3 kids-railway/bundle-museum-audio.py
+          status=$?
+          set -e
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json, pathlib, wave
+          root = pathlib.Path("kids-railway")
+          manifest = root / "museum-local.js"
+          entries = json.JSONDecoder().raw_decode(manifest.read_text().split("window.NOAM_LOCAL_RECORDINGS = ", 1)[1])[0]
+          allowed = {"wood", "model", "steam", "freight", "bullet", "tgv", "israel"}
+          for theme, entry in entries.items():
+              assert theme in allowed
+              assert entry["url"] == f"sounds/museum/{theme}.wav"
+              assert entry["local"] is True and entry["kind"] == "audio"
+              assert entry["author"] and entry["page"] and entry["license"]
+              with wave.open(str(root / entry["url"]), "rb") as w:
+                  assert (w.getnchannels(), w.getsampwidth(), w.getframerate()) == (1, 2, 24000)
+                  assert 12000 <= w.getnframes() <= 720000
+                  assert any(w.readframes(w.getnframes()))
+          print(f"Validated {len(entries)} of 7 local recordings")
+          print("Missing:", ", ".join(sorted(allowed - entries.keys())) or "none")
+          PY
+      - name: Commit validated recordings
+        id: commit
+        shell: bash
+        run: |
+          git add -- kids-railway/museum-local.js
+          if [ -d kids-railway/sounds/museum ]; then
+            git add -- kids-railway/sounds/museum
+          fi
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --cached --name-only | while IFS= read -r path; do
+            case "$path" in
+              kids-railway/museum-local.js|kids-railway/sounds/museum/CREDITS.md|kids-railway/sounds/museum/wood.wav|kids-railway/sounds/museum/model.wav|kids-railway/sounds/museum/steam.wav|kids-railway/sounds/museum/freight.wav|kids-railway/sounds/museum/bullet.wav|kids-railway/sounds/museum/tgv.wav|kids-railway/sounds/museum/israel.wav) ;;
+              *) echo "Unexpected staged path: $path"; exit 1 ;;
+            esac
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Bundle validated Noam railway WAV recordings'
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Request GitHub Pages rebuild
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Report incomplete downloads
+        if: always() && steps.bundle.outputs.status != '0'
+        run: |
+          echo "::error::Some source downloads failed. Successfully validated recordings are retained; rerun this workflow to retry missing files."
+          exit 1
