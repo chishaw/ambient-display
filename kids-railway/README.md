@@ -131,3 +131,7 @@ Explore's playback button now uses explicit high-priority inline colors and remo
 ## V1.5.7 steam recording trim
 
 The existing licensed UP 844 WAV had eight seconds of digital silence followed by a quiet approach. Removed its first 13.8 seconds, leaving a 16.2-second excerpt, with a 50 ms fade-in to avoid a click. No other recordings altered. Source attribution and CC BY-SA license retained. Playback tested by sample-level validation, not listening on a device.
+
+## V1.5.8 Explore dismissal and Play Railway audio
+
+A tap on the Explore backdrop closes the dialog and stops narration and recording; inside taps and horizontal drag gestures do not close it. Start in Play Railway plays the currently selected theme's bundled authentic WAV once, independently of crossing bells and horn effects. Pause, Brake, red signal stop, Stop Sound, mute, quiet hours, changing theme, opening Explore, leaving play mode and hiding the page stop that recording. Stop Sound does not stop train movement. Each new Start plays the clip from the beginning; it does not loop or auto-restart. No audio files or real railway source modified. JavaScript syntax and isolated audio lifecycle/backdrop tests passed; physical device testing pending.
