@@ -1,4 +1,4 @@
-# Neural narration pilot
+# Neural narration catalog
 
 Synthetic speech, not a human recording. Generated with BlueTTS BlueV3 v3.0.1, bundled Noa voice style; no custom voice cloning.
 
