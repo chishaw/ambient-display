@@ -135,3 +135,7 @@ The existing licensed UP 844 WAV had eight seconds of digital silence followed b
 ## V1.5.8 Explore dismissal and Play Railway audio
 
 A tap on the Explore backdrop closes the dialog and stops narration and recording; inside taps and horizontal drag gestures do not close it. Start in Play Railway plays the currently selected theme's bundled authentic WAV once, independently of crossing bells and horn effects. Pause, Brake, red signal stop, Stop Sound, mute, quiet hours, changing theme, opening Explore, leaving play mode and hiding the page stop that recording. Stop Sound does not stop train movement. Each new Start plays the clip from the beginning; it does not loop or auto-restart. No audio files or real railway source modified. JavaScript syntax and isolated audio lifecycle/backdrop tests passed; physical device testing pending.
+
+## V1.5.9 continuous Play Railway audio
+
+Start loops the selected bundled WAV until motion stops, the user stops sound, or audio settings block it. Switching themes during movement replaces the previous clip immediately without resetting motion. Explore remains one-shot. The Shinkansen uses an exact copy of the French TGV WAV in both views, credited as a substitute rather than a Japanese recording. No change to real tracking or other apps. JavaScript syntax and isolated loop/switch/stop checks passed; tablet playback not tested.
