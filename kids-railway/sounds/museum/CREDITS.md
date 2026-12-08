@@ -9,3 +9,5 @@ Converted to mono 24 kHz 16-bit PCM WAV; audio extracted from video where applic
 - bullet.wav: [path_next_to_rail.aif](https://freesound.org/people/Heigh-hoo/sounds/17208/) by Heigh-hoo — [license](https://creativecommons.org/publicdomain/zero/1.0/). Shinkansen passing a trackside path in Japan.
 - tgv.wav: [Passage d'un TGV en Gare de Labenne](https://commons.wikimedia.org/wiki/File:Passage_d%27un_TGV_en_Gare_de_Labenne.webm) by Bastoche* — [license](https://creativecommons.org/licenses/by-sa/4.0/). Modern TGV passing Labenne station (not the historic Sud-Est).
 - israel.wav: [Israel Railways videos MVI 6230](https://commons.wikimedia.org/wiki/File:Israel_Railways_videos_MVI_6230.ogv) by Deror Avi — [license](https://creativecommons.org/licenses/by-sa/3.0/). Trains crossing in Haifa, Israel (older rolling stock, not Desiro HC).
+
+- Steam recording edit: removed the first 13.8 seconds of the previously bundled excerpt and applied a 50 ms fade-in. Original credit and CC BY-SA 3.0 license unchanged.

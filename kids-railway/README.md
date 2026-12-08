@@ -127,3 +127,7 @@ Explore buttons immediately show a bronze loading state and a green playing stat
 ## V1.5.6 visible playback feedback
 
 Explore's playback button now uses explicit high-priority inline colors and removes native button appearance. Bronze while loading, dark green during playback, red for a blocked/unavailable recording, and parchment when idle. Labels reflect the state; error permits retry. The gallery identifies the current version to help distinguish cached pages. No changes to normalized recordings, railway engine, or other apps. Browser/device testing pending.
+
+## V1.5.7 steam recording trim
+
+The existing licensed UP 844 WAV had eight seconds of digital silence followed by a quiet approach. Removed its first 13.8 seconds, leaving a 16.2-second excerpt, with a 50 ms fade-in to avoid a click. No other recordings altered. Source attribution and CC BY-SA license retained. Playback tested by sample-level validation, not listening on a device.
