@@ -1,4 +1,4 @@
-# Noam's Train Tracker V1.3
+# Noam's Train Tracker V1.4
 
 Independent educational UP-N railway display, extracted from Ravinia Railway V18.6 (source commit 2a2f16bb7d8c71e1879006bd64d2a0d449668147). Original tracker remains unchanged. The local railway-engine.js preserves the official timetable and GPS projection logic, while ../trains/stations.js and ../trains/schedule-fallback.js supply shared route and timetable data. Worker: https://ravinia-railway.cubland.workers.dev/ . No separate data service.
 
@@ -15,3 +15,7 @@ Tap locomotive for the licensed horn, coaches for synthesized wheel clatter, tra
 ## V1.3 train themes and gallery
 
 Seven selectable visual themes: wooden, miniature Metra, steam, freight, Japanese Shinkansen, French TGV and Israel-inspired passenger train. These illustrations represent UP-N services in tracker mode, not actual foreign or freight services. Explore opens a separate model gallery with arrows, multilingual facts, Listen, Sound and Use theme, available even with no upcoming trains. Steam and high-speed/electric sounds are synthesized; diesel themes reuse the licensed horn. Solid/dashed status and direction are preserved. No live engine logic changed except permitted theme selection and version. Device rendering and sound require testing.
+
+## V1.4 station artwork
+
+Copies the original photo-based SVG elevations of Ravinia, Glencoe, Highland Park and Kenilworth from Ravinia Railway into `station-art.js` (source commit 794ce2b584175d2c5c60f9afa49f58e1c07e8df5). The selected observation station is shown as a larger tappable depot for all seven themes, with day/night window colors. All other stations and custom observation points use a labeled generic depot. The illustrations are not photographs or exact architectural drawings. The original `/trains/` files remain unchanged. Play Railway remains planned.

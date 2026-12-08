@@ -1,4 +1,4 @@
-/* Noam's Train Tracker v1.3. Live with official schedule fallback only. */
+/* Noam's Train Tracker v1.4. Live with official schedule fallback only. */
 (function(){
 'use strict';
 
