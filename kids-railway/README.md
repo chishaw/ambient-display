@@ -123,3 +123,7 @@ if __name__ == "__main__":
 ## V1.5.5 recording volume and playback feedback
 
 Explore buttons immediately show a bronze loading state and a green playing state; tapping again stops playback. Ending, errors, switching models, Stop Sound and closing the gallery reset the button. Local recordings are individually leveled to a target active-window RMS of -18 dBFS with at most 30 dB gain and a smooth peak limiter below -1 dBFS; unusually quiet originals are reported in the workflow logs. Playback of leveled files uses 65% browser volume. The bundling workflow updates existing WAVs in place once, records measurements in the manifest and preserves source credits. Cache-busting URLs for the manifest and WAVs help old tablets receive the revised audio. No new recordings are substituted. Device listening remains necessary to judge source quality.
+
+## V1.5.6 visible playback feedback
+
+Explore's playback button now uses explicit high-priority inline colors and removes native button appearance. Bronze while loading, dark green during playback, red for a blocked/unavailable recording, and parchment when idle. Labels reflect the state; error permits retry. The gallery identifies the current version to help distinguish cached pages. No changes to normalized recordings, railway engine, or other apps. Browser/device testing pending.
