@@ -1,4 +1,4 @@
-# Noam's Train Tracker V1.5.3
+# Noam's Train Tracker V1.5.4
 
 Independent educational UP-N railway display, extracted from Ravinia Railway V18.6 (source commit 2a2f16bb7d8c71e1879006bd64d2a0d449668147). Original tracker remains unchanged. The local railway-engine.js preserves the official timetable and GPS projection logic, while ../trains/stations.js and ../trains/schedule-fallback.js supply shared route and timetable data. Worker: https://ravinia-railway.cubland.workers.dev/ . No separate data service.
 
@@ -43,3 +43,7 @@ The Explore gallery now streams licensed field recordings (or the sound track of
 - bullet: [path_next_to_rail.aif](https://freesound.org/people/Heigh-hoo/sounds/17208/) by Heigh-hoo ([license](https://creativecommons.org/publicdomain/zero/1.0/)); [N700 Series Shinkansen Video 1](https://commons.wikimedia.org/wiki/File:N700_Series_Shinkansen_Video_1.ogv) by Corpse Reviver ([license](https://creativecommons.org/publicdomain/mark/1.0/))
 - tgv: [Passage d'un TGV en Gare de Labenne](https://commons.wikimedia.org/wiki/File:Passage_d%27un_TGV_en_Gare_de_Labenne.webm) by Bastoche* ([license](https://creativecommons.org/licenses/by-sa/4.0/)); [Rivesaltes TGV passing by (rain)](https://freesound.org/people/Sadiquecat/sounds/795484/) by Sadiquecat ([license](https://creativecommons.org/publicdomain/zero/1.0/))
 - israel: [Israel Railways videos MVI 6230](https://commons.wikimedia.org/wiki/File:Israel_Railways_videos_MVI_6230.ogv) by Deror Avi ([license](https://creativecommons.org/licenses/by-sa/3.0/)); [Israel Railways videos MVI 6230](https://commons.wikimedia.org/wiki/File:Israel_Railways_videos_MVI_6230.ogv) by Deror Avi ([license](https://creativecommons.org/licenses/by-sa/3.0/))
+
+## V1.5.4 local WAV support
+
+The gallery prefers bundled WAV files declared in `museum-local.js`; it never accesses an external media URL for a theme that has a local recording. `bundle-museum-audio.py` downloads the existing public licensed source URLs on a network-connected computer, extracts audio, converts it to mono 24 kHz 16-bit PCM WAV (up to 30 seconds per clip), checks the output format, and writes `sounds/museum/` and the local manifest with per-recording credits. Requires Python 3 and FFmpeg. Run `python3 kids-railway/bundle-museum-audio.py` from the repository root, review `kids-railway/sounds/museum/CREDITS.md`, then commit the generated files. No actual audio bytes were obtained in this development session; the manifest starts empty, so existing external playback is unchanged until files are bundled. Local WAVs are hosted by the same GitHub Pages site, not external sources; fully offline operation would separately require browser caching. The download script has not been exercised against live media.
