@@ -73,3 +73,17 @@ body.little .little-wheel{transform-box:fill-box;transform-origin:center;animati
 .little-people-grid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.little-people-grid .little-choice{min-height:100px;padding:10px;touch-action:manipulation}.little-people-grid svg{height:clamp(65px,15vh,110px);width:auto;pointer-events:none}.little-people-grid .little-boarded{opacity:.82;border:2px solid #4c7948;background:#e2ebce}.little-people-grid .little-boarded span{color:#3b6337}
 
 #littleTrackGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#littleTrackGrid svg{max-height:150px;pointer-events:none}#littleNav.four:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}body.little #playDiagram:has(#littleRouteScene){aspect-ratio:1400/378}@media(orientation:portrait){#littleTrackGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Independent direction estimates, aligned with north-left/south-right diagram. */
+#littleRealBanner .little-direction{flex:1 1 0;min-width:0;text-align:center;border-radius:10px;padding:2px 4px}
+#littleRealBanner .little-direction+.little-direction{border-left:1px solid #dcc8a9}
+.little-dir-label,.little-dir-time,.little-dir-source{display:block;font-family:system-ui,sans-serif}
+.little-dir-label{font-size:clamp(12px,2vw,21px);font-weight:700;color:#426c80}
+#littleSouthLabel{color:#96632F}
+.little-dir-time{font-size:clamp(24px,4.5vw,54px);font-weight:750;line-height:1.05;color:#38332D}
+.little-dir-source{font-size:clamp(10px,1.4vw,15px);font-weight:550;line-height:1.2;color:#5c5246}
+#littleRealBanner.nearby{background:#fff8eb;border-color:#d7b88c}
+#littleRealBanner .direction-nearby{background:#dfebce}
+#littleRealBanner svg{width:17%;max-width:155px}
+@media(orientation:landscape){.little-dir-time{font-size:clamp(22px,5.7vh,48px)}.little-dir-label{font-size:clamp(12px,2.2vh,19px)}.little-dir-source{font-size:clamp(10px,1.7vh,14px)}}
+@media(max-width:430px){#littleRealBanner{gap:3px;padding:5px}#littleRealBanner svg{width:12%}.little-dir-label{font-size:11px}.little-dir-source{font-size:10px}}

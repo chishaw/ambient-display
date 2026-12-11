@@ -252,16 +252,25 @@ kidsSpeak=function(text){oldKidsSpeak(text);if(isLittle())status(text)};
 const oldLearnTrain=learnTrain;
 learnTrain=function(t){if(!isLittle())return oldLearnTrain(t);if(!t)return;const message=(t.estimated?tr('Scheduled train. ','רכבת מתוכננת. ','Tren programado. '):'')+msg(t.dir===1?'right':'left');kidsSpeak(message)};
 let nearbyIds=new Set(),lastStation='',lastNearKey='',lastRealTheme='';
-function realUpdate(s,nearest,nearby){if(!isLittle()||p.playMode)return;
+function directionCountdown(rows,nearby,at){
+ const n=rows.find(t=>Number.isFinite(t.time));
+ return nearby.length?{here:true,minutes:0,live:true}:!n?{here:false,minutes:null,live:false}:{here:false,minutes:Math.max(0,Math.ceil((n.time-at)/60000)),live:!!n.livePrediction};
+}
+function realUpdate(s,north,south,nearby){if(!isLittle()||p.playMode)return;
  const banner=$('littleRealBanner');banner.hidden=false;nearbyIds=new Set(nearby.map(t=>String(t.id)));
  const key=s.id+'|'+nearby.map(t=>t.key).join('|');
  if(lastStation!==s.id){lastStation=s.id;lastNearKey='';$('littleRealStation').innerHTML=NOAM_STATION_ART.draw(s,110,79,.48,false)}
  if(lastRealTheme!==p.mode){lastRealTheme=p.mode;$('littleRealTrain').innerHTML='<g transform="translate(90 42)">'+themeArt('model',160,1,1,false,'#447b9d')+'</g>'}
- if(nearby.length){banner.classList.add('nearby');$('littleRealTime').textContent=tr('Here!','כאן!','¡Aquí!');$('littleRealSource').textContent=tr('Nearby train · live GPS','רכבת קרובה · GPS חי','Tren cercano · GPS en vivo');if(lastNearKey!==key&&p.passSounds&&now()>=autoSoundResume&&!document.querySelector('dialog[open]'))say('nearby')}
- else{banner.classList.remove('nearby');const n=nearest&&Number.isFinite(nearest.time)?Math.max(0,Math.ceil((nearest.time-now())/60000)):null;
- $('littleRealTime').textContent=n===null?'—':n===0?tr('Due','צפויה','Ahora'):n+' '+tr('min','דק׳','min');
- $('littleRealSource').textContent=n===null?tr('Waiting for train data','ממתינים לנתוני הרכבת','Esperando datos'):nearest.livePrediction?tr('Predicted arrival','הגעה צפויה','Llegada prevista'):tr('Scheduled estimate','הערכה לפי לוח זמנים','Estimación del horario');
+ $('littleNorthLabel').textContent=tr('← Northbound','← צפונה','← Hacia el norte');
+ $('littleSouthLabel').textContent=tr('Southbound →','דרומה →','Hacia el sur →');
+ for(const [id,dir,rows] of [['littleNorth',-1,north],['littleSouth',1,south]]){
+  const d=directionCountdown(rows,nearby.filter(t=>t.dir===dir),now());
+  $(id+'Time').textContent=d.here?tr('Here!','כאן!','¡Aquí!'):d.minutes===null?'—':d.minutes===0?tr('Due','צפויה','Ahora'):d.minutes+' '+tr('min','דק׳','min');
+  $(id+'Source').textContent=d.here?tr('Live GPS','GPS חי','GPS en vivo'):d.minutes===null?tr('No estimate','אין הערכה','Sin estimación'):d.live?tr('Live estimate','הערכה חיה','Estimación en vivo'):tr('Scheduled estimate','הערכה לפי לוח זמנים','Estimación horaria');
+  $(id+'Time').parentElement.classList.toggle('direction-nearby',d.here);
  }
+ banner.classList.toggle('nearby',nearby.length>0);
+ if(nearby.length&&lastNearKey!==key&&p.passSounds&&now()>=autoSoundResume&&!document.querySelector('dialog[open]'))say('nearby');
  lastNearKey=key;
 }
 function announceApproach(estimated){if(!sessionEnded&&!document.querySelector('dialog[open]'))say(estimated?'scheduled':'expected')}

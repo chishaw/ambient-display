@@ -290,12 +290,12 @@ render=function(){
  let validThrough=schedule&&schedule.calendar.reduce((a,c)=>c.end_date>a?c.end_date:a,'');let expired=validThrough&&dateKey(now())>validThrough;
  $('note').textContent='Independent app · Not sponsored or operated by Metra · GPS '+dateLabel(live?.feeds?.positions?.timestamp)+' · Predictions '+dateLabel(live?.feeds?.tripupdates?.timestamp)+' · Schedule '+(schedule?(schedule.bundled?schedule.importedDate+' (bundled)':clockDate.format(new Date(schedule.checkedAt))):'unavailable')+(expired?' · SCHEDULE EXPIRED':'')+(lastPollError?' · Live connection: '+lastPollError:'')+(scheduleError?' · '+scheduleError:'');
  const alertText=alertsHtml();if(alertBox.textContent!==alertText)alertBox.textContent=alertText;
- if(!schedule||!geometry){trains=[];if(window.NOAM_LITTLE)window.NOAM_LITTLE.realUpdate(s,null,[]);checkPassages(s);if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML='<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}$('lesson').textContent=document.body.classList.contains('kids')&&typeof words==='function'?words('Waiting for railway data.','ממתינים לנתוני הרכבת.','Esperando datos del tren.'):'';return}
+ if(!schedule||!geometry){trains=[];if(window.NOAM_LITTLE)window.NOAM_LITTLE.realUpdate(s,[],[],[]);checkPassages(s);if(p.mode==='commute')$('departures').textContent='Official timetable unavailable. Retrying automatically.';else{$('cards').innerHTML='<article class="panel"><h2>Train data unavailable</h2><p>Waiting for a valid official timetable.</p></article>';svg()}$('lesson').textContent=document.body.classList.contains('kids')&&typeof words==='function'?words('Waiting for railway data.','ממתינים לנתוני הרכבת.','Esperando datos del tren.'):'';return}
  active=buildActive();trains=pos?active:scheduledMarkers(now());checkPassages(s);
  if(p.mode==='commute'){commuteLive();return}
  svg();const north=approaching(s,-1),south=approaching(s,1);$('cards').innerHTML=arrivalCard(s,-1,north)+arrivalCard(s,1,south);
  let all=north.concat(south).filter(t=>t.time!=null).sort((a,b)=>a.time-b.time),nearest=all[0];
- if(window.NOAM_LITTLE){const target=locationTarget(s);const nearby=pos&&Number.isFinite(target.mile)?active.filter(t=>!t.estimated&&fresh(t.timestamp,60)&&tripSpan(t.trip,target.mile)&&Math.abs(t.mile-target.mile)<=.18):[];window.NOAM_LITTLE.realUpdate(s,nearest,nearby)}
+ if(window.NOAM_LITTLE){const target=locationTarget(s);const nearby=pos&&Number.isFinite(target.mile)?active.filter(t=>!t.estimated&&fresh(t.timestamp,60)&&tripSpan(t.trip,target.mile)&&Math.abs(t.mile-target.mile)<=.18):[];window.NOAM_LITTLE.realUpdate(s,north,south,nearby)}
  if(document.body.classList.contains('kids')&&typeof kidsSpeak==='function'){
   $('lesson').textContent=kidsCountdown(nearest);
   $('lesson').dir=p.language==='he'?'rtl':'ltr';
