@@ -42,6 +42,7 @@ function updateUI(){
  const on=isLittle();document.body.classList.toggle('little',on);
  for(const id of ['littleHeader','littleControls','littleNav','littleMessage'])$(id).hidden=!on;
  $('littleRealBanner').hidden=!on||p.playMode;
+ const clockSlot=$(p.playMode?'littleClockHeaderSlot':'littleClockRealSlot'),railClock=$('littleRailClock');if(railClock.parentElement!==clockSlot)clockSlot.appendChild(railClock);
  $('littleControls').classList.toggle('three',!p.playMode);$('littleControls').classList.toggle('compact-real',on&&!p.playMode);syncKidsAudio();
  if(!on)return;
  $('littlePlace').textContent=p.playMode?NOAM_TRACKS.name():point().name;
@@ -345,8 +346,19 @@ function updateRailroadClock(){
  $('littleHourHand').setAttribute('transform','rotate('+a.hour+' 50 50)');
  $('littleMinuteHand').setAttribute('transform','rotate('+a.minute+' 50 50)');
  $('littleSecondHand').setAttribute('transform','rotate('+a.second+' 50 50)');
- $('littleRailClock').setAttribute('aria-label','Railroad clock · Chicago time '+fmt(date));
+ $('littleRailClock').setAttribute('aria-label','Tap to hear Chicago time · '+fmt(date));
 }
+function spokenRailroadTime(date,lang){
+ const locale=lang==='he'?'he-IL':lang==='es'?'es-US':'en-US';
+ const time=new Intl.DateTimeFormat(locale,{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',hour12:lang==='en'}).format(date);
+ return lang==='he'?'השעה '+time:lang==='es'?'Son las '+time:'It is '+time;
+}
+$('littleRailClock').onclick=()=>{
+ const date=new Date(),phrase=spokenRailroadTime(date,p.language);
+ status(phrase);
+ if(!p.kidsAudio||quiet()||document.hidden)return;
+ cancelExtra();speakRailway(phrase,p.language);
+};
 updateRailroadClock();setInterval(updateRailroadClock,1000);
 document.addEventListener('visibilitychange',updateRailroadClock);
 updateUI();if(p.playMode){play.drawKey='';renderPlay()}else render();

@@ -243,3 +243,7 @@ Shared header includes a compact original SVG railroad clock with brass-colored 
 ## V2.1.19
 
 Leo/Marlon House shortcut directly below the left station dropdown now includes the existing house SVG illustration, with a compact text label and selected-state highlight. Artwork cached by day/night state. Existing shortcut behavior and all other screens unchanged. Syntax checked; tablet rendering untested.
+
+## V2.1.20
+
+Normal startup always opens Play Railway with Leo/Marlon House preselected and regional coverage. Explicit mode=real still opens Real Trains. Clock moves between Play header and center of Real countdowns. Tap speaks Chicago time using existing speech pipeline (dynamic phrases use browser TTS), selected language, volume, sound and quiet-hour settings. No duplicated clock timers. Syntax and sample time formatting checked; device speech and layout untested.
