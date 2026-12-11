@@ -68,3 +68,6 @@ body.little .little-wheel{transform-box:fill-box;transform-origin:center;animati
 }
 @media(max-height:430px) and (orientation:landscape){body.little main{gap:4px;padding:5px 10px}#littleHeader:not([hidden]){min-height:36px}#littleGrown{width:40px;height:40px;font-size:22px}#littleHeader strong{font-size:19px}#littleMessage{font-size:15px}.little-button{min-height:44px;flex-direction:row}.little-button .pic{font-size:25px}#littleNav .little-button{min-height:39px}}
 @media(orientation:portrait){#littleTrainGrid,.little-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.little #diagram:not([hidden]){min-height:180px}body.little #playDiagram{min-height:150px}}
+
+/* Independent passenger touch targets, persistent boarded indicator. */
+.little-people-grid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.little-people-grid .little-choice{min-height:100px;padding:10px;touch-action:manipulation}.little-people-grid svg{height:clamp(65px,15vh,110px);width:auto;pointer-events:none}.little-people-grid .little-boarded{opacity:.82;border:2px solid #4c7948;background:#e2ebce}.little-people-grid .little-boarded span{color:#3b6337}

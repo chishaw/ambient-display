@@ -159,3 +159,7 @@ Tap gear opens grown-up settings directly. Recorded steam whistle and representa
 ## V2.0.2
 
 Direct Advanced button in toddler header and Toddler Mode button in advanced controls; both preserve the current railway view and remove stale UI query overrides. Existing settings switch moved near top. The listening game rotates through all seven available train models in shuffled cycles with two choices per round. Identical source recordings (TGV and Shinkansen) are excluded from the same round. JavaScript syntax and 280 randomized sound-round tests passed. Physical device layout and audio remain untested.
+
+## V2.0.3 passenger boarding
+
+Tracks each passenger independently; any boarding order works and a person cannot board twice. Large passenger buttons show a boarded check and the station train shows each actual shirt color in a large window. All aboard closes the doors, plays a short spoken conductor-style announcement in the selected language, then starts the Metra toy train; colored passengers remain visible on the moving illustration. Natural announcement recordings requested via existing speech workflow (system voice fallback until deployed); mute/quiet hours allow immediate departure. Announcement completion uses an optional speech callback and timeout; leaving the activity cancels pending departure. Tested JS syntax, all six boarding permutations, duplicate/invalid/closed-door checks and window color rendering. Actual device playback/layout untested.

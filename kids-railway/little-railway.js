@@ -2,11 +2,11 @@
 /* Noam's Little Railway. Reuses the real-train engine and toy motion controls. */
 (function(){
 'use strict';
-const L={"go":["Go, little train!","סעי, רכבת קטנה!","¡Vamos, trenecito!"],"stop":["Stop!","עצור!","¡Alto!"],"horn":["Train horn!","צופר הרכבת!","¡Bocina del tren!"],"wheel":["Wheel! Round and round.","גלגל! מסתובב ומסתובב.","¡Rueda! Gira y gira."],"red":["Red.","אדום.","Rojo."],"blue":["Blue.","כחול.","Azul."],"yellow":["Yellow.","צהוב.","Amarillo."],"green":["Green.","ירוק.","Verde."],"redcar":["Red car!","קרון אדום!","¡Vagón rojo!"],"bluecar":["Blue car!","קרון כחול!","¡Vagón azul!"],"yellowcar":["Yellow car!","קרון צהוב!","¡Vagón amarillo!"],"greencar":["Green car!","קרון ירוק!","¡Vagón verde!"],"wood":["A wooden toy train!","רכבת צעצוע מעץ!","¡Un tren de madera!"],"model":["Look! A Metra train. Two floors!","תראו! רכבת מטרה. שתי קומות!","¡Mira! Un tren Metra. ¡Dos pisos!"],"steam":["A steam train. Choo choo!","רכבת קיטור. צ'ו צ'ו!","¡Un tren de vapor! ¡Chu chu!"],"freight":["This train carries big boxes!","הרכבת הזאת מובילה ארגזים גדולים!","¡Este tren lleva cajas grandes!"],"bullet":["A very fast train from Japan!","רכבת מהירה מאוד מיפן!","¡Un tren muy rápido de Japón!"],"tgv":["A fast orange train from France!","רכבת כתומה ומהירה מצרפת!","¡Un tren naranja y rápido de Francia!"],"israel":["A train from Israel. Red doors!","רכבת מישראל. דלתות אדומות!","¡Un tren de Israel! ¡Puertas rojas!"],"findred":["Find the red car.","מצאו את הקרון האדום.","Encuentra el vagón rojo."],"findblue":["Find the blue car.","מצאו את הקרון הכחול.","Encuentra el vagón azul."],"findyellow":["Find the yellow car.","מצאו את הקרון הצהוב.","Encuentra el vagón amarillo."],"findgreen":["Find the green car.","מצאו את הקרון הירוק.","Encuentra el vagón verde."],"found":["You found it!","מצאתם!","¡Lo encontraste!"],"listen":["Listen. Which train is it?","הקשיבו. איזו רכבת זאת?","Escucha. ¿Qué tren es?"],"signal":["Green means go. Red means stop.","ירוק פירושו סע. אדום פירושו עצור.","Verde significa avanzar. Rojo significa alto."],"board":["Tap a person to get on the train.","לחצו על אדם כדי שיעלה לרכבת.","Toca a una persona para subir al tren."],"person1":["One passenger!","נוסע אחד!","¡Un pasajero!"],"person2":["Two passengers!","שני נוסעים!","¡Dos pasajeros!"],"person3":["Three passengers!","שלושה נוסעים!","¡Tres pasajeros!"],"doors":["Open the doors!","פתחו את הדלתות!","¡Abre las puertas!"],"passengers":["People ride in this car.","אנשים נוסעים בקרון הזה.","La gente viaja en este vagón."],"boxes":["Big boxes!","ארגזים גדולים!","¡Cajas grandes!"],"scheduled":["A train is scheduled soon.","רכבת מתוכננת להגיע בקרוב.","Hay un tren programado pronto."],"expected":["A train is expected soon!","רכבת צפויה להגיע בקרוב!","¡Se espera un tren pronto!"],"nearby":["A train is nearby!","רכבת נמצאת בקרבת מקום!","¡Hay un tren cerca!"],"left":["The train goes left!","הרכבת נוסעת שמאלה!","¡El tren va a la izquierda!"],"right":["The train goes right!","הרכבת נוסעת ימינה!","¡El tren va a la derecha!"],"build":["Choose a color. Add a car!","בחרו צבע. הוסיפו קרון!","Elige un color. ¡Añade un vagón!"],"cars0":["No cars.","אין קרונות.","No hay vagones."],"cars1":["One car!","קרון אחד!","¡Un vagón!"],"cars2":["Two cars!","שני קרונות!","¡Dos vagones!"],"cars3":["Three cars!","שלושה קרונות!","¡Tres vagones!"],"cars4":["Four cars!","ארבעה קרונות!","¡Cuatro vagones!"],"cars5":["Five cars!","חמישה קרונות!","¡Cinco vagones!"],"rest":["Time for a little rest.","זמן למנוחה קטנה.","Hora de descansar un poquito."]},langs=['en','he','es'];
+const L={"go":["Go, little train!","סעי, רכבת קטנה!","¡Vamos, trenecito!"],"stop":["Stop!","עצור!","¡Alto!"],"horn":["Train horn!","צופר הרכבת!","¡Bocina del tren!"],"wheel":["Wheel! Round and round.","גלגל! מסתובב ומסתובב.","¡Rueda! Gira y gira."],"red":["Red.","אדום.","Rojo."],"blue":["Blue.","כחול.","Azul."],"yellow":["Yellow.","צהוב.","Amarillo."],"green":["Green.","ירוק.","Verde."],"redcar":["Red car!","קרון אדום!","¡Vagón rojo!"],"bluecar":["Blue car!","קרון כחול!","¡Vagón azul!"],"yellowcar":["Yellow car!","קרון צהוב!","¡Vagón amarillo!"],"greencar":["Green car!","קרון ירוק!","¡Vagón verde!"],"wood":["A wooden toy train!","רכבת צעצוע מעץ!","¡Un tren de madera!"],"model":["Look! A Metra train. Two floors!","תראו! רכבת מטרה. שתי קומות!","¡Mira! Un tren Metra. ¡Dos pisos!"],"steam":["A steam train. Choo choo!","רכבת קיטור. צ'ו צ'ו!","¡Un tren de vapor! ¡Chu chu!"],"freight":["This train carries big boxes!","הרכבת הזאת מובילה ארגזים גדולים!","¡Este tren lleva cajas grandes!"],"bullet":["A very fast train from Japan!","רכבת מהירה מאוד מיפן!","¡Un tren muy rápido de Japón!"],"tgv":["A fast orange train from France!","רכבת כתומה ומהירה מצרפת!","¡Un tren naranja y rápido de Francia!"],"israel":["A train from Israel. Red doors!","רכבת מישראל. דלתות אדומות!","¡Un tren de Israel! ¡Puertas rojas!"],"findred":["Find the red car.","מצאו את הקרון האדום.","Encuentra el vagón rojo."],"findblue":["Find the blue car.","מצאו את הקרון הכחול.","Encuentra el vagón azul."],"findyellow":["Find the yellow car.","מצאו את הקרון הצהוב.","Encuentra el vagón amarillo."],"findgreen":["Find the green car.","מצאו את הקרון הירוק.","Encuentra el vagón verde."],"found":["You found it!","מצאתם!","¡Lo encontraste!"],"listen":["Listen. Which train is it?","הקשיבו. איזו רכבת זאת?","Escucha. ¿Qué tren es?"],"signal":["Green means go. Red means stop.","ירוק פירושו סע. אדום פירושו עצור.","Verde significa avanzar. Rojo significa alto."],"board":["Tap a person to get on the train.","לחצו על אדם כדי שיעלה לרכבת.","Toca a una persona para subir al tren."],"person1":["One passenger!","נוסע אחד!","¡Un pasajero!"],"person2":["Two passengers!","שני נוסעים!","¡Dos pasajeros!"],"person3":["Three passengers!","שלושה נוסעים!","¡Tres pasajeros!"],"doors":["Open the doors!","פתחו את הדלתות!","¡Abre las puertas!"],"passengers":["People ride in this car.","אנשים נוסעים בקרון הזה.","La gente viaja en este vagón."],"boxes":["Big boxes!","ארגזים גדולים!","¡Cajas grandes!"],"scheduled":["A train is scheduled soon.","רכבת מתוכננת להגיע בקרוב.","Hay un tren programado pronto."],"expected":["A train is expected soon!","רכבת צפויה להגיע בקרוב!","¡Se espera un tren pronto!"],"nearby":["A train is nearby!","רכבת נמצאת בקרבת מקום!","¡Hay un tren cerca!"],"left":["The train goes left!","הרכבת נוסעת שמאלה!","¡El tren va a la izquierda!"],"right":["The train goes right!","הרכבת נוסעת ימינה!","¡El tren va a la derecha!"],"build":["Choose a color. Add a car!","בחרו צבע. הוסיפו קרון!","Elige un color. ¡Añade un vagón!"],"cars0":["No cars.","אין קרונות.","No hay vagones."],"cars1":["One car!","קרון אחד!","¡Un vagón!"],"cars2":["Two cars!","שני קרונות!","¡Dos vagones!"],"cars3":["Three cars!","שלושה קרונות!","¡Tres vagones!"],"cars4":["Four cars!","ארבעה קרונות!","¡Cuatro vagones!"],"cars5":["Five cars!","חמישה קרונות!","¡Cinco vagones!"],"rest":["Time for a little rest.","זמן למנוחה קטנה.","Hora de descansar un poquito."],"aboard":["All aboard!","כולם לעלות!","¡Todos a bordo!"]},langs=['en','he','es'];
 const palette=[{id:'red',hex:'#b84c3b'},{id:'blue',hex:'#4e88b4'},{id:'yellow',hex:'#d4ad4d'},{id:'green',hex:'#6e9b5d'}];
 const themes=['wood','model','steam','freight','bullet','tgv','israel'];
 const themeLabel={wood:['Wooden','עץ','Madera'],model:['Metra','מטרה','Metra'],steam:['Steam','קיטור','Vapor'],freight:['Freight','משא','Carga'],bullet:['Japan','יפן','Japón'],tgv:['France','צרפת','Francia'],israel:['Israel','ישראל','Israel']};
-let panel='',question=null,boarded=0,doors=false,gameAudio=null,gameGeneration=0,sessionEnded=false,feedbackTimer=0,spokenSequence=0;
+let panel='',question=null,boarded=[],doors=false,departing=false,passengerLoad=[],gameAudio=null,gameGeneration=0,sessionEnded=false,feedbackTimer=0,spokenSequence=0;
 let built=Array.isArray(p.littleCars)?p.littleCars.filter(x=>palette.some(c=>c.id===x)).slice(0,5):['yellow','blue','green'];
 let customBuild=Array.isArray(p.littleCars);
 const local=(a)=>a[langs.indexOf(p.language)]||a[0];
@@ -27,7 +27,7 @@ function say(id,also=false){const text=msg(id);status(text);if(!p.kidsAudio||qui
  else if('speechSynthesis'in window){const synth=window.speechSynthesis,wait=()=>{if(token!==spokenSequence||!p.kidsAudio||quiet()||document.hidden)return;if(synth.speaking||synth.pending){feedbackTimer=setTimeout(wait,100);return}speakRailway(alternate,alt)};clearTimeout(feedbackTimer);feedbackTimer=setTimeout(wait,200)}
 }
 function stopGameAudio(){gameGeneration++;if(gameAudio){try{gameAudio.pause();gameAudio.removeAttribute('src');gameAudio.load()}catch(err){}gameAudio=null}}
-function cancelExtra(){spokenSequence++;clearTimeout(feedbackTimer);stopGameAudio()}
+function cancelExtra(){spokenSequence++;clearTimeout(feedbackTimer);stopGameAudio();cancelDeparture()}
 const originalStop=stopAllSound;
 stopAllSound=function(...args){cancelExtra();return originalStop(...args)};
 const originalCancel=cancelLessonSpeech;
@@ -93,7 +93,7 @@ function openGame(game){stopGameAudio();cancelLessonSpeech();panel=game;question
  if(game==='color')newColor();
  if(game==='signal')renderSignal();
  if(game==='sound')newSound();
- if(game==='people'){boarded=0;doors=false;renderPeople();say('doors')}
+ if(game==='people'){boarded=[];doors=false;departing=false;renderPeople();say('doors')}
  if(game==='count')renderCount();
 }
 function buildArt(){
@@ -137,10 +137,52 @@ function answer(b){if(!question||question.done)return;const id=b.dataset.answer;
 }
 function renderSignal(){setActivity(tr('Red and green','אדום וירוק','Rojo y verde'),'<div class="little-game-grid" style="grid-template-columns:1fr 1fr">'+choice('●',tr('Go','סע','Avanza'),'style="background:#4c7948;color:white" data-game-signal="go"')+choice('■',tr('Stop','עצור','Alto'),'style="background:#aa4438;color:white" data-game-signal="stop"')+'</div><p class="little-activity-note">'+esc(msg('signal'))+'</p>');say('signal')}
 function signalGame(goFlag){$('littleActivity').close();panel='';if(!p.playMode)setPlayMode(true);if(goFlag){if(play.signal)playAction('signal');go();say('green')}else{if(!play.signal)playAction('signal');$('playBrake').click();say('red')}}
-function renderPeople(){
- setActivity(tr('Pick up passengers','העלו נוסעים','Recoge pasajeros'),'<div class="little-build"><svg class="little-passenger-scene" viewBox="0 0 320 125" aria-label="Toy train at the station"><rect width="320" height="125" rx="10" fill="#dce9d1"/><path d="M5 106H315" stroke="#ad9779" stroke-width="13" stroke-dasharray="4 9"/><path d="M8 101H312M8 111H312" stroke="#746a5d" stroke-width="3"/><g transform="translate(160 77) scale(1.2)">'+themeArt('model',240,2,1,false,'#447b9d')+'</g><rect x="115" y="38" width="25" height="43" rx="2" fill="'+(doors?'#283b44':'#bcc8c9')+'"/>'+Array.from({length:boarded},(_,i)=>'<circle cx="'+(43+i*24)+'" cy="61" r="7" fill="#c99672"/>').join('')+'</svg><div class="little-count">'+boarded+' / 3</div><button class="little-wide" data-open-doors '+(doors?'disabled':'')+'>🚪 '+tr('Open doors','פתחו דלתות','Abre puertas')+'</button><div class="little-game-grid" style="width:100%;grid-template-columns:repeat(3,1fr)">'+['#b84c3b','#4e88b4','#d4ad4d'].map((c,i)=>'<button class="little-choice" data-person="'+i+'" aria-label="Passenger '+(i+1)+'" '+(!doors||i<boarded?'disabled':'')+'>'+personArt(c)+'</button>').join('')+'</div><button class="little-wide little-go" data-depart '+(boarded<3?'disabled':'')+'>▶ '+tr('All aboard!','כולם לעלות!','¡Todos a bordo!')+'</button></div>');
+
+const passengerColors=['#b84c3b','#4e88b4','#d4ad4d'];
+function addPassenger(list,id,open,leaving=false){
+ if(!open||leaving||!Number.isInteger(id)||id<0||id>=passengerColors.length||list.includes(id))return list;
+ return [...list,id];
 }
-function boardPerson(){if(!doors||boarded>=3)return;boarded++;renderPeople();say('person'+boarded);shortSceneSound('chime')}
+function seatedPerson(id,x,y,scale=1){
+ const c=passengerColors[id];if(!c)return '';
+ return '<g transform="translate('+x+' '+y+') scale('+scale+')" pointer-events="none"><rect x="-8" y="-1" width="16" height="11" rx="4" fill="'+c+'"/><circle cx="0" cy="-6" r="5.5" fill="#d4a17c"/><circle cx="-1.7" cy="-6.4" r=".6" fill="#483a32"/><circle cx="1.7" cy="-6.4" r=".6" fill="#483a32"/></g>';
+}
+function boardingTrain(){
+ // Large dedicated cutaway windows make each seated passenger's shirt visible.
+ // The train and boarding platform are an illustration, not live rolling stock.
+ const windows=passengerColors.map((_,i)=>'<rect x="'+(24+i*54)+'" y="39" width="43" height="36" rx="6" fill="#dcebf0" stroke="#68838e" stroke-width="1.8"/>').join('');
+ const people=boarded.map((id,seat)=>seatedPerson(id,45.5+seat*54,59,1.5)).join('');
+ return '<svg class="little-passenger-scene" viewBox="0 0 320 125" aria-label="Toy train with '+boarded.length+' passengers"><rect width="320" height="125" rx="10" fill="#dce9d1"/><path d="M5 106H315" stroke="#ad9779" stroke-width="13" stroke-dasharray="4 9"/><path d="M8 101H312M8 111H312" stroke="#746a5d" stroke-width="3"/><rect x="12" y="29" width="204" height="64" rx="9" fill="#c8cfd0" stroke="#65747b" stroke-width="2"/><path d="M17 33H211" stroke="#edf1ef" stroke-width="5"/>'+windows+people+'<rect x="184" y="37" width="23" height="51" rx="3" fill="'+(doors?'#344b57':'#bcc8c9')+'" stroke="#68777a" stroke-width="1.5"/>'+(doors?'<path d="M187 85V40M204 85V40" stroke="#e9eeea" stroke-width="2"/>':'<path d="M195.5 39V86" stroke="#68777a" stroke-width="2"/>')+'<path d="M15 83H212" stroke="#3c7295" stroke-width="6"/><path d="M220 92V40H274L307 62V92Z" fill="#447b9d" stroke="#485b64" stroke-width="2"/><path d="M272 45L291 59H272Z" fill="#dcebf0"/><rect x="227" y="47" width="33" height="19" rx="3" fill="#dcebf0"/><path d="M223 81H303" stroke="#d48a46" stroke-width="6"/>'+[36,188,237,288].map(x=>'<circle cx="'+x+'" cy="96" r="9" fill="#4f5555" stroke="#8f9592" stroke-width="2"/>').join('')+'</svg>';
+}
+function renderPeople(){
+ setActivity(tr('Pick up passengers','העלו נוסעים','Recoge pasajeros'),'<div class="little-build">'+boardingTrain()+'<div class="little-count">'+boarded.length+' / 3</div><button type="button" class="little-wide" data-open-doors '+(doors||departing?'disabled':'')+'>🚪 '+tr('Open doors','פתחו דלתות','Abre puertas')+'</button><div class="little-game-grid little-people-grid">'+passengerColors.map((c,i)=>{const inTrain=boarded.includes(i);return '<button type="button" class="little-choice'+(inTrain?' good little-boarded':'')+'" data-person="'+i+'" aria-label="'+esc(tr('Passenger','נוסע','Pasajero')+' '+(i+1)+(inTrain?' · '+tr('On board','ברכבת','A bordo'):''))+'" '+(!doors||inTrain||departing?'disabled':'')+'>'+personArt(c)+'<span>'+(inTrain?'✓ '+tr('On board','ברכבת','A bordo'):tr('Board','לעלות','Subir'))+'</span></button>'}).join('')+'</div><button type="button" class="little-wide little-go" data-depart '+(boarded.length<3||departing?'disabled':'')+'>'+(departing?'🔊 ':'▶ ')+esc(msg('aboard'))+'</button></div>');
+}
+function boardPerson(id){
+ const next=addPassenger(boarded,id,doors,departing);
+ if(next===boarded)return;
+ boarded=next;renderPeople();say('person'+boarded.length);shortSceneSound('chime')
+}
+let departureTimer=0,departureSerial=0;
+function cancelDeparture(){departureSerial++;clearTimeout(departureTimer);departureTimer=0;departing=false}
+function departPassengers(){
+ if(departing||boarded.length!==3)return;
+ departing=true;doors=false;renderPeople();
+ cancelLessonSpeech();
+ const serial=++departureSerial,load=boarded.slice();
+ status(msg('aboard'));
+ function depart(){
+  if(serial!==departureSerial||!departing||!$('littleActivity').open||panel!=='people'||document.hidden)return;
+  clearTimeout(departureTimer);departureTimer=0;departing=false;
+  passengerLoad=load;$('littleActivity').close();panel='';
+  if(!p.playMode)setPlayMode(true);
+  mode('model');play.drawKey='';renderPlay();go();
+ }
+ // Wait for the actual bundled announcement or system utterance to finish.
+ // Timeout also allows departure if the browser fails to report completion.
+ if(!p.kidsAudio||quiet()||appVolume(1)===0){depart();return}
+ departureTimer=setTimeout(depart,12500);
+ speakRailway(msg('aboard'),p.language,depart);
+}
 $('littleActivityBody').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.game){openGame(b.dataset.game);return}
  if(b.hasAttribute('data-add-car')){if(built.length<5){built.push(b.dataset.addCar);saveBuilt();renderBuild();say(b.dataset.addCar+'car',true)}return}
@@ -152,14 +194,14 @@ $('littleActivityBody').onclick=ev=>{const b=ev.target.closest('button');if(!b||
  if(b.dataset.answer){answer(b);return}
  if(b.dataset.gameSignal){signalGame(b.dataset.gameSignal==='go');return}
  if(b.hasAttribute('data-open-doors')){doors=true;renderPeople();say('board');return}
- if(b.hasAttribute('data-person')){boardPerson();return}
- if(b.hasAttribute('data-depart')){$('littleActivity').close();panel='';if(!p.playMode)setPlayMode(true);mode('model');go()}
+ if(b.hasAttribute('data-person')){boardPerson(Number(b.dataset.person));return}
+ if(b.hasAttribute('data-depart')){departPassengers();return}
 };
 // Larger carriage touch targets, with color vocabulary and wheel animation.
 const baseDraw=drawToyTrain;
 drawToyTrain=function(force=false){if(!isLittle()){baseDraw(force);return}const g=$('toyMovingTrain');if(!g)return;
  const custom=p.mode==='wood'&&customBuild,cars=custom?built.length:clamp(Number(p.playCars)||3,1,5),width=260+Math.max(1,cars)*34,unit=width/(cars+1);
- const signature=[p.mode,cars,play.dir,custom?built.join(','):'standard'].join('|');
+ const signature=[p.mode,cars,play.dir,custom?built.join(','):'standard',p.mode==='model'?passengerLoad.join(','):''].join('|');
  if(force||g.dataset.littleArt!==signature||play.artDir!==play.dir){
   play.artDir=play.dir;g.dataset.littleArt=signature;
   const art=themeArt(p.mode,width,cars,play.dir,false,'#b84c3b',custom?built.map(colorHex):undefined);
@@ -168,7 +210,8 @@ drawToyTrain=function(force=false){if(!isLittle()){baseDraw(force);return}const 
    targets+='<rect data-toy-part="'+(engine?'engine':'coach')+'" data-little-color="'+(engine?'red':idx||'blue')+'" x="'+x+'" y="-33" width="'+unit+'" height="43" fill="transparent"/>';
    targets+='<rect data-toy-part="wheel" x="'+x+'" y="10" width="'+unit+'" height="19" fill="transparent"/>';
   }
-  g.innerHTML='<g transform="scale(.8 1.45)">'+art+targets+'</g>';
+  const riders=p.mode==='model'&&passengerLoad.length?passengerLoad.map((id,i)=>seatedPerson(id,play.dir*(-width/2+unit*(.23+i*.27)),-4,.47)).join(''):'';
+  g.innerHTML='<g transform="scale(.8 1.45)">'+art+riders+targets+'</g>';
  }
  g.setAttribute('transform','translate('+play.x+' 245)');
 };
@@ -255,7 +298,7 @@ for(const id of ['littlePicker','littleActivity','littleAdult']){
  const d=$(id);let down=null;d.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,target:ev.target}},{passive:true});
  d.addEventListener('pointercancel',()=>{down=null},{passive:true});
  d.addEventListener('click',ev=>{const r=d.getBoundingClientRect(),out=ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom;if(ev.target===d&&out&&(!down||down.target===d&&Math.hypot(ev.clientX-down.x,ev.clientY-down.y)<16))d.close();down=null});
- d.addEventListener('close',()=>{if(id==='littleActivity'){stopGameAudio();cancelLessonSpeech();panel=''}});
+ d.addEventListener('close',()=>{if(id==='littleActivity'){cancelDeparture();stopGameAudio();cancelLessonSpeech();panel=''}});
 }
 document.querySelectorAll('[data-little-close]').forEach(b=>b.onclick=()=>$(b.dataset.littleClose).close());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelExtra()});

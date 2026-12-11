@@ -2172,5 +2172,20 @@
     "id": "little-rest-es",
     "lang": "es",
     "text": "Hora de descansar un poquito."
+  },
+  {
+    "id": "little-aboard-en",
+    "lang": "en",
+    "text": "All aboard!"
+  },
+  {
+    "id": "little-aboard-he",
+    "lang": "he",
+    "text": "כולם לעלות!"
+  },
+  {
+    "id": "little-aboard-es",
+    "lang": "es",
+    "text": "¡Todos a bordo!"
   }
 ]
