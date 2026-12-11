@@ -47,7 +47,7 @@ function updateUI(){
  const key=[p.playMode,p.language].join('|');
  if($('littleControls').dataset.key!==key){
   $('littleControls').dataset.key=key;
-  $('littleControls').innerHTML=p.playMode?button('littleGo','▶',tr('Go','סע','Vamos'),'little-go')+button('littleStop','■',tr('Stop','עצור','Alto'),'little-stop')+button('littleHorn','📯',tr('Horn','צופר','Bocina'),'little-horn')+button('littleTurn','↔',tr('Turn','סובב','Gira'),'little-turn'):button('littleStation','🚉',tr('Station','תחנה','Estación'))+button('littleBell','🔔',tr('Bell','פעמון','Campana'))+button('littleCount','123',tr('Count','ספירה','Contar'))+button('littleQuiet','🔇',tr('Quiet','שקט','Silencio'));
+  $('littleControls').innerHTML=p.playMode?button('littleGo','▶',tr('Go','סע','Vamos'),'little-go')+button('littleStop','■',tr('Stop','עצור','Alto'),'little-stop')+button('littleHorn','📯',tr('Horn','צופר','Bocina'),'little-horn')+button('littleTurn','↔',tr('Turn','סובב','Gira'),'little-turn'):button('littleStation','🚉',tr('Station','תחנה','Estación'))+button('littleBell','🔔',tr('Bell','פעמון','Campana'))+button('littleCount','123',tr('Count','ספירה','Contar'))+button('littleQuiet',p.kidsAudio?'🔊':'🔇',p.kidsAudio?tr('Sound on','צליל פעיל','Sonido activado'):tr('Sound off','צליל כבוי','Sonido desactivado'));
   $('littleNav').innerHTML=button('littleTrains','🚂',tr('Trains','רכבות','Trenes'))+button('littleLearn','🎨',tr('Learn','ללמוד','Aprender'))+(p.playMode?button('littleTrackPick','🛤️',tr('Tracks','מסילות','Vías')):'')+button('littleSwitch',p.playMode?'🚉':'🚂',p.playMode?tr('Real trains','רכבות אמיתיות','Trenes reales'):tr('Play','לשחק','Jugar'));
   if(p.playMode){
    $('littleGo').onclick=go;$('littleStop').onclick=()=>{$('playBrake').click();status(msg('stop'))};
@@ -57,10 +57,11 @@ function updateUI(){
    $('littleStation').onclick=()=>learnStation(point().name);
    $('littleBell').onclick=()=>kidsActivity('sound');
    $('littleCount').onclick=()=>kidsActivity('count');
-   $('littleQuiet').onclick=()=>stopAllSound(true);
+   $('littleQuiet').onclick=()=>{$('kidsAudio').click();updateUI();if(!p.kidsAudio)status('')};
   }
   $('littleNav').classList.toggle('four',p.playMode);if($('littleTrackPick'))$('littleTrackPick').onclick=()=>NOAM_TRACKS.open();$('littleTrains').onclick=openPicker;$('littleLearn').onclick=openActivities;$('littleSwitch').onclick=()=>{cancelExtra();setPlayMode(!p.playMode);updateUI();status('')};
  }
+ if(!p.playMode&&$('littleQuiet')){const b=$('littleQuiet'),on=!!p.kidsAudio,icon=b.querySelector('.pic'),label=b.lastElementChild;const symbol=on?'🔊':'🔇',name=on?tr('Sound on','צליל פעיל','Sonido activado'):tr('Sound off','צליל כבוי','Sonido desactivado');if(icon.textContent!==symbol)icon.textContent=symbol;if(label.textContent!==name)label.textContent=name;b.setAttribute('aria-pressed',String(on));b.classList.toggle('little-go',on);b.classList.toggle('little-stop',!on)}
  if(p.playMode&&$('littleGo')){
   $('littleGo').setAttribute('aria-pressed',String(play.running));
   $('littleStop').setAttribute('aria-pressed',String(!play.running));

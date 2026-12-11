@@ -179,3 +179,7 @@ Arrival bell, passing sounds and quiet hours remain visible. Quiet hours times a
 ## V2.1.3 Leo/Marlon House observation
 
 Built-in non-station observation point between Highwood and Highland Park, with Ravinia and house quick buttons immediately below the diagram in advanced real railway view. House regional zoom shows both stations and an illustrative house at the selected point. The marker uses a provisional 35% along the station-to-station schematic segment; actual address-to-track projection was not verified, so all pass times are approximate and require calibration. Public source stores no street address or residence coordinates. Existing live GPS and schedule estimator used for a pass-through, not a station stop. Existing Ravinia and full line modes preserved. Syntax checks passed; live and tablet tests pending.
+
+## V2.1.4
+
+House observation point adjusted to user-approved provisional 39% of the Highwood–Highland Park segment (not a verified geocoded projection). Existing quick observation buttons now also visible in toddler real-train view; hidden in imaginary play mode. Toddler Quiet becomes a persistent Sound on/off toggle using the existing mute preference, with translated state and icon. Syntax checked; device layout and live timing remain untested.
