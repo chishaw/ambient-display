@@ -199,3 +199,7 @@ Toddler house view uses the same compact button sizing as the bottom navigation 
 ## V2.1.8
 
 Toddler train picker preserves the real/play railway screen and observation location when changing train style. Explicit Play and Drive my train actions retain their existing behavior. Syntax and 16 mocked picker cases passed; physical tablet testing pending.
+
+## V2.1.9
+
+House real-train graphic reduced from 190 to 133 SVG units (30% smaller in each dimension). Regional station labels enlarged to 20, house label to 22, and approximate pass-by label to 14, using stronger weights and contrast. Label collision widths adjusted. Full-line view enlarges only selected house label. Other locations and play mode unchanged. Syntax checked; tablet rendering untested.
