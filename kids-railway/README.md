@@ -255,3 +255,7 @@ Real-train clock fills the available banner height, with a wider responsive cent
 ## V2.1.22
 
 Simplified Real Trains screen: borderless image selectors, icon-only house shortcut (accessible name retained), no redundant header location, one bottom row Bell/Learn/Play. Station and count activities available through Learn; train style stays in top selector. Reclaimed vertical space for railway; wider track coordinate range, larger train/depot artwork, short Chicago/Kenosha captions, GPS/illustration legend moved to settings. Existing source distinctions retained on train badges and countdowns. Real feedback floats temporarily for three seconds without reserving a row. Play layout and controls retained. Syntax and obsolete control checks passed; tablet layout not tested.
+
+## V2.1.23
+
+Toddler-first refinements: picture-dominant bottom buttons, train art opens existing seven-train gallery, station art opens illustrated featured stations with house first and all locations in expandable adult list. Both real countdowns speak direction and expected arrival on tap, with simplified destination labels and large numbers; live/scheduled sources retained. House narration names Leo and Marlon. Existing engine/coach/station/tree/clock interactions preserved. Play screen retained. Syntax and stale-control reference checks passed; actual audio/browser/tablet layout untested.

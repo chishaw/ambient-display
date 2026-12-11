@@ -43,7 +43,7 @@ function trainPicture(theme,width=150,cars=1){return '<svg viewBox="0 0 180 70" 
 function personArt(color){return '<svg viewBox="0 0 65 90" aria-hidden="true"><circle cx="32" cy="17" r="12" fill="#c99672"/><rect x="15" y="30" width="34" height="32" rx="13" fill="'+color+'"/><path d="M23 60v20m19-20v20" stroke="#655c50" stroke-width="10" stroke-linecap="round"/></svg>'}
 function choice(icon,label,attrs=''){return '<button type="button" class="little-choice" '+attrs+'><span class="pic" aria-hidden="true">'+icon+'</span><span>'+esc(label)+'</span></button>'}
 function trainChoice(k,attrs=''){return '<button type="button" class="little-choice'+(p.mode===k?' selected':'')+'" '+attrs+'>'+trainPicture(k)+'<span>'+esc(local(themeLabel[k]))+'</span></button>'}
-function hideAllDialogs(){for(const id of ['littlePicker','littleActivity','littleAdult','littleTracks','trainMuseum','prefs']){const d=$(id);if(d?.open)d.close()}panel=''}
+function hideAllDialogs(){for(const id of ['littlePicker','littleStationPicker','littleActivity','littleAdult','littleTracks','trainMuseum','prefs']){const d=$(id);if(d?.open)d.close()}panel=''}
 function updateUI(){
  const on=isLittle();document.body.classList.toggle('little',on);
  for(const id of ['littleHeader','littleNav'])$(id).hidden=!on;
@@ -263,31 +263,53 @@ function directionCountdown(rows,nearby,at){
  const n=rows.find(t=>Number.isFinite(t.time));
  return nearby.length?{here:true,minutes:0,live:true}:!n?{here:false,minutes:null,live:false}:{here:false,minutes:Math.max(0,Math.ceil((n.time-at)/60000)),live:!!n.livePrediction};
 }
-let realLocationOptions='',realThemeOptions='';
+const realDirectionState={};
+function speakDiscovery(text){status(text);if(!p.kidsAudio||quiet()||document.hidden)return;cancelExtra();speakRailway(text,p.language)}
 function syncRealSelectors(s){
- const houseArt=$('littleHouseShortcutArt');const artKey=String(!!p.sceneryNight);if(houseArt.dataset.night!==artKey){houseArt.innerHTML=NOAM_STATION_ART.house(55,56,100,p.sceneryNight);houseArt.dataset.night=artKey;}
- const locationsList=observationPoints(),locKey=JSON.stringify(locationsList.map(q=>[q.id,q.name]));
- const loc=$('littleRealLocationSelect'),theme=$('littleRealThemeSelect');
- if(realLocationOptions!==locKey){realLocationOptions=locKey;loc.innerHTML=locationsList.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('')}
- if(realThemeOptions!==p.language){realThemeOptions=p.language;theme.innerHTML=themes.map(k=>'<option value="'+esc(k)+'">'+esc(local(themeLabel[k]))+'</option>').join('')}
- if(loc.value!==s.id)loc.value=s.id;
- if(theme.value!==p.mode)theme.value=p.mode;
+ const houseArt=$('littleHouseShortcutArt'),artKey=String(!!p.sceneryNight);
+ if(houseArt.dataset.night!==artKey){houseArt.innerHTML=NOAM_STATION_ART.house(55,56,100,p.sceneryNight);houseArt.dataset.night=artKey}
  $('littleRealLocationLabel').textContent=s.name+' ▾';
  $('littleRealThemeLabel').textContent=local(themeLabel[p.mode])+' ▾';
 }
-$('littleRealLocationSelect').onchange=()=>{const id=$('littleRealLocationSelect').value;if(id!==point().id)selectObservation(id);updateUI()};
-$('littleRealThemeSelect').onchange=()=>{const k=$('littleRealThemeSelect').value;if(themes.includes(k)&&k!==p.mode){mode(k);say(k)}updateUI()};
+function chooseLittleStation(id){
+ const q=observationPoints().find(x=>x.id===id);if(!q)return;
+ $('littleStationPicker').close();selectObservation(id);updateUI();
+ if(id===HOUSE_POINT.id)speakDiscovery(tr('Leo and Marlon’s house!','הבית של ליאו ומרלון!','¡La casa de Leo y Marlon!'));else learnStation(q.name);
+}
+function openLittleStations(){
+ cancelExtra();cancelLessonSpeech();
+ const list=observationPoints(),featured=['leo-marlon-house','ravinia','highwood','highlandpark','lakeforest','glencoe','kenilworth','winnetka'];
+ if(!featured.includes(point().id))featured.push(point().id);
+ $('littleStationPickerTitle').textContent=tr('Choose a station','בחרו תחנה','Elige una estación');
+ $('littleStationGrid').innerHTML=featured.map(id=>list.find(q=>q.id===id)).filter(Boolean).map(q=>'<button type="button" class="little-choice'+(q.id===point().id?' selected':'')+'" data-little-station="'+esc(q.id)+'"><svg viewBox="0 0 220 115" aria-hidden="true">'+NOAM_STATION_ART.draw(q,110,100,.55,false)+'</svg><span>'+esc(q.name)+'</span></button>').join('');
+ const all=$('littleAllStations');all.innerHTML=list.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('');all.value=point().id;
+ $('littleStationPicker').querySelector('details').open=false;$('littleStationPicker').showModal();
+}
+$('littleStationPickerButton').onclick=openLittleStations;
+$('littleTrainPickerButton').onclick=openPicker;
+$('littleStationGrid').onclick=e=>{const btn=e.target.closest('[data-little-station]');if(btn)chooseLittleStation(btn.dataset.littleStation)};
+$('littleAllStations').onchange=()=>chooseLittleStation($('littleAllStations').value);
+for(const [id,destination] of [['littleNorth','Kenosha'],['littleSouth','Chicago']]){
+ $(id+'Speak').onclick=()=>{
+ const d=realDirectionState[id];
+ const name=destination;
+ if(!d||d.minutes===null){speakDiscovery(tr('We are waiting for the next train to '+name+'.','אנחנו מחכים לרכבת הבאה ל'+name+'.','Estamos esperando el próximo tren a '+name+'.'));return}
+ if(d.here){speakDiscovery(tr('The train to '+name+' is here!','הרכבת ל'+name+' כאן!','¡El tren a '+name+' está aquí!'));return}
+ const n=d.minutes;
+ speakDiscovery(n===0?tr('The train to '+name+' is due soon.','הרכבת ל'+name+' צפויה בקרוב.','El tren a '+name+' llegará pronto.'):tr('The train to '+name+' is expected in '+n+(n===1?' minute.':' minutes.'),'הרכבת ל'+name+' צפויה בעוד '+n+' דקות.','Se espera el tren a '+name+' en '+n+(n===1?' minuto.':' minutos.')));
+ };
+}
 function realUpdate(s,north,south,nearby){if(!isLittle()||p.playMode)return;
  const banner=$('littleRealBanner');banner.hidden=false;syncRealSelectors(s);nearbyIds=new Set(nearby.map(t=>String(t.id)));
  const key=s.id+'|'+nearby.map(t=>t.key).join('|');
  if(lastStation!==s.id){lastStation=s.id;lastNearKey='';$('littleRealStation').innerHTML=NOAM_STATION_ART.draw(s,110,79,.48,false)}
  if(lastRealTheme!==p.mode){lastRealTheme=p.mode;$('littleRealTrain').innerHTML='<g transform="translate(90 42)">'+themeArt(p.mode,160,1,1,false,'#447b9d')+'</g>'}
- $('littleNorthLabel').textContent=tr('← Northbound','← צפונה','← Hacia el norte');
- $('littleSouthLabel').textContent=tr('Southbound →','דרומה →','Hacia el sur →');
+ $('littleNorthLabel').textContent=tr('← Kenosha','← קנושה','← Kenosha');
+ $('littleSouthLabel').textContent=tr('Chicago →','שיקגו →','Chicago →');
  for(const [id,dir,rows] of [['littleNorth',-1,north],['littleSouth',1,south]]){
-  const d=directionCountdown(rows,nearby.filter(t=>t.dir===dir),now());
-  $(id+'Time').textContent=d.here?tr('Here!','כאן!','¡Aquí!'):d.minutes===null?'—':d.minutes===0?tr('Due','צפויה','Ahora'):d.minutes+' '+tr('min','דק׳','min');
-  $(id+'Source').textContent=d.here?tr('Live GPS','GPS חי','GPS en vivo'):d.minutes===null?tr('No estimate','אין הערכה','Sin estimación'):d.live?tr('Live estimate','הערכה חיה','Estimación en vivo'):tr('Scheduled estimate','הערכה לפי לוח זמנים','Estimación horaria');
+  const d=directionCountdown(rows,nearby.filter(t=>t.dir===dir),now());realDirectionState[id]=d;
+  $(id+'Time').textContent=d.here?tr('Here!','כאן!','¡Aquí!'):d.minutes===null?'—':d.minutes===0?tr('Due','צפויה','Ahora'):String(d.minutes);
+  $(id+'Source').textContent=d.here?tr('Live GPS','GPS חי','GPS en vivo'):d.minutes===null?tr('No estimate','אין הערכה','Sin estimación'):(d.minutes>0?tr(d.minutes===1?'minute':'minutes','דקות',d.minutes===1?'minuto':'minutos')+' · ':'')+(d.live?tr('Live','חי','En vivo'):tr('Schedule','לוח זמנים','Horario'));
   $(id+'Time').parentElement.classList.toggle('direction-nearby',d.here);
  }
  banner.classList.toggle('nearby',nearby.length>0);
@@ -330,7 +352,7 @@ function openAdult(){cancelExtra();cancelLessonSpeech();if(p.playMode)pauseToy()
 function endSession(){sessionEnded=true;if(p.playMode)pauseToy();stopAllSound(true);$('littleRest').showModal()}
 $('littleGrown').onclick=openAdult;hold($('littleResume'),()=>{sessionEnded=false;$('littleRest').close();status('')});
 $('littleRest').addEventListener('cancel',ev=>ev.preventDefault());
-for(const id of ['littlePicker','littleActivity','littleAdult','littleTracks']){
+for(const id of ['littlePicker','littleStationPicker','littleActivity','littleAdult','littleTracks']){
  const d=$(id);let down=null;d.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,target:ev.target}},{passive:true});
  d.addEventListener('pointercancel',()=>{down=null},{passive:true});
  d.addEventListener('click',ev=>{const r=d.getBoundingClientRect(),out=ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom;if(ev.target===d&&out&&(!down||down.target===d&&Math.hypot(ev.clientX-down.x,ev.clientY-down.y)<16))d.close();down=null});

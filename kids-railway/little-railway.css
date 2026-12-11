@@ -161,3 +161,18 @@ body.little:not(.play) #observe{position:relative}
  body.little:not(.play) #littleHeader:not([hidden]){min-height:40px}
 }
 @media(orientation:portrait){body.little:not(.play) #diagram:not([hidden]){aspect-ratio:1000/378}#littleRealFeedback:not([hidden]){bottom:80px}}
+
+/* Toddler-first real railway: visual choices and one-tap speech. */
+#littleRealBanner button.little-real-selector{color:#57432f;cursor:pointer;touch-action:manipulation}
+#littleRealBanner .little-direction{border:0;background:transparent;cursor:pointer;touch-action:manipulation;padding:3px 2px}
+#littleRealBanner .little-direction.direction-nearby{background:#dfebce}
+#littleRealBanner .little-direction:focus-visible,#littleRealBanner .little-real-selector:focus-visible{outline:2px solid #96632F}
+#littleRealBanner .little-dir-time{font-size:clamp(28px,5.5vw,66px)}
+#littleStationGrid svg{max-height:115px;width:100%}
+#littleStationPicker{overflow-y:auto;touch-action:pan-y}
+#littleStationPicker details{margin-top:10px}
+#littleAllStations{width:100%;min-height:44px}
+body.little:not(.play) #littleNav .little-button{flex-direction:column;gap:2px;font-size:clamp(12px,1.5vw,17px);padding:3px 5px;min-height:64px}
+body.little:not(.play) #littleNav .little-button .pic{font-size:clamp(30px,5.7vh,54px)}
+@media(orientation:landscape) and (min-width:601px){#littleRealBanner .little-dir-time{font-size:clamp(27px,7vh,62px)}body.little:not(.play) #littleNav .little-button{min-height:clamp(54px,10vh,82px)}}
+@media(max-width:430px){#littleRealBanner .little-dir-time{font-size:clamp(21px,6vw,32px)}#littleRealBanner button.little-direction{min-width:0}.little-dir-source{font-size:9px}}
