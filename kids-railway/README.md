@@ -211,3 +211,7 @@ Toddler real railway banner now shows separate northbound and southbound countdo
 ## V2.1.11
 
 All toddler real-train locations use the same compact Station, Bell and Count controls as the house view. All regional real-train diagrams use the same larger bold station labels (22 selected, 20 other); full-line view enlarges selected location only to avoid excessive overlap. Miniature toy crossing omitted from all real-train diagrams; imaginary play crossings unchanged. Syntax checked; physical layout untested.
+
+## V2.1.12
+
+Toddler gear settings streamlined: real view shows location, language, volume, arrival bell, passing sounds and quiet hours; expanded More settings contains coverage, voice, second language and advanced options. Play view shows language, volume and speed with other controls available under More settings. Changes save immediately; master sound switch and Done remain. Existing advanced settings dialog retained. Syntax checked; device layout untested.
