@@ -258,6 +258,7 @@ function directionCountdown(rows,nearby,at){
 }
 let realLocationOptions='',realThemeOptions='';
 function syncRealSelectors(s){
+ const houseArt=$('littleHouseShortcutArt');const artKey=String(!!p.sceneryNight);if(houseArt.dataset.night!==artKey){houseArt.innerHTML=NOAM_STATION_ART.house(55,56,100,p.sceneryNight);houseArt.dataset.night=artKey;}
  const locationsList=observationPoints(),locKey=JSON.stringify(locationsList.map(q=>[q.id,q.name]));
  const loc=$('littleRealLocationSelect'),theme=$('littleRealThemeSelect');
  if(realLocationOptions!==locKey){realLocationOptions=locKey;loc.innerHTML=locationsList.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('')}

@@ -239,3 +239,7 @@ One visible interface with Real Trains and Play Railway only; old advanced inter
 ## V2.1.18
 
 Shared header includes a compact original SVG railroad clock with brass-colored rim, ivory face, Arabic numerals, hour/minute hands and red seconds hand. Updates once per second from Chicago time with automatic DST handling and visibility recovery. No external assets or sounds. Syntax and three clock-angle/timezone cases passed; physical tablet layout untested.
+
+## V2.1.19
+
+Leo/Marlon House shortcut directly below the left station dropdown now includes the existing house SVG illustration, with a compact text label and selected-state highlight. Artwork cached by day/night state. Existing shortcut behavior and all other screens unchanged. Syntax checked; tablet rendering untested.
