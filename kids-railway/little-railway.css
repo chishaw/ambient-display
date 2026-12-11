@@ -137,5 +137,8 @@ body.little .little-wheel{transform-box:fill-box;transform-origin:center;animati
 #littleRailClock{appearance:none;border:0;background:transparent;padding:0;margin:0;cursor:pointer;touch-action:manipulation;min-height:0;min-width:0}
 #littleRailClock:focus-visible{outline:2px solid #96632F;border-radius:50%}
 #littleRealBanner #littleRailClock svg{width:100%;height:100%;max-width:none;max-height:none}
-#littleRealBanner #littleRailClock{width:clamp(40px,8vh,76px);height:clamp(40px,8vh,76px)}
-@media(max-width:430px){#littleRealBanner #littleRailClock{width:34px;height:34px}#littleRealBanner .little-direction{padding:2px 0}}
+#littleClockRealSlot{align-self:stretch;position:relative;flex:0 1 clamp(78px,17vh,165px);min-width:64px}
+#littleRealBanner #littleRailClock{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none}
+#littleRealBanner #littleRailClock svg{width:100%;height:100%}
+@media(orientation:portrait){#littleClockRealSlot{flex-basis:clamp(72px,17vw,140px)}}
+@media(max-width:430px){#littleClockRealSlot{flex-basis:clamp(48px,16vw,70px);min-width:48px}#littleRealBanner .little-direction{padding:2px 0}}
