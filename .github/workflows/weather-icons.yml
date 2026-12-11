@@ -1,0 +1,30 @@
+name: Weather home screen icon PNGs
+on:
+  push:
+    paths:
+      - 'weather/icon.svg'
+      - '.github/workflows/weather-icons.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render exact SVG as PNG
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+          for size in 180 192 512; do
+            rsvg-convert -w "$size" -h "$size" weather/icon.svg -o "weather/icon-$size.png"
+          done
+      - name: Save icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add weather/icon-180.png weather/icon-192.png weather/icon-512.png
+          git diff --cached --quiet && exit 0
+          git commit -m "Render Weather & Wisdom home screen icons"
+          git pull --rebase
+          git push
