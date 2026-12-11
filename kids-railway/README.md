@@ -175,3 +175,7 @@ Settings dialog uses a viewport-constrained flex layout, independently scrolling
 ## V2.1.2 simplified Railway Settings
 
 Arrival bell, passing sounds and quiet hours remain visible. Quiet hours times appear only when enabled. Custom observation point, sound test/credits and app/data tools are collapsed by default. GPS and service status integration retained. Compact height with independent scrolling, fixed Close and Save & Close controls. Existing settings and sound semantics unchanged. JavaScript syntax and control ID checks passed; physical tablet testing pending.
+
+## V2.1.3 Leo/Marlon House observation
+
+Built-in non-station observation point between Highwood and Highland Park, with Ravinia and house quick buttons immediately below the diagram in advanced real railway view. House regional zoom shows both stations and an illustrative house at the selected point. The marker uses a provisional 35% along the station-to-station schematic segment; actual address-to-track projection was not verified, so all pass times are approximate and require calibration. Public source stores no street address or residence coordinates. Existing live GPS and schedule estimator used for a pass-through, not a station stop. Existing Ravinia and full line modes preserved. Syntax checks passed; live and tablet tests pending.

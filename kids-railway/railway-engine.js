@@ -117,7 +117,7 @@ function arrivalCard(s,dir,a){
  let html='<article class="panel"><div class="meta '+color+'">'+title+'</div>';
  if(!t)return html+'<div class="big '+color+'">—</div><small>No upcoming train in available data</small></article>';
  const source=t.source==='Live arrival prediction'?'Live prediction':t.source==='Live departure prediction'?'Live prediction':t.source==='Scheduled only'?'Scheduled':t.source==='Scheduled pass estimate'?'Scheduled pass estimate':t.source;
- html+='<div class="big '+color+'">'+esc(countdown(t))+'</div><div>Train '+esc(t.id)+' · '+label(t)+'</div><small>'+esc(source)+(t.time!=null?' · '+fmt(t.time):'')+'</small>';
+ html+='<div class="big '+color+'">'+esc(countdown(t))+'</div><div>Train '+esc(t.id)+' · '+(s.id===HOUSE_POINT.id?'Estimated pass-by':label(t))+'</div><small>'+esc(source)+(t.time!=null?' · '+fmt(t.time):'')+'</small>';
  if(!ambient&&t.sched!=null&&(t.time!==t.sched||!source.startsWith('Scheduled')))html+='<small class="adultonly scheduled-detail" style="display:block">Scheduled '+(t.stopsHere?'':'pass ~')+fmt(t.sched)+'</small>';
  const next=a[1];if(!ambient&&next)html+='<div class="secondary-arrival"><hr><div>Following: '+esc(next.id)+' · '+label(next)+' · '+esc(countdown(next))+'</div><small>'+esc(next.source)+'</small></div>';
  return html+'</article>';
