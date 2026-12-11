@@ -143,7 +143,8 @@ window.NOAM_BUNDLED_SPEECH = {
     "Three cars!": "sounds/voice/little-cars3-en.wav",
     "Four cars!": "sounds/voice/little-cars4-en.wav",
     "Five cars!": "sounds/voice/little-cars5-en.wav",
-    "Time for a little rest.": "sounds/voice/little-rest-en.wav"
+    "Time for a little rest.": "sounds/voice/little-rest-en.wav",
+    "All aboard!": "sounds/voice/little-aboard-en.wav"
   },
   "he": {
     "לרכבות עץ יש קטרים וקרונות צבעוניים. רכבות אמיתיות מסיעות אנשים או מטען.": "sounds/voice/wood-he.wav",
@@ -288,7 +289,8 @@ window.NOAM_BUNDLED_SPEECH = {
     "שלושה קרונות!": "sounds/voice/little-cars3-he.wav",
     "ארבעה קרונות!": "sounds/voice/little-cars4-he.wav",
     "חמישה קרונות!": "sounds/voice/little-cars5-he.wav",
-    "זמן למנוחה קטנה.": "sounds/voice/little-rest-he.wav"
+    "זמן למנוחה קטנה.": "sounds/voice/little-rest-he.wav",
+    "כולם לעלות!": "sounds/voice/little-aboard-he.wav"
   },
   "es": {
     "Los trenes de madera tienen locomotoras y vagones de colores. Los trenes reales llevan personas o mercancías.": "sounds/voice/wood-es.wav",
@@ -433,6 +435,7 @@ window.NOAM_BUNDLED_SPEECH = {
     "¡Tres vagones!": "sounds/voice/little-cars3-es.wav",
     "¡Cuatro vagones!": "sounds/voice/little-cars4-es.wav",
     "¡Cinco vagones!": "sounds/voice/little-cars5-es.wav",
-    "Hora de descansar un poquito.": "sounds/voice/little-rest-es.wav"
+    "Hora de descansar un poquito.": "sounds/voice/little-rest-es.wav",
+    "¡Todos a bordo!": "sounds/voice/little-aboard-es.wav"
   }
 };
