@@ -42,12 +42,13 @@ function updateUI(){
  const on=isLittle();document.body.classList.toggle('little',on);
  for(const id of ['littleHeader','littleControls','littleNav','littleMessage'])$(id).hidden=!on;
  $('littleRealBanner').hidden=!on||p.playMode;
+ $('littleControls').classList.toggle('three',!p.playMode);syncKidsAudio();
  if(!on)return;
  $('littlePlace').textContent=p.playMode?NOAM_TRACKS.name():point().name;
  const key=[p.playMode,p.language].join('|');
  if($('littleControls').dataset.key!==key){
   $('littleControls').dataset.key=key;
-  $('littleControls').innerHTML=p.playMode?button('littleGo','▶',tr('Go','סע','Vamos'),'little-go')+button('littleStop','■',tr('Stop','עצור','Alto'),'little-stop')+button('littleHorn','📯',tr('Horn','צופר','Bocina'),'little-horn')+button('littleTurn','↔',tr('Turn','סובב','Gira'),'little-turn'):button('littleStation','🚉',tr('Station','תחנה','Estación'))+button('littleBell','🔔',tr('Bell','פעמון','Campana'))+button('littleCount','123',tr('Count','ספירה','Contar'))+button('littleQuiet',p.kidsAudio?'🔊':'🔇',p.kidsAudio?tr('Sound on','צליל פעיל','Sonido activado'):tr('Sound off','צליל כבוי','Sonido desactivado'));
+  $('littleControls').innerHTML=p.playMode?button('littleGo','▶',tr('Go','סע','Vamos'),'little-go')+button('littleStop','■',tr('Stop','עצור','Alto'),'little-stop')+button('littleHorn','📯',tr('Horn','צופר','Bocina'),'little-horn')+button('littleTurn','↔',tr('Turn','סובב','Gira'),'little-turn'):button('littleStation','🚉',tr('Station','תחנה','Estación'))+button('littleBell','🔔',tr('Bell','פעמון','Campana'))+button('littleCount','123',tr('Count','ספירה','Contar'));
   $('littleNav').innerHTML=button('littleTrains','🚂',tr('Trains','רכבות','Trenes'))+button('littleLearn','🎨',tr('Learn','ללמוד','Aprender'))+(p.playMode?button('littleTrackPick','🛤️',tr('Tracks','מסילות','Vías')):'')+button('littleSwitch',p.playMode?'🚉':'🚂',p.playMode?tr('Real trains','רכבות אמיתיות','Trenes reales'):tr('Play','לשחק','Jugar'));
   if(p.playMode){
    $('littleGo').onclick=go;$('littleStop').onclick=()=>{$('playBrake').click();status(msg('stop'))};
@@ -57,11 +58,11 @@ function updateUI(){
    $('littleStation').onclick=()=>learnStation(point().name);
    $('littleBell').onclick=()=>kidsActivity('sound');
    $('littleCount').onclick=()=>kidsActivity('count');
-   $('littleQuiet').onclick=()=>{$('kidsAudio').click();updateUI();if(!p.kidsAudio)status('')};
+
   }
   $('littleNav').classList.toggle('four',p.playMode);if($('littleTrackPick'))$('littleTrackPick').onclick=()=>NOAM_TRACKS.open();$('littleTrains').onclick=openPicker;$('littleLearn').onclick=openActivities;$('littleSwitch').onclick=()=>{cancelExtra();setPlayMode(!p.playMode);updateUI();status('')};
  }
- if(!p.playMode&&$('littleQuiet')){const b=$('littleQuiet'),on=!!p.kidsAudio,icon=b.querySelector('.pic'),label=b.lastElementChild;const symbol=on?'🔊':'🔇',name=on?tr('Sound on','צליל פעיל','Sonido activado'):tr('Sound off','צליל כבוי','Sonido desactivado');if(icon.textContent!==symbol)icon.textContent=symbol;if(label.textContent!==name)label.textContent=name;b.setAttribute('aria-pressed',String(on));b.classList.toggle('little-go',on);b.classList.toggle('little-stop',!on)}
+
  if(p.playMode&&$('littleGo')){
   $('littleGo').setAttribute('aria-pressed',String(play.running));
   $('littleStop').setAttribute('aria-pressed',String(!play.running));
@@ -267,13 +268,13 @@ function announceApproach(estimated){if(!sessionEnded&&!document.querySelector('
 function hold(button,fn){let timer=0,x=0,y=0;const clear=()=>{clearTimeout(timer);timer=0;button.classList.remove('holding')};button.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;x=ev.clientX;y=ev.clientY;clear();button.classList.add('holding');timer=setTimeout(()=>{clear();fn()},850)},{passive:true});button.addEventListener('pointermove',ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>18)clear()},{passive:true});['pointerup','pointercancel','pointerleave'].forEach(k=>button.addEventListener(k,clear,{passive:true}));button.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();fn()}})}
 function openAdult(){cancelExtra();cancelLessonSpeech();if(p.playMode)pauseToy();const options=(values,v)=>values.map(([id,label])=>'<option value="'+esc(id)+'" '+(id===v?'selected':'')+'>'+esc(label)+'</option>').join('');
  const voices=Array.from($('kidsVoice').options).map(o=>[o.value,o.textContent]);
- $('littleAdultBody').innerHTML='<label>Language <select id="littleLang">'+options([['en','English'],['he','עברית'],['es','Español']],p.language)+'</select></label><label>Voice <select id="littleVoice">'+options(voices,$('kidsVoice').value)+'</select></label><label>Second language (colors) <select id="littleSecond">'+options([['','Off'],['en','English'],['he','עברית'],['es','Español']],p.littleBilingual||'')+'</select></label><label>App volume <input id="littleVolume" type="range" min="0" max="100" step="5" value="'+clamp(Number(p.littleVolume)||0,0,100)+'"><span id="littleVolumeText">'+clamp(Number(p.littleVolume)||0,0,100)+'%</span></label><label>Sound <input type="checkbox" id="littleSound" '+(p.kidsAudio?'checked':'')+'></label><label>Station <select id="littleLocation">'+options(Array.from($('location').options).map(o=>[o.value,o.textContent]),p.location)+'</select></label><label>Coverage <select id="littleZoom">'+options([['regional','Regional'],['full','Full line']],p.zoom)+'</select></label><label>Speed <select id="littleSpeed">'+options([['slow','Slow'],['normal','Medium'],['fast','Fast']],p.playSpeed)+'</select></label><button id="littleAdvancedPrefs">Quiet hours, alerts, credits &amp; refresh</button><button id="littleAdvanced">Open advanced tracker</button><button id="littleEnd">End play session</button><small>Tap the gear for grown-up settings. The volume slider is an app-level setting, not a measured sound-pressure limit.</small>';
+ $('littleAdultBody').innerHTML='<label>Language <select id="littleLang">'+options([['en','English'],['he','עברית'],['es','Español']],p.language)+'</select></label><label>Voice <select id="littleVoice">'+options(voices,$('kidsVoice').value)+'</select></label><label>Second language (colors) <select id="littleSecond">'+options([['','Off'],['en','English'],['he','עברית'],['es','Español']],p.littleBilingual||'')+'</select></label><label>App volume <input id="littleVolume" type="range" min="0" max="100" step="5" value="'+clamp(Number(p.littleVolume)||0,0,100)+'"><span id="littleVolumeText">'+clamp(Number(p.littleVolume)||0,0,100)+'%</span></label><label>Station <select id="littleLocation">'+options(Array.from($('location').options).map(o=>[o.value,o.textContent]),p.location)+'</select></label><label>Coverage <select id="littleZoom">'+options([['regional','Regional'],['full','Full line']],p.zoom)+'</select></label><label>Speed <select id="littleSpeed">'+options([['slow','Slow'],['normal','Medium'],['fast','Fast']],p.playSpeed)+'</select></label><button id="littleAdvancedPrefs">Quiet hours, alerts, credits &amp; refresh</button><button id="littleAdvanced">Open advanced tracker</button><button id="littleEnd">End play session</button><small>Tap the gear for grown-up settings. The volume slider is an app-level setting, not a measured sound-pressure limit.</small>';
  $('littleLang').onchange=()=>{$('kidsLanguage').value=$('littleLang').value;$('kidsLanguage').onchange();openAdultBodyRefresh()};
  function openAdultBodyRefresh(){const v=$('littleVoice');v.innerHTML=options(Array.from($('kidsVoice').options).map(o=>[o.value,o.textContent]),$('kidsVoice').value);$('littleControls').dataset.key='';updateUI()}
  $('littleVoice').onchange=()=>{$('kidsVoice').value=$('littleVoice').value;$('kidsVoice').onchange()};
  $('littleSecond').onchange=()=>{p.littleBilingual=$('littleSecond').value;save()};
  $('littleVolume').oninput=()=>{p.littleVolume=Number($('littleVolume').value);$('littleVolumeText').textContent=p.littleVolume+'%';save();if(toyMedia)toyMedia.volume=appVolume(lessonMedia?.20:toyMediaBaseVolume)};
- $('littleSound').onchange=()=>{p.kidsAudio=$('littleSound').checked;save();syncKidsAudio();if(!p.kidsAudio)stopAllSound(true)};
+
  $('littleLocation').onchange=()=>{$('location').value=$('littleLocation').value;$('location').onchange();updateUI()};
  $('littleZoom').onchange=()=>changeZoom($('littleZoom').value);
  $('littleSpeed').onchange=()=>{p.playSpeed=$('littleSpeed').value;save();render()};
@@ -304,7 +305,7 @@ for(const id of ['littlePicker','littleActivity','littleAdult','littleTracks']){
 }
 document.querySelectorAll('[data-little-close]').forEach(b=>b.onclick=()=>$(b.dataset.littleClose).close());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelExtra()});
-window.NOAM_LITTLE={part,realUpdate,announceApproach,openPassengers:()=>{openActivities();openGame('people')},trackStatus:status};
+window.NOAM_LITTLE={part,realUpdate,announceApproach,muteExtra:()=>{spokenSequence++;clearTimeout(feedbackTimer);stopGameAudio()},openPassengers:()=>{openActivities();openGame('people')},trackStatus:status};
 if(isLittle()&&p.playMode&&customBuild){p.playCars=clamp(built.length,1,5);save()}
 updateUI();if(p.playMode){play.drawKey='';renderPlay()}else render();
 })();

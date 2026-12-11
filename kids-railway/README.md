@@ -187,3 +187,7 @@ House observation point adjusted to user-approved provisional 39% of the Highwoo
 ## V2.1.5 house artwork
 
 The approved stylized house illustration is cropped to a small 180×93 WebP for the tablet, stored locally under kids-railway. House observation diagrams use it below the northbound track in both regional and full-line modes, with the existing 39% pass-by marker unchanged. The shared local station-art renderer uses the same illustration for the toddler countdown banner and countryside toy scene whenever the house is selected. Day/night uses a modest opacity adjustment. Other station art unchanged. JavaScript syntax and art routing tested; browser layout remains unverified.
+
+## V2.1.6 shared master sound and standalone house
+
+Compact synchronized Sound on/off controls on both main interfaces and all eight dialogs. Master preference persists and stops speech, train audio, crossing effects and learning-game audio; turning it on resumes a running toy train when no dialog is open. Quiet-hours policy retained. Removed duplicate toddler and grown-up mute controls. House redrawn as a background-free native SVG building based on the approved illustration and original photo, matching station-art conventions (not pixel-identical to the illustration). It remains below the tracks with the 39% marker unchanged. Syntax and art routing checks passed; physical tablet and audio playback testing pending.

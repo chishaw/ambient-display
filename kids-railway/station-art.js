@@ -81,7 +81,32 @@ const palettes={
 };
 return Object.freeze({
  isReference:id=>id==='leo-marlon-house'||customDepot(id),
- house(x,y,width,night=false){const height=width*93/180;return '<image href="leo-house.webp?v=2.1.5" xlink:href="leo-house.webp?v=2.1.5" x="'+(x-width/2)+'" y="'+(y-height)+'" width="'+width+'" height="'+height+'" preserveAspectRatio="xMidYMid meet" opacity="'+(night?.78:1)+'"/>'},
+ house(x,y,width,night=false){
+ const brick=night?'#8d7161':'#ba8665',side=night?'#765e52':'#a57053',trim=night?'#b9ad92':'#eadcc0',roof=night?'#504f51':'#696864',glass=night?'#e4c27c':'#536e6d',edge='#705947';
+ let g='<g transform="translate('+x+' '+y+') scale('+width/320+')" stroke-linejoin="round">';
+ const rect=(x,y,w,h,c,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="1.2"/>';
+ const path=(d,c,s=edge,w=1.2)=>'<path d="'+d+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+ const win=(x,y,w,h)=>rect(x-2,y-2,w+4,h+4,trim)+rect(x,y,w,h,glass,edge)+path('M'+(x+w/2)+' '+y+'v'+h+'M'+x+' '+(y+h/2)+'h'+w,'none',trim,1.6)+rect(x-3,y+h,w+6,3,trim);
+ g+=path('M-151 -4V-81L-119 -112L-82 -83V-4Z',brick)+path('M-95 -4V-104L-61 -143L-24 -106V-4Z',brick)+path('M-22 -4V-122L13 -154L60 -131L86 -121L119 -150L155 -116V-4Z',brick);
+ g+=path('M101 -4V-112L132 -147L158 -116V-4Z',side);
+ for(let row=-114;row<-4;row+=8){let l=row<-83?-20:-145;g+=path('M'+l+' '+row+'H151','none','#e6c2a0',.6)}
+ g+=path('M-156 -80L-119 -120L-77 -81L-85 -76L-119 -111L-148 -76Z',roof)+path('M-105 -105L-61 -150L-17 -107L-25 -101L-61 -140L-97 -100Z',roof);
+ g+=path('M-32 -119L13 -161L62 -138L119 -158L163 -117L154 -110L119 -149L62 -129L13 -151L-24 -113Z',roof);
+ g+=path('M-99 -100L-61 -142L-26 -100L-38 -97Q-61 -119 -85 -97Z',trim);
+ g+=win(-139,-69,21,29)+win(-139,-32,21,25)+win(-110,-32,22,24)+win(-33,-53,20,36)+win(72,-103,25,28)+win(125,-98,22,34);
+ g+=path('M-72 -83V-94Q-58 -112 -44 -94V-83Z',glass,trim,3)+rect(-67,-53,25,49,trim)+rect(-64,-49,19,45,'#644a3c')+rect(-60,-43,11,19,glass);
+ g+=path('M-105 -4L-105 -23L-90 -39H-68V-4Z',brick,trim,2)+path('M-68 -4h25v-7h-19v-7h13','none',trim,2);
+ // Covered upper balcony, cream columns and gabled arch.
+ g+=rect(8,-104,57,46,side)+rect(13,-101,42,29,glass)+path('M0 -104L36 -138L74 -104L65 -100Q36 -120 9 -100Z',roof,trim,2);
+ g+=rect(4,-103,7,47,trim)+rect(62,-103,7,47,trim)+rect(4,-78,65,4,trim);
+ for(let i=9;i<67;i+=7)g+=rect(i,-74,3,17,trim);
+ g+=rect(0,-58,73,5,trim)+rect(5,-53,64,49,brick)+win(11,-43,22,32)+win(39,-43,23,32);
+ g+=path('M104 -53L159 -53L166 -46H100Z',roof,trim,2)+rect(108,-44,45,40,trim,edge);
+ for(let y=-35;y<-5;y+=9)g+=path('M110 '+y+'H151','none','#b5a88c',1);
+ // Discrete hedge along the foundation, no separate landscape rectangle.
+ for(let i=-140;i<106;i+=15)g+='<ellipse cx="'+i+'" cy="-4" rx="12" ry="6" fill="'+(night?'#596a4d':'#6d8a51')+'"/>';
+ return g+'</g>';
+ },
  draw(station,x,y,scale,night){
   if(station.id==='leo-marlon-house')return this.house(x,y,Math.min(210,340*scale),night);
   stations=[station];
