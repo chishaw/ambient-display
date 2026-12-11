@@ -37,29 +37,29 @@ function trainPicture(theme,width=150,cars=1){return '<svg viewBox="0 0 180 70" 
 function personArt(color){return '<svg viewBox="0 0 65 90" aria-hidden="true"><circle cx="32" cy="17" r="12" fill="#c99672"/><rect x="15" y="30" width="34" height="32" rx="13" fill="'+color+'"/><path d="M23 60v20m19-20v20" stroke="#655c50" stroke-width="10" stroke-linecap="round"/></svg>'}
 function choice(icon,label,attrs=''){return '<button type="button" class="little-choice" '+attrs+'><span class="pic" aria-hidden="true">'+icon+'</span><span>'+esc(label)+'</span></button>'}
 function trainChoice(k,attrs=''){return '<button type="button" class="little-choice'+(p.mode===k?' selected':'')+'" '+attrs+'>'+trainPicture(k)+'<span>'+esc(local(themeLabel[k]))+'</span></button>'}
-function hideAllDialogs(){for(const id of ['littlePicker','littleActivity','littleAdult','trainMuseum','prefs']){const d=$(id);if(d?.open)d.close()}panel=''}
+function hideAllDialogs(){for(const id of ['littlePicker','littleActivity','littleAdult','littleTracks','trainMuseum','prefs']){const d=$(id);if(d?.open)d.close()}panel=''}
 function updateUI(){
  const on=isLittle();document.body.classList.toggle('little',on);
  for(const id of ['littleHeader','littleControls','littleNav','littleMessage'])$(id).hidden=!on;
  $('littleRealBanner').hidden=!on||p.playMode;
  if(!on)return;
- $('littlePlace').textContent=p.playMode?tr('Toy railway','רכבת צעצוע','Tren de juguete'):point().name;
+ $('littlePlace').textContent=p.playMode?NOAM_TRACKS.name():point().name;
  const key=[p.playMode,p.language].join('|');
  if($('littleControls').dataset.key!==key){
   $('littleControls').dataset.key=key;
   $('littleControls').innerHTML=p.playMode?button('littleGo','▶',tr('Go','סע','Vamos'),'little-go')+button('littleStop','■',tr('Stop','עצור','Alto'),'little-stop')+button('littleHorn','📯',tr('Horn','צופר','Bocina'),'little-horn')+button('littleTurn','↔',tr('Turn','סובב','Gira'),'little-turn'):button('littleStation','🚉',tr('Station','תחנה','Estación'))+button('littleBell','🔔',tr('Bell','פעמון','Campana'))+button('littleCount','123',tr('Count','ספירה','Contar'))+button('littleQuiet','🔇',tr('Quiet','שקט','Silencio'));
-  $('littleNav').innerHTML=button('littleTrains','🚂',tr('Trains','רכבות','Trenes'))+button('littleLearn','🎨',tr('Learn','ללמוד','Aprender'))+button('littleSwitch',p.playMode?'🚉':'🚂',p.playMode?tr('Real trains','רכבות אמיתיות','Trenes reales'):tr('Play','לשחק','Jugar'));
+  $('littleNav').innerHTML=button('littleTrains','🚂',tr('Trains','רכבות','Trenes'))+button('littleLearn','🎨',tr('Learn','ללמוד','Aprender'))+(p.playMode?button('littleTrackPick','🛤️',tr('Tracks','מסילות','Vías')):'')+button('littleSwitch',p.playMode?'🚉':'🚂',p.playMode?tr('Real trains','רכבות אמיתיות','Trenes reales'):tr('Play','לשחק','Jugar'));
   if(p.playMode){
    $('littleGo').onclick=go;$('littleStop').onclick=()=>{$('playBrake').click();status(msg('stop'))};
    $('littleHorn').onclick=()=>{themeHorn(p.mode);status(msg('horn'))};
-   $('littleTurn').onclick=()=>{$('playReverse').click();say(play.dir===1?'right':'left')};
+   $('littleTurn').onclick=()=>{if(NOAM_TRACKS.active()){NOAM_TRACKS.reverse();return}$('playReverse').click();say(play.dir===1?'right':'left')};
   }else{
    $('littleStation').onclick=()=>learnStation(point().name);
    $('littleBell').onclick=()=>kidsActivity('sound');
    $('littleCount').onclick=()=>kidsActivity('count');
    $('littleQuiet').onclick=()=>stopAllSound(true);
   }
-  $('littleTrains').onclick=openPicker;$('littleLearn').onclick=openActivities;$('littleSwitch').onclick=()=>{cancelExtra();setPlayMode(!p.playMode);updateUI();status('')};
+  $('littleNav').classList.toggle('four',p.playMode);if($('littleTrackPick'))$('littleTrackPick').onclick=()=>NOAM_TRACKS.open();$('littleTrains').onclick=openPicker;$('littleLearn').onclick=openActivities;$('littleSwitch').onclick=()=>{cancelExtra();setPlayMode(!p.playMode);updateUI();status('')};
  }
  if(p.playMode&&$('littleGo')){
   $('littleGo').setAttribute('aria-pressed',String(play.running));
@@ -213,7 +213,7 @@ drawToyTrain=function(force=false){if(!isLittle()){baseDraw(force);return}const 
   const riders=p.mode==='model'&&passengerLoad.length?passengerLoad.map((id,i)=>seatedPerson(id,play.dir*(-width/2+unit*(.23+i*.27)),-4,.47)).join(''):'';
   g.innerHTML='<g transform="scale(.8 1.45)">'+art+riders+targets+'</g>';
  }
- g.setAttribute('transform','translate('+play.x+' 245)');
+ if(NOAM_TRACKS.active())NOAM_TRACKS.position(g);else g.setAttribute('transform','translate('+play.x+' 245)');
 };
 function addSceneDecoration(markup,cls,ttl=1600){const d=$('playDiagram');const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');g.setAttribute('class',cls);g.setAttribute('pointer-events','none');g.innerHTML=markup;d.appendChild(g);setTimeout(()=>g.remove(),ttl)}
 function part(b){if(!isLittle())return false;
@@ -228,12 +228,12 @@ function part(b){if(!isLittle())return false;
  return false
 }
 const oldScene=playScene;
-playScene=function(){let svg=oldScene();if(!isLittle())return svg;
+playScene=function(){if(NOAM_TRACKS.active())return NOAM_TRACKS.scene();let svg=oldScene();if(!isLittle())return svg;
 // The original physical crossing/signal locations and collision calculations remain unchanged.
 svg=svg.replace(/<text x="700" y="336"[^>]*>[^<]*<\/text>/,'');
 return svg};
 const oldAction=playAction;
-playAction=function(kind){oldAction(kind);if(!isLittle())return;if(kind==='tree')addSceneDecoration('<path d="M260 94q10 -13 20 0q10 -13 20 0M300 70q10 -13 20 0q10 -13 20 0M345 100q10 -13 20 0q10 -13 20 0" fill="none" stroke="#514e45" stroke-width="5" stroke-linecap="round"/>','little-birds');
+playAction=function(kind){if(NOAM_TRACKS.active()&&NOAM_TRACKS.action(kind))return;oldAction(kind);if(!isLittle())return;if(kind==='tree')addSceneDecoration('<path d="M260 94q10 -13 20 0q10 -13 20 0M300 70q10 -13 20 0q10 -13 20 0M345 100q10 -13 20 0q10 -13 20 0" fill="none" stroke="#514e45" stroke-width="5" stroke-linecap="round"/>','little-birds');
  if(kind==='sky'){const night=p.sceneryNight;const text=night?tr('Good night, railway!','לילה טוב, רכבת!','¡Buenas noches, ferrocarril!'):tr('Good morning, railway!','בוקר טוב, רכבת!','¡Buenos días, ferrocarril!');status(text);speakRailway(text)}
  if(kind==='signal'||kind==='gate'||kind==='house'||kind==='tree')status($('kidsMessage').textContent)
 };
@@ -285,6 +285,7 @@ function endSession(){sessionEnded=true;if(p.playMode)pauseToy();stopAllSound(tr
 $('littleGrown').onclick=openAdult;hold($('littleResume'),()=>{sessionEnded=false;$('littleRest').close();status('')});
 $('littleRest').addEventListener('cancel',ev=>ev.preventDefault());
 function switchInterface(little){
+ if(p.playMode)pauseToy();play.drawKey='';
  hideAllDialogs();cancelExtra();cancelLessonSpeech();
  p.littleMode=little;p.littleVisited=true;save();
  try{const u=new URL(location.href);u.searchParams.delete('ui');history.replaceState(null,'',u.href)}catch(e){}
@@ -294,7 +295,7 @@ $('littleToAdvanced').onclick=()=>switchInterface(false);
 $('advancedToLittle').onclick=()=>switchInterface(true);
 // Existing advanced settings retains a direct path back to the toddler view.
 const back=document.createElement('button');back.type='button';back.textContent='Open Noam’s Little Railway';back.onclick=()=>switchInterface(true);$('prefs').insertBefore(back,$('prefs').children[1]);
-for(const id of ['littlePicker','littleActivity','littleAdult']){
+for(const id of ['littlePicker','littleActivity','littleAdult','littleTracks']){
  const d=$(id);let down=null;d.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,target:ev.target}},{passive:true});
  d.addEventListener('pointercancel',()=>{down=null},{passive:true});
  d.addEventListener('click',ev=>{const r=d.getBoundingClientRect(),out=ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom;if(ev.target===d&&out&&(!down||down.target===d&&Math.hypot(ev.clientX-down.x,ev.clientY-down.y)<16))d.close();down=null});
@@ -302,7 +303,7 @@ for(const id of ['littlePicker','littleActivity','littleAdult']){
 }
 document.querySelectorAll('[data-little-close]').forEach(b=>b.onclick=()=>$(b.dataset.littleClose).close());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelExtra()});
-window.NOAM_LITTLE={part,realUpdate,announceApproach};
+window.NOAM_LITTLE={part,realUpdate,announceApproach,openPassengers:()=>{openActivities();openGame('people')},trackStatus:status};
 if(isLittle()&&p.playMode&&customBuild){p.playCars=clamp(built.length,1,5);save()}
 updateUI();if(p.playMode){play.drawKey='';renderPlay()}else render();
 })();
