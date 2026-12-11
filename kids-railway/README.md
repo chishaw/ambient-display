@@ -227,3 +227,7 @@ House regional view now spans Lake Bluff to Kenilworth inclusive, using existing
 ## V2.1.15
 
 Toddler real-train banner station and train illustrations now double as native dropdown selectors. All stations and custom observation points available on the left; all seven visual train styles on the right. Current selections synchronized with existing controls and settings without replacing options on every timer refresh. Banner art now uses the selected train theme instead of always drawing Metra. Train positions and predictions unchanged; style selection stays in real mode. Existing Ravinia/house shortcuts retained. Syntax and control ID checks passed; native dropdown behavior on Fully Kiosk and physical layout untested.
+
+## V2.1.16
+
+House regional view spans Lake Forest to Winnetka inclusive. House moved up 82 SVG units and northbound caption up 24 units; removed extra bottom strip, returning to normal diagram height. House size and observation coordinate unchanged. Other locations and play mode unchanged. Syntax checked; visual tablet testing pending.
