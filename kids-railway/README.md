@@ -207,3 +207,7 @@ House real-train graphic reduced from 190 to 133 SVG units (30% smaller in each 
 ## V2.1.10
 
 Toddler real railway banner now shows separate northbound and southbound countdowns from the existing direction-specific live/scheduled predictions, with independent GPS-nearby states, no-estimate placeholders, and source labels. Applies at both Ravinia and Leo/Marlon House, as well as other selected observation points. Existing advanced direction cards, play railway, and audio logic retained. Syntax and five countdown tests passed; physical tablet layout untested.
+
+## V2.1.11
+
+All toddler real-train locations use the same compact Station, Bell and Count controls as the house view. All regional real-train diagrams use the same larger bold station labels (22 selected, 20 other); full-line view enlarges selected location only to avoid excessive overlap. Miniature toy crossing omitted from all real-train diagrams; imaginary play crossings unchanged. Syntax checked; physical layout untested.
