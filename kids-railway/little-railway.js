@@ -79,9 +79,9 @@ function openPicker(){
  panel='picker';$('littlePicker').showModal();
 }
 $('littleTrainGrid').onclick=ev=>{const b=ev.target.closest('[data-little-train]');if(!b)return;const k=b.dataset.littleTrain;$('littlePicker').close();panel='';
- if(!p.playMode)setPlayMode(true);
+ // Theme selection preserves the current railway view and observation point.
  if(k!==p.mode)mode(k);
- else if(play.running&&!toyMedia)startToyRecording();
+ else if(p.playMode&&play.running&&!toyMedia)startToyRecording();
  say(k);updateUI();
 };
 $('littleMoreFacts').onclick=()=>{$('littlePicker').close();panel='';$('exploreTrain').click()};

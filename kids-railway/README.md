@@ -195,3 +195,7 @@ Compact synchronized Sound on/off controls on both main interfaces and all eight
 ## V2.1.7 house real-train layout
 
 Toddler house view uses the same compact button sizing as the bottom navigation for Station, Bell and Count. Highwood generic depot and Highland Park reference depot enlarged (scale .72 and .50 respectively). Toy crossing removed from the house real-train view, including full-line view; Ravinia and imaginary play crossings unchanged. Syntax checks passed; physical tablet layout pending.
+
+## V2.1.8
+
+Toddler train picker preserves the real/play railway screen and observation location when changing train style. Explicit Play and Drive my train actions retain their existing behavior. Syntax and 16 mocked picker cases passed; physical tablet testing pending.
