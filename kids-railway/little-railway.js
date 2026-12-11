@@ -1,0 +1,240 @@
+
+/* Noam's Little Railway. Reuses the real-train engine and toy motion controls. */
+(function(){
+'use strict';
+const L={"go":["Go, little train!","סעי, רכבת קטנה!","¡Vamos, trenecito!"],"stop":["Stop!","עצור!","¡Alto!"],"horn":["Train horn!","צופר הרכבת!","¡Bocina del tren!"],"wheel":["Wheel! Round and round.","גלגל! מסתובב ומסתובב.","¡Rueda! Gira y gira."],"red":["Red.","אדום.","Rojo."],"blue":["Blue.","כחול.","Azul."],"yellow":["Yellow.","צהוב.","Amarillo."],"green":["Green.","ירוק.","Verde."],"redcar":["Red car!","קרון אדום!","¡Vagón rojo!"],"bluecar":["Blue car!","קרון כחול!","¡Vagón azul!"],"yellowcar":["Yellow car!","קרון צהוב!","¡Vagón amarillo!"],"greencar":["Green car!","קרון ירוק!","¡Vagón verde!"],"wood":["A wooden toy train!","רכבת צעצוע מעץ!","¡Un tren de madera!"],"model":["Look! A Metra train. Two floors!","תראו! רכבת מטרה. שתי קומות!","¡Mira! Un tren Metra. ¡Dos pisos!"],"steam":["A steam train. Choo choo!","רכבת קיטור. צ'ו צ'ו!","¡Un tren de vapor! ¡Chu chu!"],"freight":["This train carries big boxes!","הרכבת הזאת מובילה ארגזים גדולים!","¡Este tren lleva cajas grandes!"],"bullet":["A very fast train from Japan!","רכבת מהירה מאוד מיפן!","¡Un tren muy rápido de Japón!"],"tgv":["A fast orange train from France!","רכבת כתומה ומהירה מצרפת!","¡Un tren naranja y rápido de Francia!"],"israel":["A train from Israel. Red doors!","רכבת מישראל. דלתות אדומות!","¡Un tren de Israel! ¡Puertas rojas!"],"findred":["Find the red car.","מצאו את הקרון האדום.","Encuentra el vagón rojo."],"findblue":["Find the blue car.","מצאו את הקרון הכחול.","Encuentra el vagón azul."],"findyellow":["Find the yellow car.","מצאו את הקרון הצהוב.","Encuentra el vagón amarillo."],"findgreen":["Find the green car.","מצאו את הקרון הירוק.","Encuentra el vagón verde."],"found":["You found it!","מצאתם!","¡Lo encontraste!"],"listen":["Listen. Which train is it?","הקשיבו. איזו רכבת זאת?","Escucha. ¿Qué tren es?"],"signal":["Green means go. Red means stop.","ירוק פירושו סע. אדום פירושו עצור.","Verde significa avanzar. Rojo significa alto."],"board":["Tap a person to get on the train.","לחצו על אדם כדי שיעלה לרכבת.","Toca a una persona para subir al tren."],"person1":["One passenger!","נוסע אחד!","¡Un pasajero!"],"person2":["Two passengers!","שני נוסעים!","¡Dos pasajeros!"],"person3":["Three passengers!","שלושה נוסעים!","¡Tres pasajeros!"],"doors":["Open the doors!","פתחו את הדלתות!","¡Abre las puertas!"],"passengers":["People ride in this car.","אנשים נוסעים בקרון הזה.","La gente viaja en este vagón."],"boxes":["Big boxes!","ארגזים גדולים!","¡Cajas grandes!"],"scheduled":["A train is scheduled soon.","רכבת מתוכננת להגיע בקרוב.","Hay un tren programado pronto."],"expected":["A train is expected soon!","רכבת צפויה להגיע בקרוב!","¡Se espera un tren pronto!"],"nearby":["A train is nearby!","רכבת נמצאת בקרבת מקום!","¡Hay un tren cerca!"],"left":["The train goes left!","הרכבת נוסעת שמאלה!","¡El tren va a la izquierda!"],"right":["The train goes right!","הרכבת נוסעת ימינה!","¡El tren va a la derecha!"],"build":["Choose a color. Add a car!","בחרו צבע. הוסיפו קרון!","Elige un color. ¡Añade un vagón!"],"cars0":["No cars.","אין קרונות.","No hay vagones."],"cars1":["One car!","קרון אחד!","¡Un vagón!"],"cars2":["Two cars!","שני קרונות!","¡Dos vagones!"],"cars3":["Three cars!","שלושה קרונות!","¡Tres vagones!"],"cars4":["Four cars!","ארבעה קרונות!","¡Cuatro vagones!"],"cars5":["Five cars!","חמישה קרונות!","¡Cinco vagones!"],"rest":["Time for a little rest.","זמן למנוחה קטנה.","Hora de descansar un poquito."]},langs=['en','he','es'];
+const palette=[{id:'red',hex:'#b84c3b'},{id:'blue',hex:'#4e88b4'},{id:'yellow',hex:'#d4ad4d'},{id:'green',hex:'#6e9b5d'}];
+const themes=['wood','model','steam','freight','bullet','tgv','israel'];
+const themeLabel={wood:['Wooden','עץ','Madera'],model:['Metra','מטרה','Metra'],steam:['Steam','קיטור','Vapor'],freight:['Freight','משא','Carga'],bullet:['Japan','יפן','Japón'],tgv:['France','צרפת','Francia'],israel:['Israel','ישראל','Israel']};
+let panel='',question=null,boarded=0,doors=false,gameAudio=null,gameGeneration=0,sessionEnded=false,feedbackTimer=0,spokenSequence=0;
+let built=Array.isArray(p.littleCars)?p.littleCars.filter(x=>palette.some(c=>c.id===x)).slice(0,5):['yellow','blue','green'];
+let customBuild=Array.isArray(p.littleCars);
+const local=(a)=>a[langs.indexOf(p.language)]||a[0];
+const tr=(en,he,es)=>local([en,he,es]);
+const msg=id=>local(L[id]||L.go);
+const colorHex=id=>palette.find(c=>c.id===id)?.hex||palette[0].hex;
+const isLittle=()=>p.littleMode===true;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function status(text){$('littleMessage').textContent=text;$('littleMessage').dir=p.language==='he'?'rtl':'ltr'}
+function say(id,also=false){const text=msg(id);status(text);if(!p.kidsAudio||quiet()||document.hidden)return;
+ // Bilingual color vocabulary is rendered as a single utterance only when an
+ // alternate language is enabled. For natural voices use exact sequential clips.
+ speakRailway(text,p.language);
+ const alt=p.littleBilingual;
+ if(!also||!langs.includes(alt)||alt===p.language)return;
+ const token=++spokenSequence,m=lessonMedia,alternate=L[id][langs.indexOf(alt)];
+ if(m){const onend=m.onended;m.onended=()=>{if(onend)onend();if(token===spokenSequence&&p.kidsAudio&&!quiet()&&!document.hidden)speakRailway(alternate,alt)}}
+ else if('speechSynthesis'in window){const synth=window.speechSynthesis,wait=()=>{if(token!==spokenSequence||!p.kidsAudio||quiet()||document.hidden)return;if(synth.speaking||synth.pending){feedbackTimer=setTimeout(wait,100);return}speakRailway(alternate,alt)};clearTimeout(feedbackTimer);feedbackTimer=setTimeout(wait,200)}
+}
+function stopGameAudio(){gameGeneration++;if(gameAudio){try{gameAudio.pause();gameAudio.removeAttribute('src');gameAudio.load()}catch(err){}gameAudio=null}}
+function cancelExtra(){spokenSequence++;clearTimeout(feedbackTimer);stopGameAudio()}
+const originalStop=stopAllSound;
+stopAllSound=function(...args){cancelExtra();return originalStop(...args)};
+const originalCancel=cancelLessonSpeech;
+cancelLessonSpeech=function(){spokenSequence++;clearTimeout(feedbackTimer);return originalCancel()};
+function button(id,icon,label,cls=''){return '<button type="button" class="little-button '+cls+'" id="'+id+'"><span aria-hidden="true" class="pic">'+icon+'</span><span>'+esc(label)+'</span></button>'}
+function trainPicture(theme,width=150,cars=1){return '<svg viewBox="0 0 180 70" aria-hidden="true"><path d="M6 53H174" stroke="#ad9779" stroke-width="12" stroke-dasharray="4 7"/><path d="M6 49H174M6 57H174" stroke="#746a5d" stroke-width="2"/><g transform="translate(90 42) scale(1 1.05)">'+themeArt(theme,width,cars,1,false,'#b84c3b')+'</g></svg>'}
+function personArt(color){return '<svg viewBox="0 0 65 90" aria-hidden="true"><circle cx="32" cy="17" r="12" fill="#c99672"/><rect x="15" y="30" width="34" height="32" rx="13" fill="'+color+'"/><path d="M23 60v20m19-20v20" stroke="#655c50" stroke-width="10" stroke-linecap="round"/></svg>'}
+function choice(icon,label,attrs=''){return '<button type="button" class="little-choice" '+attrs+'><span class="pic" aria-hidden="true">'+icon+'</span><span>'+esc(label)+'</span></button>'}
+function trainChoice(k,attrs=''){return '<button type="button" class="little-choice'+(p.mode===k?' selected':'')+'" '+attrs+'>'+trainPicture(k)+'<span>'+esc(local(themeLabel[k]))+'</span></button>'}
+function hideAllDialogs(){for(const id of ['littlePicker','littleActivity','littleAdult','trainMuseum','prefs']){const d=$(id);if(d?.open)d.close()}panel=''}
+function updateUI(){
+ const on=isLittle();document.body.classList.toggle('little',on);
+ for(const id of ['littleHeader','littleControls','littleNav','littleMessage'])$(id).hidden=!on;
+ $('littleRealBanner').hidden=!on||p.playMode;
+ if(!on)return;
+ $('littlePlace').textContent=p.playMode?tr('Toy railway','רכבת צעצוע','Tren de juguete'):point().name;
+ const key=[p.playMode,p.language].join('|');
+ if($('littleControls').dataset.key!==key){
+  $('littleControls').dataset.key=key;
+  $('littleControls').innerHTML=p.playMode?button('littleGo','▶',tr('Go','סע','Vamos'),'little-go')+button('littleStop','■',tr('Stop','עצור','Alto'),'little-stop')+button('littleHorn','📯',tr('Horn','צופר','Bocina'),'little-horn')+button('littleTurn','↔',tr('Turn','סובב','Gira'),'little-turn'):button('littleStation','🚉',tr('Station','תחנה','Estación'))+button('littleBell','🔔',tr('Bell','פעמון','Campana'))+button('littleCount','123',tr('Count','ספירה','Contar'))+button('littleQuiet','🔇',tr('Quiet','שקט','Silencio'));
+  $('littleNav').innerHTML=button('littleTrains','🚂',tr('Trains','רכבות','Trenes'))+button('littleLearn','🎨',tr('Learn','ללמוד','Aprender'))+button('littleSwitch',p.playMode?'🚉':'🚂',p.playMode?tr('Real trains','רכבות אמיתיות','Trenes reales'):tr('Play','לשחק','Jugar'));
+  if(p.playMode){
+   $('littleGo').onclick=go;$('littleStop').onclick=()=>{$('playBrake').click();status(msg('stop'))};
+   $('littleHorn').onclick=()=>{themeHorn(p.mode);status(msg('horn'))};
+   $('littleTurn').onclick=()=>{$('playReverse').click();say(play.dir===1?'right':'left')};
+  }else{
+   $('littleStation').onclick=()=>learnStation(point().name);
+   $('littleBell').onclick=()=>kidsActivity('sound');
+   $('littleCount').onclick=()=>kidsActivity('count');
+   $('littleQuiet').onclick=()=>stopAllSound(true);
+  }
+  $('littleTrains').onclick=openPicker;$('littleLearn').onclick=openActivities;$('littleSwitch').onclick=()=>{cancelExtra();setPlayMode(!p.playMode);updateUI();status('')};
+ }
+ if(p.playMode&&$('littleGo')){
+  $('littleGo').setAttribute('aria-pressed',String(play.running));
+  $('littleStop').setAttribute('aria-pressed',String(!play.running));
+ }
+}
+function go(){if(!p.playMode)setPlayMode(true);if(play.running)return;
+ if(play.atSignal&&play.signal){playAction('signal')}
+ $('playRun').click();status(msg('go'));updateUI()
+}
+function openPicker(){
+ cancelExtra();cancelLessonSpeech();$('littlePickerTitle').textContent=tr('Choose your train','בחרו רכבת','Elige tu tren');
+ $('littleTrainGrid').innerHTML=themes.map(k=>trainChoice(k,'data-little-train="'+k+'"')).join('');
+ $('littleMoreFacts').textContent='📖 '+tr('More about trains','עוד על רכבות','Más sobre trenes');
+ panel='picker';$('littlePicker').showModal();
+}
+$('littleTrainGrid').onclick=ev=>{const b=ev.target.closest('[data-little-train]');if(!b)return;const k=b.dataset.littleTrain;$('littlePicker').close();panel='';
+ if(!p.playMode)setPlayMode(true);
+ if(k!==p.mode)mode(k);
+ else if(play.running&&!toyMedia)startToyRecording();
+ say(k);updateUI();
+};
+$('littleMoreFacts').onclick=()=>{$('littlePicker').close();panel='';$('exploreTrain').click()};
+function setActivity(title,html){$('littleActivityTitle').textContent=title;$('littleActivityBody').innerHTML=html;if(!$('littleActivity').open)$('littleActivity').showModal()}
+function openActivities(){
+ stopAllSound(true);if(p.playMode)pauseToy();panel='menu';
+ setActivity(tr('Let’s play and learn','נשחק ונלמד','Vamos a jugar'),'<div class="little-game-grid">'+choice('🧩',tr('Build a train','בנו רכבת','Construye un tren'),'data-game="build"')+choice('🎨',tr('Find a color','מצאו צבע','Encuentra un color'),'data-game="color"')+choice('🚦',tr('Red and green','אדום וירוק','Rojo y verde'),'data-game="signal"')+choice('🔊',tr('Guess the sound','נחשו את הצליל','Adivina el sonido'),'data-game="sound"')+choice('🚉',tr('Pick up passengers','העלו נוסעים','Recoge pasajeros'),'data-game="people"')+choice('123',tr('Count cars','ספרו קרונות','Cuenta vagones'),'data-game="count"')+'</div>');
+}
+function openGame(game){stopGameAudio();cancelLessonSpeech();panel=game;question=null;
+ if(game==='build'){customBuild=true;renderBuild();say('build')}
+ if(game==='color')newColor();
+ if(game==='signal')renderSignal();
+ if(game==='sound')newSound();
+ if(game==='people'){boarded=0;doors=false;renderPeople();say('doors')}
+ if(game==='count')renderCount();
+}
+function buildArt(){
+ const cars=built.length,art=woodArt(150,cars,1,false,'#b84c3b',built.map(colorHex));
+ return '<svg viewBox="0 0 180 85" aria-label="Your toy train"><path d="M6 63H174" stroke="#ac987a" stroke-width="10" stroke-dasharray="3 6"/><path d="M6 60H174M6 67H174" stroke="#746a5d" stroke-width="2"/><g transform="translate(90 52)">'+art+'</g></svg>';
+}
+function renderBuild(){
+ setActivity(tr('Build your train','בנו רכבת','Construye tu tren'),'<div class="little-build">'+buildArt()+'<div class="little-count">'+built.length+'</div><div class="little-swatches">'+palette.map(c=>'<button class="little-swatch" type="button" style="background:'+c.hex+'" data-add-car="'+c.id+'" aria-label="'+esc(msg(c.id))+'" '+(built.length>=5?'disabled':'')+'>+</button>').join('')+'<button class="little-swatch" type="button" style="background:#81796e" data-remove-car aria-label="Remove a car" '+(!built.length?'disabled':'')+'>−</button></div><button class="little-wide little-go" data-drive-built>▶ '+tr('Drive my train','הסיעו את הרכבת','Conduce mi tren')+'</button></div>');
+}
+function saveBuilt(){p.littleCars=built.slice();p.playCars=clamp(built.length,1,5);save()}
+function driveBuilt(){saveBuilt();$('littleActivity').close();panel='';if(!p.playMode)setPlayMode(true);if(p.mode!=='wood')mode('wood');play.drawKey='';renderPlay();go()}
+function renderCount(){setActivity(tr('Count the cars','ספרו את הקרונות','Cuenta los vagones'),'<div class="little-build">'+buildArt()+'<div class="little-count">'+built.length+'</div><button class="little-wide" data-count-again>🔊 '+tr('Count','ספירה','Contar')+'</button><button class="little-wide" data-game="build">'+tr('Add cars','הוסיפו קרונות','Añade vagones')+'</button></div>');say('cars'+built.length)}
+function newColor(){
+ const target=palette[Math.floor(Math.random()*4)],other=palette.filter(c=>c.id!==target.id)[Math.floor(Math.random()*3)],options=Math.random()<.5?[target,other]:[other,target];
+ question={type:'color',answer:target.id,done:false};setActivity(tr('Find the color','מצאו את הצבע','Encuentra el color'),'<p class="little-activity-note">'+esc(msg('find'+target.id))+'</p><div class="little-game-grid" style="grid-template-columns:1fr 1fr">'+options.map(c=>'<button class="little-choice" data-answer="'+c.id+'" aria-label="'+esc(msg(c.id))+'">'+ '<svg viewBox="0 0 100 65"><g transform="translate(50 35)"><rect x="-40" y="-21" width="80" height="36" rx="7" fill="'+c.hex+'"/><rect x="-28" y="-13" width="56" height="10" rx="3" fill="#f7eac7"/><circle cx="-27" cy="17" r="8" fill="#51483e"/><circle cx="27" cy="17" r="8" fill="#51483e"/></g></svg></button>').join('')+'</div><button class="little-wide" data-repeat-question>🔊</button> <button class="little-wide" data-game="color">↻ '+tr('Again','שוב','Otra vez')+'</button>');say('find'+target.id)
+}
+function newSound(){const target=Math.random()<.5?'steam':'model';question={type:'sound',answer:target,done:false};
+ setActivity(tr('Which train?','איזו רכבת?','¿Qué tren?'),'<p class="little-activity-note">'+esc(msg('listen'))+'</p><div style="text-align:center"><button class="little-wide little-horn" data-play-guess>🔊 '+tr('Listen','הקשיבו','Escucha')+'</button></div><div class="little-game-grid" style="grid-template-columns:1fr 1fr">'+(Math.random()<.5?['steam','model']:['model','steam']).map(k=>trainChoice(k,'data-answer="'+k+'"')).join('')+'</div><button class="little-wide" data-game="sound">↻ '+tr('Again','שוב','Otra vez')+'</button>');say('listen')
+}
+function playGuess(){stopGameAudio();cancelLessonSpeech();if(!question||question.type!=='sound'||!p.kidsAudio||quiet()||document.hidden)return;const s=museumRecordings(question.answer)[0];if(!s?.local)return;const a=new Audio(),gen=gameGeneration;gameAudio=a;a.volume=appVolume(.55);a.src=s.url+'?v=1.5.9';a.onended=()=>{if(gen===gameGeneration)stopGameAudio()};a.onerror=()=>{if(gen===gameGeneration)stopGameAudio()};try{a.play().catch(()=>{if(gen===gameGeneration)stopGameAudio()})}catch(err){stopGameAudio()}}
+function answer(b){if(!question||question.done)return;const id=b.dataset.answer;stopGameAudio();
+ if(id===question.answer){question.done=true;b.classList.add('good');say(question.type==='color'?id:'found',question.type==='color');shortSceneSound('chime')}
+ else{say(id,question.type==='color')}
+}
+function renderSignal(){setActivity(tr('Red and green','אדום וירוק','Rojo y verde'),'<div class="little-game-grid" style="grid-template-columns:1fr 1fr">'+choice('●',tr('Go','סע','Avanza'),'style="background:#4c7948;color:white" data-game-signal="go"')+choice('■',tr('Stop','עצור','Alto'),'style="background:#aa4438;color:white" data-game-signal="stop"')+'</div><p class="little-activity-note">'+esc(msg('signal'))+'</p>');say('signal')}
+function signalGame(goFlag){$('littleActivity').close();panel='';if(!p.playMode)setPlayMode(true);if(goFlag){if(play.signal)playAction('signal');go();say('green')}else{if(!play.signal)playAction('signal');$('playBrake').click();say('red')}}
+function renderPeople(){
+ setActivity(tr('Pick up passengers','העלו נוסעים','Recoge pasajeros'),'<div class="little-build"><svg class="little-passenger-scene" viewBox="0 0 320 125" aria-label="Toy train at the station"><rect width="320" height="125" rx="10" fill="#dce9d1"/><path d="M5 106H315" stroke="#ad9779" stroke-width="13" stroke-dasharray="4 9"/><path d="M8 101H312M8 111H312" stroke="#746a5d" stroke-width="3"/><g transform="translate(160 77) scale(1.2)">'+themeArt('model',240,2,1,false,'#447b9d')+'</g><rect x="115" y="38" width="25" height="43" rx="2" fill="'+(doors?'#283b44':'#bcc8c9')+'"/>'+Array.from({length:boarded},(_,i)=>'<circle cx="'+(43+i*24)+'" cy="61" r="7" fill="#c99672"/>').join('')+'</svg><div class="little-count">'+boarded+' / 3</div><button class="little-wide" data-open-doors '+(doors?'disabled':'')+'>🚪 '+tr('Open doors','פתחו דלתות','Abre puertas')+'</button><div class="little-game-grid" style="width:100%;grid-template-columns:repeat(3,1fr)">'+['#b84c3b','#4e88b4','#d4ad4d'].map((c,i)=>'<button class="little-choice" data-person="'+i+'" aria-label="Passenger '+(i+1)+'" '+(!doors||i<boarded?'disabled':'')+'>'+personArt(c)+'</button>').join('')+'</div><button class="little-wide little-go" data-depart '+(boarded<3?'disabled':'')+'>▶ '+tr('All aboard!','כולם לעלות!','¡Todos a bordo!')+'</button></div>');
+}
+function boardPerson(){if(!doors||boarded>=3)return;boarded++;renderPeople();say('person'+boarded);shortSceneSound('chime')}
+$('littleActivityBody').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.game){openGame(b.dataset.game);return}
+ if(b.hasAttribute('data-add-car')){if(built.length<5){built.push(b.dataset.addCar);saveBuilt();renderBuild();say(b.dataset.addCar+'car',true)}return}
+ if(b.hasAttribute('data-remove-car')){built.pop();saveBuilt();renderBuild();say('cars'+built.length);return}
+ if(b.hasAttribute('data-drive-built')){driveBuilt();return}
+ if(b.hasAttribute('data-count-again')){say('cars'+built.length);return}
+ if(b.hasAttribute('data-repeat-question')){if(question?.type==='color')say('find'+question.answer);return}
+ if(b.hasAttribute('data-play-guess')){playGuess();return}
+ if(b.dataset.answer){answer(b);return}
+ if(b.dataset.gameSignal){signalGame(b.dataset.gameSignal==='go');return}
+ if(b.hasAttribute('data-open-doors')){doors=true;renderPeople();say('board');return}
+ if(b.hasAttribute('data-person')){boardPerson();return}
+ if(b.hasAttribute('data-depart')){$('littleActivity').close();panel='';if(!p.playMode)setPlayMode(true);mode('model');go()}
+};
+// Larger carriage touch targets, with color vocabulary and wheel animation.
+const baseDraw=drawToyTrain;
+drawToyTrain=function(force=false){if(!isLittle()){baseDraw(force);return}const g=$('toyMovingTrain');if(!g)return;
+ const custom=p.mode==='wood'&&customBuild,cars=custom?built.length:clamp(Number(p.playCars)||3,1,5),width=260+Math.max(1,cars)*34,unit=width/(cars+1);
+ const signature=[p.mode,cars,play.dir,custom?built.join(','):'standard'].join('|');
+ if(force||g.dataset.littleArt!==signature||play.artDir!==play.dir){
+  play.artDir=play.dir;g.dataset.littleArt=signature;
+  const art=themeArt(p.mode,width,cars,play.dir,false,'#b84c3b',custom?built.map(colorHex):undefined);
+  let targets='';
+  for(let i=0;i<cars+1;i++){const x=play.dir===1?-width/2+i*unit:width/2-(i+1)*unit,engine=i===cars;const idx=custom?built[i]:['yellow','blue','green'][i%3];
+   targets+='<rect data-toy-part="'+(engine?'engine':'coach')+'" data-little-color="'+(engine?'red':idx||'blue')+'" x="'+x+'" y="-33" width="'+unit+'" height="43" fill="transparent"/>';
+   targets+='<rect data-toy-part="wheel" x="'+x+'" y="10" width="'+unit+'" height="19" fill="transparent"/>';
+  }
+  g.innerHTML='<g transform="scale(.8 1.45)">'+art+targets+'</g>';
+ }
+ g.setAttribute('transform','translate('+play.x+' 245)');
+};
+function addSceneDecoration(markup,cls,ttl=1600){const d=$('playDiagram');const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');g.setAttribute('class',cls);g.setAttribute('pointer-events','none');g.innerHTML=markup;d.appendChild(g);setTimeout(()=>g.remove(),ttl)}
+function part(b){if(!isLittle())return false;
+ const kind=b.dataset.toyPart;if(kind==='engine')return false;
+ if(kind==='wheel'){const g=$('toyMovingTrain');const x=Number(b.getAttribute('x'))+Number(b.getAttribute('width'))*.5;
+  const ns='http://www.w3.org/2000/svg',wheel=document.createElementNS(ns,'g');wheel.setAttribute('pointer-events','none');wheel.setAttribute('transform','translate('+(.8*x)+' 15)');wheel.innerHTML='<g class="little-wheel" stroke="#efddba" stroke-width="2.5"><circle r="9" fill="#605346"/><path d="M-8 0H8M0 -8V8M-5 -5L5 5M-5 5L5 -5"/></g>';g.appendChild(wheel);setTimeout(()=>wheel.remove(),1700);say('wheel');return true}
+ if(kind==='coach'){
+  if(p.mode==='wood'){say((b.dataset.littleColor||'blue')+'car',true);shortSceneSound('clack')}
+  else{const freight=p.mode==='freight';say(freight?'boxes':'passengers');const g=$('toyMovingTrain'),ns='http://www.w3.org/2000/svg',overlay=document.createElementNS(ns,'g');const x=.8*(Number(b.getAttribute('x'))+Number(b.getAttribute('width'))*.5);overlay.setAttribute('transform','translate('+x+' -46)');overlay.setAttribute('pointer-events','none');overlay.innerHTML=freight?'<rect x="-22" y="-23" width="44" height="30" rx="4" fill="#b68a54" stroke="#76563c" stroke-width="2"/><path d="M0 -23V7M-22 -8H22" stroke="#ecd7b3" stroke-width="4"/>':'<rect x="-25" y="-24" width="50" height="31" rx="6" fill="#e9f1eb" stroke="#60777b"/><circle cx="-10" cy="-12" r="7" fill="#c99672"/><circle cx="10" cy="-12" r="7" fill="#bf8966"/><path d="M-21 5Q-10 -11 1 5M0 5Q10 -11 21 5" fill="#4e88b4"/>';g.appendChild(overlay);setTimeout(()=>overlay.remove(),1800)}
+  return true
+ }
+ return false
+}
+const oldScene=playScene;
+playScene=function(){let svg=oldScene();if(!isLittle())return svg;
+// The original physical crossing/signal locations and collision calculations remain unchanged.
+svg=svg.replace(/<text x="700" y="336"[^>]*>[^<]*<\/text>/,'');
+return svg};
+const oldAction=playAction;
+playAction=function(kind){oldAction(kind);if(!isLittle())return;if(kind==='tree')addSceneDecoration('<path d="M260 94q10 -13 20 0q10 -13 20 0M300 70q10 -13 20 0q10 -13 20 0M345 100q10 -13 20 0q10 -13 20 0" fill="none" stroke="#514e45" stroke-width="5" stroke-linecap="round"/>','little-birds');
+ if(kind==='sky'){const night=p.sceneryNight;const text=night?tr('Good night, railway!','לילה טוב, רכבת!','¡Buenas noches, ferrocarril!'):tr('Good morning, railway!','בוקר טוב, רכבת!','¡Buenos días, ferrocarril!');status(text);speakRailway(text)}
+ if(kind==='signal'||kind==='gate'||kind==='house'||kind==='tree')status($('kidsMessage').textContent)
+};
+const oldControls=updatePlayControls;
+updatePlayControls=function(){oldControls();updateUI()};
+const oldMode=mode;
+mode=function(m){oldMode(m);updateUI()};
+const oldRender=render;
+render=function(){oldRender();updateUI();if(isLittle()&&!p.playMode){for(const g of $('diagram').querySelectorAll('[data-train][data-source="gps"]'))if(nearbyIds.has(g.dataset.train))g.setAttribute('data-little-nearby','')}};
+const oldMessage=sceneMessage;
+sceneMessage=function(en,he,es){oldMessage(en,he,es);if(isLittle())status($('kidsMessage').textContent)};
+const oldKidsSpeak=kidsSpeak;
+kidsSpeak=function(text){oldKidsSpeak(text);if(isLittle())status(text)};
+const oldLearnTrain=learnTrain;
+learnTrain=function(t){if(!isLittle())return oldLearnTrain(t);if(!t)return;const message=(t.estimated?tr('Scheduled train. ','רכבת מתוכננת. ','Tren programado. '):'')+msg(t.dir===1?'right':'left');kidsSpeak(message)};
+let nearbyIds=new Set(),lastStation='',lastNearKey='',lastRealTheme='';
+function realUpdate(s,nearest,nearby){if(!isLittle()||p.playMode)return;
+ const banner=$('littleRealBanner');banner.hidden=false;nearbyIds=new Set(nearby.map(t=>String(t.id)));
+ const key=s.id+'|'+nearby.map(t=>t.key).join('|');
+ if(lastStation!==s.id){lastStation=s.id;lastNearKey='';$('littleRealStation').innerHTML=NOAM_STATION_ART.draw(s,110,79,.48,false)}
+ if(lastRealTheme!==p.mode){lastRealTheme=p.mode;$('littleRealTrain').innerHTML='<g transform="translate(90 42)">'+themeArt('model',160,1,1,false,'#447b9d')+'</g>'}
+ if(nearby.length){banner.classList.add('nearby');$('littleRealTime').textContent=tr('Here!','כאן!','¡Aquí!');$('littleRealSource').textContent=tr('Nearby train · live GPS','רכבת קרובה · GPS חי','Tren cercano · GPS en vivo');if(lastNearKey!==key&&p.passSounds&&now()>=autoSoundResume&&!document.querySelector('dialog[open]'))say('nearby')}
+ else{banner.classList.remove('nearby');const n=nearest&&Number.isFinite(nearest.time)?Math.max(0,Math.ceil((nearest.time-now())/60000)):null;
+ $('littleRealTime').textContent=n===null?'—':n===0?tr('Due','צפויה','Ahora'):n+' '+tr('min','דק׳','min');
+ $('littleRealSource').textContent=n===null?tr('Waiting for train data','ממתינים לנתוני הרכבת','Esperando datos'):nearest.livePrediction?tr('Predicted arrival','הגעה צפויה','Llegada prevista'):tr('Scheduled estimate','הערכה לפי לוח זמנים','Estimación del horario');
+ }
+ lastNearKey=key;
+}
+function announceApproach(estimated){if(!sessionEnded&&!document.querySelector('dialog[open]'))say(estimated?'scheduled':'expected')}
+function hold(button,fn){let timer=0,x=0,y=0;const clear=()=>{clearTimeout(timer);timer=0;button.classList.remove('holding')};button.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;x=ev.clientX;y=ev.clientY;clear();button.classList.add('holding');timer=setTimeout(()=>{clear();fn()},850)},{passive:true});button.addEventListener('pointermove',ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>18)clear()},{passive:true});['pointerup','pointercancel','pointerleave'].forEach(k=>button.addEventListener(k,clear,{passive:true}));button.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();fn()}})}
+function openAdult(){cancelExtra();cancelLessonSpeech();if(p.playMode)pauseToy();const options=(values,v)=>values.map(([id,label])=>'<option value="'+esc(id)+'" '+(id===v?'selected':'')+'>'+esc(label)+'</option>').join('');
+ const voices=Array.from($('kidsVoice').options).map(o=>[o.value,o.textContent]);
+ $('littleAdultBody').innerHTML='<label>Language <select id="littleLang">'+options([['en','English'],['he','עברית'],['es','Español']],p.language)+'</select></label><label>Voice <select id="littleVoice">'+options(voices,$('kidsVoice').value)+'</select></label><label>Second language (colors) <select id="littleSecond">'+options([['','Off'],['en','English'],['he','עברית'],['es','Español']],p.littleBilingual||'')+'</select></label><label>App volume <input id="littleVolume" type="range" min="0" max="100" step="5" value="'+clamp(Number(p.littleVolume)||0,0,100)+'"><span id="littleVolumeText">'+clamp(Number(p.littleVolume)||0,0,100)+'%</span></label><label>Sound <input type="checkbox" id="littleSound" '+(p.kidsAudio?'checked':'')+'></label><label>Station <select id="littleLocation">'+options(Array.from($('location').options).map(o=>[o.value,o.textContent]),p.location)+'</select></label><label>Coverage <select id="littleZoom">'+options([['regional','Regional'],['full','Full line']],p.zoom)+'</select></label><label>Speed <select id="littleSpeed">'+options([['slow','Slow'],['normal','Medium'],['fast','Fast']],p.playSpeed)+'</select></label><button id="littleAdvancedPrefs">Quiet hours, alerts, credits &amp; refresh</button><button id="littleAdvanced">Open advanced tracker</button><button id="littleEnd">End play session</button><small>Hold the gear for grown-up settings. The volume slider is an app-level setting, not a measured sound-pressure limit.</small>';
+ $('littleLang').onchange=()=>{$('kidsLanguage').value=$('littleLang').value;$('kidsLanguage').onchange();openAdultBodyRefresh()};
+ function openAdultBodyRefresh(){const v=$('littleVoice');v.innerHTML=options(Array.from($('kidsVoice').options).map(o=>[o.value,o.textContent]),$('kidsVoice').value);$('littleControls').dataset.key='';updateUI()}
+ $('littleVoice').onchange=()=>{$('kidsVoice').value=$('littleVoice').value;$('kidsVoice').onchange()};
+ $('littleSecond').onchange=()=>{p.littleBilingual=$('littleSecond').value;save()};
+ $('littleVolume').oninput=()=>{p.littleVolume=Number($('littleVolume').value);$('littleVolumeText').textContent=p.littleVolume+'%';save();if(toyMedia)toyMedia.volume=appVolume(lessonMedia?.20:toyMediaBaseVolume)};
+ $('littleSound').onchange=()=>{p.kidsAudio=$('littleSound').checked;save();syncKidsAudio();if(!p.kidsAudio)stopAllSound(true)};
+ $('littleLocation').onchange=()=>{$('location').value=$('littleLocation').value;$('location').onchange();updateUI()};
+ $('littleZoom').onchange=()=>changeZoom($('littleZoom').value);
+ $('littleSpeed').onchange=()=>{p.playSpeed=$('littleSpeed').value;save();render()};
+ $('littleAdvancedPrefs').onclick=()=>{$('littleAdult').close();$('settings').click()};
+ $('littleAdvanced').onclick=()=>{hideAllDialogs();p.littleMode=false;save();syncView();render();updateUI()};
+ $('littleEnd').onclick=()=>{hideAllDialogs();endSession()};
+ if(!$('littleAdult').open)$('littleAdult').showModal()
+}
+function endSession(){sessionEnded=true;if(p.playMode)pauseToy();stopAllSound(true);$('littleRest').showModal()}
+hold($('littleGrown'),openAdult);hold($('littleResume'),()=>{sessionEnded=false;$('littleRest').close();status('')});
+$('littleRest').addEventListener('cancel',ev=>ev.preventDefault());
+// Existing advanced settings retains a direct path back to the toddler view.
+const back=document.createElement('button');back.type='button';back.textContent='Open Noam’s Little Railway';back.onclick=()=>{if($('prefs').open)$('prefs').close();p.littleMode=true;save();if(!p.playMode)setPlayMode(true);syncView();render();updateUI()};$('prefs').appendChild(back);
+for(const id of ['littlePicker','littleActivity','littleAdult']){
+ const d=$(id);let down=null;d.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,target:ev.target}},{passive:true});
+ d.addEventListener('pointercancel',()=>{down=null},{passive:true});
+ d.addEventListener('click',ev=>{const r=d.getBoundingClientRect(),out=ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom;if(ev.target===d&&out&&(!down||down.target===d&&Math.hypot(ev.clientX-down.x,ev.clientY-down.y)<16))d.close();down=null});
+ d.addEventListener('close',()=>{if(id==='littleActivity'){stopGameAudio();cancelLessonSpeech();panel=''}});
+}
+document.querySelectorAll('[data-little-close]').forEach(b=>b.onclick=()=>$(b.dataset.littleClose).close());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelExtra()});
+window.NOAM_LITTLE={part,realUpdate,announceApproach};
+if(isLittle()&&p.playMode&&customBuild){p.playCars=clamp(built.length,1,5);save()}
+updateUI();if(p.playMode){play.drawKey='';renderPlay()}else render();
+})();

@@ -1482,5 +1482,695 @@
     "id": "passenger-cars-es",
     "lang": "es",
     "text": "¡Traqueteo! Los vagones llevan pasajeros."
+  },
+  {
+    "id": "little-go-en",
+    "lang": "en",
+    "text": "Go, little train!"
+  },
+  {
+    "id": "little-go-he",
+    "lang": "he",
+    "text": "סעי, רכבת קטנה!"
+  },
+  {
+    "id": "little-go-es",
+    "lang": "es",
+    "text": "¡Vamos, trenecito!"
+  },
+  {
+    "id": "little-stop-en",
+    "lang": "en",
+    "text": "Stop!"
+  },
+  {
+    "id": "little-stop-he",
+    "lang": "he",
+    "text": "עצור!"
+  },
+  {
+    "id": "little-stop-es",
+    "lang": "es",
+    "text": "¡Alto!"
+  },
+  {
+    "id": "little-horn-en",
+    "lang": "en",
+    "text": "Train horn!"
+  },
+  {
+    "id": "little-horn-he",
+    "lang": "he",
+    "text": "צופר הרכבת!"
+  },
+  {
+    "id": "little-horn-es",
+    "lang": "es",
+    "text": "¡Bocina del tren!"
+  },
+  {
+    "id": "little-wheel-en",
+    "lang": "en",
+    "text": "Wheel! Round and round."
+  },
+  {
+    "id": "little-wheel-he",
+    "lang": "he",
+    "text": "גלגל! מסתובב ומסתובב."
+  },
+  {
+    "id": "little-wheel-es",
+    "lang": "es",
+    "text": "¡Rueda! Gira y gira."
+  },
+  {
+    "id": "little-red-en",
+    "lang": "en",
+    "text": "Red."
+  },
+  {
+    "id": "little-red-he",
+    "lang": "he",
+    "text": "אדום."
+  },
+  {
+    "id": "little-red-es",
+    "lang": "es",
+    "text": "Rojo."
+  },
+  {
+    "id": "little-blue-en",
+    "lang": "en",
+    "text": "Blue."
+  },
+  {
+    "id": "little-blue-he",
+    "lang": "he",
+    "text": "כחול."
+  },
+  {
+    "id": "little-blue-es",
+    "lang": "es",
+    "text": "Azul."
+  },
+  {
+    "id": "little-yellow-en",
+    "lang": "en",
+    "text": "Yellow."
+  },
+  {
+    "id": "little-yellow-he",
+    "lang": "he",
+    "text": "צהוב."
+  },
+  {
+    "id": "little-yellow-es",
+    "lang": "es",
+    "text": "Amarillo."
+  },
+  {
+    "id": "little-green-en",
+    "lang": "en",
+    "text": "Green."
+  },
+  {
+    "id": "little-green-he",
+    "lang": "he",
+    "text": "ירוק."
+  },
+  {
+    "id": "little-green-es",
+    "lang": "es",
+    "text": "Verde."
+  },
+  {
+    "id": "little-redcar-en",
+    "lang": "en",
+    "text": "Red car!"
+  },
+  {
+    "id": "little-redcar-he",
+    "lang": "he",
+    "text": "קרון אדום!"
+  },
+  {
+    "id": "little-redcar-es",
+    "lang": "es",
+    "text": "¡Vagón rojo!"
+  },
+  {
+    "id": "little-bluecar-en",
+    "lang": "en",
+    "text": "Blue car!"
+  },
+  {
+    "id": "little-bluecar-he",
+    "lang": "he",
+    "text": "קרון כחול!"
+  },
+  {
+    "id": "little-bluecar-es",
+    "lang": "es",
+    "text": "¡Vagón azul!"
+  },
+  {
+    "id": "little-yellowcar-en",
+    "lang": "en",
+    "text": "Yellow car!"
+  },
+  {
+    "id": "little-yellowcar-he",
+    "lang": "he",
+    "text": "קרון צהוב!"
+  },
+  {
+    "id": "little-yellowcar-es",
+    "lang": "es",
+    "text": "¡Vagón amarillo!"
+  },
+  {
+    "id": "little-greencar-en",
+    "lang": "en",
+    "text": "Green car!"
+  },
+  {
+    "id": "little-greencar-he",
+    "lang": "he",
+    "text": "קרון ירוק!"
+  },
+  {
+    "id": "little-greencar-es",
+    "lang": "es",
+    "text": "¡Vagón verde!"
+  },
+  {
+    "id": "little-wood-en",
+    "lang": "en",
+    "text": "A wooden toy train!"
+  },
+  {
+    "id": "little-wood-he",
+    "lang": "he",
+    "text": "רכבת צעצוע מעץ!"
+  },
+  {
+    "id": "little-wood-es",
+    "lang": "es",
+    "text": "¡Un tren de madera!"
+  },
+  {
+    "id": "little-model-en",
+    "lang": "en",
+    "text": "Look! A Metra train. Two floors!"
+  },
+  {
+    "id": "little-model-he",
+    "lang": "he",
+    "text": "תראו! רכבת מטרה. שתי קומות!"
+  },
+  {
+    "id": "little-model-es",
+    "lang": "es",
+    "text": "¡Mira! Un tren Metra. ¡Dos pisos!"
+  },
+  {
+    "id": "little-steam-en",
+    "lang": "en",
+    "text": "A steam train. Choo choo!"
+  },
+  {
+    "id": "little-steam-he",
+    "lang": "he",
+    "text": "רכבת קיטור. צ'ו צ'ו!"
+  },
+  {
+    "id": "little-steam-es",
+    "lang": "es",
+    "text": "¡Un tren de vapor! ¡Chu chu!"
+  },
+  {
+    "id": "little-freight-en",
+    "lang": "en",
+    "text": "This train carries big boxes!"
+  },
+  {
+    "id": "little-freight-he",
+    "lang": "he",
+    "text": "הרכבת הזאת מובילה ארגזים גדולים!"
+  },
+  {
+    "id": "little-freight-es",
+    "lang": "es",
+    "text": "¡Este tren lleva cajas grandes!"
+  },
+  {
+    "id": "little-bullet-en",
+    "lang": "en",
+    "text": "A very fast train from Japan!"
+  },
+  {
+    "id": "little-bullet-he",
+    "lang": "he",
+    "text": "רכבת מהירה מאוד מיפן!"
+  },
+  {
+    "id": "little-bullet-es",
+    "lang": "es",
+    "text": "¡Un tren muy rápido de Japón!"
+  },
+  {
+    "id": "little-tgv-en",
+    "lang": "en",
+    "text": "A fast orange train from France!"
+  },
+  {
+    "id": "little-tgv-he",
+    "lang": "he",
+    "text": "רכבת כתומה ומהירה מצרפת!"
+  },
+  {
+    "id": "little-tgv-es",
+    "lang": "es",
+    "text": "¡Un tren naranja y rápido de Francia!"
+  },
+  {
+    "id": "little-israel-en",
+    "lang": "en",
+    "text": "A train from Israel. Red doors!"
+  },
+  {
+    "id": "little-israel-he",
+    "lang": "he",
+    "text": "רכבת מישראל. דלתות אדומות!"
+  },
+  {
+    "id": "little-israel-es",
+    "lang": "es",
+    "text": "¡Un tren de Israel! ¡Puertas rojas!"
+  },
+  {
+    "id": "little-findred-en",
+    "lang": "en",
+    "text": "Find the red car."
+  },
+  {
+    "id": "little-findred-he",
+    "lang": "he",
+    "text": "מצאו את הקרון האדום."
+  },
+  {
+    "id": "little-findred-es",
+    "lang": "es",
+    "text": "Encuentra el vagón rojo."
+  },
+  {
+    "id": "little-findblue-en",
+    "lang": "en",
+    "text": "Find the blue car."
+  },
+  {
+    "id": "little-findblue-he",
+    "lang": "he",
+    "text": "מצאו את הקרון הכחול."
+  },
+  {
+    "id": "little-findblue-es",
+    "lang": "es",
+    "text": "Encuentra el vagón azul."
+  },
+  {
+    "id": "little-findyellow-en",
+    "lang": "en",
+    "text": "Find the yellow car."
+  },
+  {
+    "id": "little-findyellow-he",
+    "lang": "he",
+    "text": "מצאו את הקרון הצהוב."
+  },
+  {
+    "id": "little-findyellow-es",
+    "lang": "es",
+    "text": "Encuentra el vagón amarillo."
+  },
+  {
+    "id": "little-findgreen-en",
+    "lang": "en",
+    "text": "Find the green car."
+  },
+  {
+    "id": "little-findgreen-he",
+    "lang": "he",
+    "text": "מצאו את הקרון הירוק."
+  },
+  {
+    "id": "little-findgreen-es",
+    "lang": "es",
+    "text": "Encuentra el vagón verde."
+  },
+  {
+    "id": "little-found-en",
+    "lang": "en",
+    "text": "You found it!"
+  },
+  {
+    "id": "little-found-he",
+    "lang": "he",
+    "text": "מצאתם!"
+  },
+  {
+    "id": "little-found-es",
+    "lang": "es",
+    "text": "¡Lo encontraste!"
+  },
+  {
+    "id": "little-listen-en",
+    "lang": "en",
+    "text": "Listen. Which train is it?"
+  },
+  {
+    "id": "little-listen-he",
+    "lang": "he",
+    "text": "הקשיבו. איזו רכבת זאת?"
+  },
+  {
+    "id": "little-listen-es",
+    "lang": "es",
+    "text": "Escucha. ¿Qué tren es?"
+  },
+  {
+    "id": "little-signal-en",
+    "lang": "en",
+    "text": "Green means go. Red means stop."
+  },
+  {
+    "id": "little-signal-he",
+    "lang": "he",
+    "text": "ירוק פירושו סע. אדום פירושו עצור."
+  },
+  {
+    "id": "little-signal-es",
+    "lang": "es",
+    "text": "Verde significa avanzar. Rojo significa alto."
+  },
+  {
+    "id": "little-board-en",
+    "lang": "en",
+    "text": "Tap a person to get on the train."
+  },
+  {
+    "id": "little-board-he",
+    "lang": "he",
+    "text": "לחצו על אדם כדי שיעלה לרכבת."
+  },
+  {
+    "id": "little-board-es",
+    "lang": "es",
+    "text": "Toca a una persona para subir al tren."
+  },
+  {
+    "id": "little-person1-en",
+    "lang": "en",
+    "text": "One passenger!"
+  },
+  {
+    "id": "little-person1-he",
+    "lang": "he",
+    "text": "נוסע אחד!"
+  },
+  {
+    "id": "little-person1-es",
+    "lang": "es",
+    "text": "¡Un pasajero!"
+  },
+  {
+    "id": "little-person2-en",
+    "lang": "en",
+    "text": "Two passengers!"
+  },
+  {
+    "id": "little-person2-he",
+    "lang": "he",
+    "text": "שני נוסעים!"
+  },
+  {
+    "id": "little-person2-es",
+    "lang": "es",
+    "text": "¡Dos pasajeros!"
+  },
+  {
+    "id": "little-person3-en",
+    "lang": "en",
+    "text": "Three passengers!"
+  },
+  {
+    "id": "little-person3-he",
+    "lang": "he",
+    "text": "שלושה נוסעים!"
+  },
+  {
+    "id": "little-person3-es",
+    "lang": "es",
+    "text": "¡Tres pasajeros!"
+  },
+  {
+    "id": "little-doors-en",
+    "lang": "en",
+    "text": "Open the doors!"
+  },
+  {
+    "id": "little-doors-he",
+    "lang": "he",
+    "text": "פתחו את הדלתות!"
+  },
+  {
+    "id": "little-doors-es",
+    "lang": "es",
+    "text": "¡Abre las puertas!"
+  },
+  {
+    "id": "little-passengers-en",
+    "lang": "en",
+    "text": "People ride in this car."
+  },
+  {
+    "id": "little-passengers-he",
+    "lang": "he",
+    "text": "אנשים נוסעים בקרון הזה."
+  },
+  {
+    "id": "little-passengers-es",
+    "lang": "es",
+    "text": "La gente viaja en este vagón."
+  },
+  {
+    "id": "little-boxes-en",
+    "lang": "en",
+    "text": "Big boxes!"
+  },
+  {
+    "id": "little-boxes-he",
+    "lang": "he",
+    "text": "ארגזים גדולים!"
+  },
+  {
+    "id": "little-boxes-es",
+    "lang": "es",
+    "text": "¡Cajas grandes!"
+  },
+  {
+    "id": "little-scheduled-en",
+    "lang": "en",
+    "text": "A train is scheduled soon."
+  },
+  {
+    "id": "little-scheduled-he",
+    "lang": "he",
+    "text": "רכבת מתוכננת להגיע בקרוב."
+  },
+  {
+    "id": "little-scheduled-es",
+    "lang": "es",
+    "text": "Hay un tren programado pronto."
+  },
+  {
+    "id": "little-expected-en",
+    "lang": "en",
+    "text": "A train is expected soon!"
+  },
+  {
+    "id": "little-expected-he",
+    "lang": "he",
+    "text": "רכבת צפויה להגיע בקרוב!"
+  },
+  {
+    "id": "little-expected-es",
+    "lang": "es",
+    "text": "¡Se espera un tren pronto!"
+  },
+  {
+    "id": "little-nearby-en",
+    "lang": "en",
+    "text": "A train is nearby!"
+  },
+  {
+    "id": "little-nearby-he",
+    "lang": "he",
+    "text": "רכבת נמצאת בקרבת מקום!"
+  },
+  {
+    "id": "little-nearby-es",
+    "lang": "es",
+    "text": "¡Hay un tren cerca!"
+  },
+  {
+    "id": "little-left-en",
+    "lang": "en",
+    "text": "The train goes left!"
+  },
+  {
+    "id": "little-left-he",
+    "lang": "he",
+    "text": "הרכבת נוסעת שמאלה!"
+  },
+  {
+    "id": "little-left-es",
+    "lang": "es",
+    "text": "¡El tren va a la izquierda!"
+  },
+  {
+    "id": "little-right-en",
+    "lang": "en",
+    "text": "The train goes right!"
+  },
+  {
+    "id": "little-right-he",
+    "lang": "he",
+    "text": "הרכבת נוסעת ימינה!"
+  },
+  {
+    "id": "little-right-es",
+    "lang": "es",
+    "text": "¡El tren va a la derecha!"
+  },
+  {
+    "id": "little-build-en",
+    "lang": "en",
+    "text": "Choose a color. Add a car!"
+  },
+  {
+    "id": "little-build-he",
+    "lang": "he",
+    "text": "בחרו צבע. הוסיפו קרון!"
+  },
+  {
+    "id": "little-build-es",
+    "lang": "es",
+    "text": "Elige un color. ¡Añade un vagón!"
+  },
+  {
+    "id": "little-cars0-en",
+    "lang": "en",
+    "text": "No cars."
+  },
+  {
+    "id": "little-cars0-he",
+    "lang": "he",
+    "text": "אין קרונות."
+  },
+  {
+    "id": "little-cars0-es",
+    "lang": "es",
+    "text": "No hay vagones."
+  },
+  {
+    "id": "little-cars1-en",
+    "lang": "en",
+    "text": "One car!"
+  },
+  {
+    "id": "little-cars1-he",
+    "lang": "he",
+    "text": "קרון אחד!"
+  },
+  {
+    "id": "little-cars1-es",
+    "lang": "es",
+    "text": "¡Un vagón!"
+  },
+  {
+    "id": "little-cars2-en",
+    "lang": "en",
+    "text": "Two cars!"
+  },
+  {
+    "id": "little-cars2-he",
+    "lang": "he",
+    "text": "שני קרונות!"
+  },
+  {
+    "id": "little-cars2-es",
+    "lang": "es",
+    "text": "¡Dos vagones!"
+  },
+  {
+    "id": "little-cars3-en",
+    "lang": "en",
+    "text": "Three cars!"
+  },
+  {
+    "id": "little-cars3-he",
+    "lang": "he",
+    "text": "שלושה קרונות!"
+  },
+  {
+    "id": "little-cars3-es",
+    "lang": "es",
+    "text": "¡Tres vagones!"
+  },
+  {
+    "id": "little-cars4-en",
+    "lang": "en",
+    "text": "Four cars!"
+  },
+  {
+    "id": "little-cars4-he",
+    "lang": "he",
+    "text": "ארבעה קרונות!"
+  },
+  {
+    "id": "little-cars4-es",
+    "lang": "es",
+    "text": "¡Cuatro vagones!"
+  },
+  {
+    "id": "little-cars5-en",
+    "lang": "en",
+    "text": "Five cars!"
+  },
+  {
+    "id": "little-cars5-he",
+    "lang": "he",
+    "text": "חמישה קרונות!"
+  },
+  {
+    "id": "little-cars5-es",
+    "lang": "es",
+    "text": "¡Cinco vagones!"
+  },
+  {
+    "id": "little-rest-en",
+    "lang": "en",
+    "text": "Time for a little rest."
+  },
+  {
+    "id": "little-rest-he",
+    "lang": "he",
+    "text": "זמן למנוחה קטנה."
+  },
+  {
+    "id": "little-rest-es",
+    "lang": "es",
+    "text": "Hora de descansar un poquito."
   }
 ]
