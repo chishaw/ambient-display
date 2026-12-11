@@ -215,3 +215,7 @@ All toddler real-train locations use the same compact Station, Bell and Count co
 ## V2.1.12
 
 Toddler gear settings streamlined: real view shows location, language, volume, arrival bell, passing sounds and quiet hours; expanded More settings contains coverage, voice, second language and advanced options. Play view shows language, volume and speed with other controls available under More settings. Changes save immediately; master sound switch and Done remain. Existing advanced settings dialog retained. Syntax checked; device layout untested.
+
+## V2.1.13
+
+Leo/Marlon House now uses the same regional ±12 schematic-coordinate range as all other observation points. House remains below the tracks at its unchanged 39% location. Nearby depot illustrations spaced apart for readability at wider zoom (decorative, not exact map positions); station dots and train locations still follow the existing coordinate mapping. Label collision avoidance retained. Full-line and toy railway unchanged. Syntax checked; tablet appearance untested.
