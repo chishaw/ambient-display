@@ -223,3 +223,7 @@ Leo/Marlon House now uses the same regional ±12 schematic-coordinate range as a
 ## V2.1.14
 
 House regional view now spans Lake Bluff to Kenilworth inclusive, using existing station coordinates. Ravinia and other regional views and explicit full-line mode unchanged. All 12 station markers within the segment retained; labels remain collision-aware. House 39% marker and predictions unchanged. Syntax and range checks passed; tablet layout untested.
+
+## V2.1.15
+
+Toddler real-train banner station and train illustrations now double as native dropdown selectors. All stations and custom observation points available on the left; all seven visual train styles on the right. Current selections synchronized with existing controls and settings without replacing options on every timer refresh. Banner art now uses the selected train theme instead of always drawing Metra. Train positions and predictions unchanged; style selection stays in real mode. Existing Ravinia/house shortcuts retained. Syntax and control ID checks passed; native dropdown behavior on Fully Kiosk and physical layout untested.

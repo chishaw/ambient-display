@@ -256,11 +256,24 @@ function directionCountdown(rows,nearby,at){
  const n=rows.find(t=>Number.isFinite(t.time));
  return nearby.length?{here:true,minutes:0,live:true}:!n?{here:false,minutes:null,live:false}:{here:false,minutes:Math.max(0,Math.ceil((n.time-at)/60000)),live:!!n.livePrediction};
 }
+let realLocationOptions='',realThemeOptions='';
+function syncRealSelectors(s){
+ const locationsList=observationPoints(),locKey=JSON.stringify(locationsList.map(q=>[q.id,q.name]));
+ const loc=$('littleRealLocationSelect'),theme=$('littleRealThemeSelect');
+ if(realLocationOptions!==locKey){realLocationOptions=locKey;loc.innerHTML=locationsList.map(q=>'<option value="'+esc(q.id)+'">'+esc(q.name)+'</option>').join('')}
+ if(realThemeOptions!==p.language){realThemeOptions=p.language;theme.innerHTML=themes.map(k=>'<option value="'+esc(k)+'">'+esc(local(themeLabel[k]))+'</option>').join('')}
+ if(loc.value!==s.id)loc.value=s.id;
+ if(theme.value!==p.mode)theme.value=p.mode;
+ $('littleRealLocationLabel').textContent=s.name+' ▾';
+ $('littleRealThemeLabel').textContent=local(themeLabel[p.mode])+' ▾';
+}
+$('littleRealLocationSelect').onchange=()=>{const id=$('littleRealLocationSelect').value;if(id!==point().id)selectObservation(id);updateUI()};
+$('littleRealThemeSelect').onchange=()=>{const k=$('littleRealThemeSelect').value;if(themes.includes(k)&&k!==p.mode){mode(k);say(k)}updateUI()};
 function realUpdate(s,north,south,nearby){if(!isLittle()||p.playMode)return;
- const banner=$('littleRealBanner');banner.hidden=false;nearbyIds=new Set(nearby.map(t=>String(t.id)));
+ const banner=$('littleRealBanner');banner.hidden=false;syncRealSelectors(s);nearbyIds=new Set(nearby.map(t=>String(t.id)));
  const key=s.id+'|'+nearby.map(t=>t.key).join('|');
  if(lastStation!==s.id){lastStation=s.id;lastNearKey='';$('littleRealStation').innerHTML=NOAM_STATION_ART.draw(s,110,79,.48,false)}
- if(lastRealTheme!==p.mode){lastRealTheme=p.mode;$('littleRealTrain').innerHTML='<g transform="translate(90 42)">'+themeArt('model',160,1,1,false,'#447b9d')+'</g>'}
+ if(lastRealTheme!==p.mode){lastRealTheme=p.mode;$('littleRealTrain').innerHTML='<g transform="translate(90 42)">'+themeArt(p.mode,160,1,1,false,'#447b9d')+'</g>'}
  $('littleNorthLabel').textContent=tr('← Northbound','← צפונה','← Hacia el norte');
  $('littleSouthLabel').textContent=tr('Southbound →','דרומה →','Hacia el sur →');
  for(const [id,dir,rows] of [['littleNorth',-1,north],['littleSouth',1,south]]){

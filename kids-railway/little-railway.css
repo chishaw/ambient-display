@@ -101,3 +101,12 @@ body.little .little-wheel{transform-box:fill-box;transform-origin:center;animati
 .little-more-settings summary{cursor:pointer;font-weight:650;padding:4px 0}
 .little-more-settings>div{display:flex;flex-direction:column;gap:7px;padding-top:8px}
 #littleAdult>[data-little-close]{width:100%;margin-top:10px;background:#96632F;color:#fff}
+
+/* Native dropdowns occupy the illustration tap targets; no additional modal. */
+#littleRealBanner .little-real-selector{position:relative;flex:0 1 19%;min-width:0;max-width:185px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;border:1px solid #d7c6ae;border-radius:10px;background:#f6eddd}
+#littleRealBanner .little-real-selector svg{width:100%;max-width:100%;height:auto;pointer-events:none}
+.little-selector-label{font:650 clamp(10px,1.5vw,15px)/1.15 system-ui,sans-serif;color:#57432f;max-width:100%;overflow-wrap:anywhere;pointer-events:none}
+.little-real-selector select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;touch-action:manipulation}
+.little-real-selector:focus-within{outline:2px solid #96632F}
+@media(orientation:landscape){#littleRealBanner .little-real-selector svg{max-height:9vh}}
+@media(max-width:430px){#littleRealBanner .little-real-selector{flex-basis:22%}.little-selector-label{font-size:10px}}
