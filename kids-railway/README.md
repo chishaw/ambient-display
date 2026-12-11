@@ -151,3 +151,7 @@ Start loops the selected bundled WAV until motion stops, the user stops sound, o
 ## V2.0 Noam’s Little Railway
 
 Default toddler interface with large Go/Stop/Horn/Turn controls, picture train picker, six activity choices (build, color, signals, sound matching, passenger boarding and counting), short neural phrases, interactive car/wheel/box/passenger/bird/scenery responses, optional bilingual color vocabulary, and a source-labeled real-train countdown. Adult tracker remains available under the press-and-hold gear, including station, coverage, language, voice, speed, volume, quiet-hours/alerts and end-session controls. The real view uses actual fresh GPS for nearby highlighting; scheduled arrival estimates remain clearly distinguished. No automatic time limit is imposed. Volume is a relative software multiplier, not a certified sound-pressure limit. New narration uses existing GitHub Actions catalog and falls back to system speech until generation completes. No shared /trains/ files modified. JS syntax checked; device layout, touch behavior and audio playback require verification.
+
+## V2.0.1
+
+Tap gear opens grown-up settings directly. Recorded steam whistle and representative modern locomotive horn replace synthesized tones after horn workflow deployment; existing P5 is fallback and remains the diesel sound. Horn temporarily ducks the moving train recording. App volume and mute/quiet rules apply. Source credits retained. Syntax checked; tablet playback pending.

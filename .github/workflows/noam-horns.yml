@@ -1,0 +1,36 @@
+name: Bundle Noam authentic horns
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/noam-horns.yml'
+      - 'kids-railway/bundle-horns.py'
+permissions:
+  contents: write
+  pages: write
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python3 kids-railway/bundle-horns.py
+      - name: Commit validated horn recordings
+        run: |
+          git add -- kids-railway/sounds/horns/steam.wav kids-railway/sounds/horns/modern.wav
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Bundle authentic steam whistle and representative modern horn'
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Rebuild Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
