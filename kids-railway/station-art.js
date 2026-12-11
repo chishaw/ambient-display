@@ -80,8 +80,10 @@ const palettes={
  night:{house:'#a4967c',roof:'#615046',window:'#f0ce83',rail:'#839187',tie:'#687769',near:'#657f6c'}
 };
 return Object.freeze({
- isReference:customDepot,
+ isReference:id=>id==='leo-marlon-house'||customDepot(id),
+ house(x,y,width,night=false){const height=width*93/180;return '<image href="leo-house.webp?v=2.1.5" xlink:href="leo-house.webp?v=2.1.5" x="'+(x-width/2)+'" y="'+(y-height)+'" width="'+width+'" height="'+height+'" preserveAspectRatio="xMidYMid meet" opacity="'+(night?.78:1)+'"/>'},
  draw(station,x,y,scale,night){
+  if(station.id==='leo-marlon-house')return this.house(x,y,Math.min(210,340*scale),night);
   stations=[station];
   return namedDepot(station.id,x,palettes[night?'night':'day'],{phase:night?'night':'day',snow:false},y,scale);
  }

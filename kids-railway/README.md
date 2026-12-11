@@ -183,3 +183,7 @@ Built-in non-station observation point between Highwood and Highland Park, with 
 ## V2.1.4
 
 House observation point adjusted to user-approved provisional 39% of the Highwood–Highland Park segment (not a verified geocoded projection). Existing quick observation buttons now also visible in toddler real-train view; hidden in imaginary play mode. Toddler Quiet becomes a persistent Sound on/off toggle using the existing mute preference, with translated state and icon. Syntax checked; device layout and live timing remain untested.
+
+## V2.1.5 house artwork
+
+The approved stylized house illustration is cropped to a small 180×93 WebP for the tablet, stored locally under kids-railway. House observation diagrams use it below the northbound track in both regional and full-line modes, with the existing 39% pass-by marker unchanged. The shared local station-art renderer uses the same illustration for the toddler countdown banner and countryside toy scene whenever the house is selected. Day/night uses a modest opacity adjustment. Other station art unchanged. JavaScript syntax and art routing tested; browser layout remains unverified.
