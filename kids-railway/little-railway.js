@@ -294,7 +294,7 @@ function switchInterface(little){
 $('littleToAdvanced').onclick=()=>switchInterface(false);
 $('advancedToLittle').onclick=()=>switchInterface(true);
 // Existing advanced settings retains a direct path back to the toddler view.
-const back=document.createElement('button');back.type='button';back.textContent='Open Noam’s Little Railway';back.onclick=()=>switchInterface(true);$('prefs').insertBefore(back,$('prefs').children[1]);
+const back=document.createElement('button');back.type='button';back.textContent='Open Noam’s Little Railway';back.onclick=()=>switchInterface(true);$('prefsScroll').insertBefore(back,$('prefsScroll').firstChild);
 for(const id of ['littlePicker','littleActivity','littleAdult','littleTracks']){
  const d=$(id);let down=null;d.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,target:ev.target}},{passive:true});
  d.addEventListener('pointercancel',()=>{down=null},{passive:true});

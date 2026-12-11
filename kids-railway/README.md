@@ -167,3 +167,7 @@ Tracks each passenger independently; any boarding order works and a person canno
 ## V2.1 toddler track layouts
 
 Seven illustrated choices: original countryside, oval, figure eight, mountain tunnel, river bridge, two stations and switching yard. New tracks use SVG path-length motion and keep the existing train artwork and audio. Closed loops run continuously; open tracks reverse at the ends. Tunnel hides the train, bridge triggers wheel clacks, station houses open passenger boarding, and a junction lever selects the route for the next approach. Day/night, horn, stop/go and reverse remain available. Oval and station tracks have automatic toy crossing gates. Track preference saved locally; original countryside and advanced tracker unchanged. Alternate layouts are toy illustrations, not accurate engineering diagrams. Syntax and 20 pure movement tests passed; actual browser rendering and audio untested.
+
+## V2.1.1 landscape Railway Settings
+
+Settings dialog uses a viewport-constrained flex layout, independently scrolling body, fixed header Close (discard unsaved settings) and fixed footer Save & Close. Backdrop tap dismisses without saving; a swipe does not. Toddler Mode return button remains inside the scroll area. Existing GPS, alerts, quiet-hours and refresh handlers preserved. JavaScript syntax and structure checks passed; physical Fully Kiosk touch scrolling not yet tested.
