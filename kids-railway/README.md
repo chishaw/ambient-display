@@ -171,3 +171,7 @@ Seven illustrated choices: original countryside, oval, figure eight, mountain tu
 ## V2.1.1 landscape Railway Settings
 
 Settings dialog uses a viewport-constrained flex layout, independently scrolling body, fixed header Close (discard unsaved settings) and fixed footer Save & Close. Backdrop tap dismisses without saving; a swipe does not. Toddler Mode return button remains inside the scroll area. Existing GPS, alerts, quiet-hours and refresh handlers preserved. JavaScript syntax and structure checks passed; physical Fully Kiosk touch scrolling not yet tested.
+
+## V2.1.2 simplified Railway Settings
+
+Arrival bell, passing sounds and quiet hours remain visible. Quiet hours times appear only when enabled. Custom observation point, sound test/credits and app/data tools are collapsed by default. GPS and service status integration retained. Compact height with independent scrolling, fixed Close and Save & Close controls. Existing settings and sound semantics unchanged. JavaScript syntax and control ID checks passed; physical tablet testing pending.
