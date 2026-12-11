@@ -219,3 +219,7 @@ Toddler gear settings streamlined: real view shows location, language, volume, a
 ## V2.1.13
 
 Leo/Marlon House now uses the same regional ±12 schematic-coordinate range as all other observation points. House remains below the tracks at its unchanged 39% location. Nearby depot illustrations spaced apart for readability at wider zoom (decorative, not exact map positions); station dots and train locations still follow the existing coordinate mapping. Label collision avoidance retained. Full-line and toy railway unchanged. Syntax checked; tablet appearance untested.
+
+## V2.1.14
+
+House regional view now spans Lake Bluff to Kenilworth inclusive, using existing station coordinates. Ravinia and other regional views and explicit full-line mode unchanged. All 12 station markers within the segment retained; labels remain collision-aware. House 39% marker and predictions unchanged. Syntax and range checks passed; tablet layout untested.
