@@ -231,3 +231,7 @@ Toddler real-train banner station and train illustrations now double as native d
 ## V2.1.16
 
 House regional view spans Lake Forest to Winnetka inclusive. House moved up 82 SVG units and northbound caption up 24 units; removed extra bottom strip, returning to normal diagram height. House size and observation coordinate unchanged. Other locations and play mode unchanged. Syntax checked; visual tablet testing pending.
+
+## V2.1.17
+
+One visible interface with Real Trains and Play Railway only; old advanced interface code retained internally for shared functions but no entry buttons or URL override. Removed both shortcuts beneath diagram, replaced with a compact Leo/Marlon House shortcut under top-left station selector. Ravinia remains in dropdown. Reclaimed diagram space and slightly tightened real-mode gaps; settings, train selector, countdowns, and play behavior retained. Syntax and obsolete-reference checks passed; tablet layout pending.

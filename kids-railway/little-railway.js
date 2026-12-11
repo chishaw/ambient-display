@@ -300,7 +300,7 @@ function openAdult(){cancelExtra();cancelLessonSpeech();if(p.playMode)pauseToy()
  const speed='<label>Speed <select id="littleSpeed">'+options([['slow','Slow'],['normal','Medium'],['fast','Fast']],p.playSpeed)+'</select></label>';
  const alerts='<label class="little-setting-toggle">Arrival bell <input id="littleArrival" type="checkbox" '+(p.approachSounds?'checked':'')+'></label><label class="little-setting-toggle">Passing train sounds <input id="littlePassing" type="checkbox" '+(p.passSounds?'checked':'')+'></label>';
  const quietHours='<label class="little-setting-toggle">Quiet hours <input id="littleQuietHours" type="checkbox" '+(p.quietEnabled?'checked':'')+'></label><div id="littleQuietTimes" class="little-quiet-times" '+(p.quietEnabled?'':'hidden')+'><label>From <input id="littleQuietStart" aria-label="Quiet hours start" type="time" value="'+esc(p.quietStart)+'"></label><label>To <input id="littleQuietEnd" aria-label="Quiet hours end" type="time" value="'+esc(p.quietEnd)+'"></label><small>Chicago time</small></div>';
- const advanced='<button id="littleAdvancedPrefs" type="button">Custom locations, credits &amp; refresh</button><button id="littleAdvanced" type="button">Open advanced tracker</button><button id="littleEnd" type="button">End session</button>';
+ const advanced='<button id="littleAdvancedPrefs" type="button">Custom locations, credits &amp; refresh</button><button id="littleEnd" type="button">End session</button>';
  $('littleAdultBody').innerHTML=real?location+language+volume+alerts+quietHours+'<details class="little-more-settings"><summary>More settings</summary><div>'+coverage+voice+second+advanced+'</div></details>':language+volume+speed+'<details class="little-more-settings"><summary>More settings</summary><div>'+voice+second+location+coverage+quietHours+advanced+'</div></details>';
 
  $('littleLang').onchange=()=>{$('kidsLanguage').value=$('littleLang').value;$('kidsLanguage').onchange();openAdultBodyRefresh()};
@@ -316,24 +316,12 @@ function openAdult(){cancelExtra();cancelLessonSpeech();if(p.playMode)pauseToy()
  $('littleQuietHours').onchange=()=>{p.quietEnabled=$('littleQuietHours').checked;$('littleQuietTimes').hidden=!p.quietEnabled;save();if(quiet())stopAllSound();render()};
  for(const [id,key] of [['littleQuietStart','quietStart'],['littleQuietEnd','quietEnd']])$(id).onchange=()=>{if($(id).value)p[key]=$(id).value;save();if(quiet())stopAllSound();render()};
  $('littleAdvancedPrefs').onclick=()=>{$('littleAdult').close();$('settings').click()};
- $('littleAdvanced').onclick=()=>switchInterface(false);
  $('littleEnd').onclick=()=>{hideAllDialogs();endSession()};
  if(!$('littleAdult').open)$('littleAdult').showModal()
 }
 function endSession(){sessionEnded=true;if(p.playMode)pauseToy();stopAllSound(true);$('littleRest').showModal()}
 $('littleGrown').onclick=openAdult;hold($('littleResume'),()=>{sessionEnded=false;$('littleRest').close();status('')});
 $('littleRest').addEventListener('cancel',ev=>ev.preventDefault());
-function switchInterface(little){
- if(p.playMode)pauseToy();play.drawKey='';
- hideAllDialogs();cancelExtra();cancelLessonSpeech();
- p.littleMode=little;p.littleVisited=true;save();
- try{const u=new URL(location.href);u.searchParams.delete('ui');history.replaceState(null,'',u.href)}catch(e){}
- syncView();render();updateUI();
-}
-$('littleToAdvanced').onclick=()=>switchInterface(false);
-$('advancedToLittle').onclick=()=>switchInterface(true);
-// Existing advanced settings retains a direct path back to the toddler view.
-const back=document.createElement('button');back.type='button';back.className='prefs-mode-return';back.textContent='🧸 Toddler Mode';back.onclick=()=>switchInterface(true);$('prefsScroll').insertBefore(back,$('prefsScroll').firstChild);
 for(const id of ['littlePicker','littleActivity','littleAdult','littleTracks']){
  const d=$(id);let down=null;d.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,target:ev.target}},{passive:true});
  d.addEventListener('pointercancel',()=>{down=null},{passive:true});
