@@ -118,3 +118,9 @@ body.little .little-wheel{transform-box:fill-box;transform-origin:center;animati
 #littleHouseShortcut.active{background:#96632F;color:white;border-color:#96632F}
 @media(orientation:landscape){body.little:not(.play) main{gap:6px}body.little:not(.play) #observe{gap:4px}#littleRealBanner .little-location-stack svg{max-height:6vh}#littleHouseShortcut{min-height:25px}}
 @media(max-width:430px){#littleRealBanner .little-location-stack{flex-basis:22%}#littleHouseShortcut{font-size:10px}}
+
+/* Vintage railroad clock, shared by Real Trains and Play Railway. */
+#littleRailClock{flex:0 0 auto;width:clamp(44px,7.6vh,72px);height:clamp(44px,7.6vh,72px);line-height:0;align-self:center}
+#littleRailClock svg{display:block;width:100%;height:100%}
+@media(orientation:portrait){#littleRailClock{width:clamp(38px,10vw,64px);height:clamp(38px,10vw,64px)}#littleHeader:not([hidden]){gap:6px}#littlePlace{min-width:0;overflow:hidden;text-overflow:ellipsis}}
+@media(orientation:landscape) and (max-height:430px){#littleRailClock{width:40px;height:40px}#littleHeader:not([hidden]){gap:7px}}

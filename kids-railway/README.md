@@ -235,3 +235,7 @@ House regional view spans Lake Forest to Winnetka inclusive. House moved up 82 S
 ## V2.1.17
 
 One visible interface with Real Trains and Play Railway only; old advanced interface code retained internally for shared functions but no entry buttons or URL override. Removed both shortcuts beneath diagram, replaced with a compact Leo/Marlon House shortcut under top-left station selector. Ravinia remains in dropdown. Reclaimed diagram space and slightly tightened real-mode gaps; settings, train selector, countdowns, and play behavior retained. Syntax and obsolete-reference checks passed; tablet layout pending.
+
+## V2.1.18
+
+Shared header includes a compact original SVG railroad clock with brass-colored rim, ivory face, Arabic numerals, hour/minute hands and red seconds hand. Updates once per second from Chicago time with automatic DST handling and visibility recovery. No external assets or sounds. Syntax and three clock-angle/timezone cases passed; physical tablet layout untested.

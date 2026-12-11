@@ -332,5 +332,21 @@ document.querySelectorAll('[data-little-close]').forEach(b=>b.onclick=()=>$(b.da
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelExtra()});
 window.NOAM_LITTLE={part,realUpdate,announceApproach,muteExtra:()=>{spokenSequence++;clearTimeout(feedbackTimer);stopGameAudio()},openPassengers:()=>{openActivities();openGame('people')},trackStatus:status};
 if(isLittle()&&p.playMode&&customBuild){p.playCars=clamp(built.length,1,5);save()}
+
+const railroadClockFormat=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function railroadAngles(date){
+ const t={};for(const part of railroadClockFormat.formatToParts(date))if(part.type!=='literal')t[part.type]=Number(part.value);
+ return {hour:(t.hour%12)*30+t.minute*.5+t.second/120,minute:t.minute*6+t.second*.1,second:t.second*6};
+}
+function updateRailroadClock(){
+ if(document.hidden)return;
+ const date=new Date(),a=railroadAngles(date);
+ $('littleHourHand').setAttribute('transform','rotate('+a.hour+' 50 50)');
+ $('littleMinuteHand').setAttribute('transform','rotate('+a.minute+' 50 50)');
+ $('littleSecondHand').setAttribute('transform','rotate('+a.second+' 50 50)');
+ $('littleRailClock').setAttribute('aria-label','Railroad clock · Chicago time '+fmt(date));
+}
+updateRailroadClock();setInterval(updateRailroadClock,1000);
+document.addEventListener('visibilitychange',updateRailroadClock);
 updateUI();if(p.playMode){play.drawKey='';renderPlay()}else render();
 })();
