@@ -110,12 +110,29 @@ function newColor(){
  const target=palette[Math.floor(Math.random()*4)],other=palette.filter(c=>c.id!==target.id)[Math.floor(Math.random()*3)],options=Math.random()<.5?[target,other]:[other,target];
  question={type:'color',answer:target.id,done:false};setActivity(tr('Find the color','מצאו את הצבע','Encuentra el color'),'<p class="little-activity-note">'+esc(msg('find'+target.id))+'</p><div class="little-game-grid" style="grid-template-columns:1fr 1fr">'+options.map(c=>'<button class="little-choice" data-answer="'+c.id+'" aria-label="'+esc(msg(c.id))+'">'+ '<svg viewBox="0 0 100 65"><g transform="translate(50 35)"><rect x="-40" y="-21" width="80" height="36" rx="7" fill="'+c.hex+'"/><rect x="-28" y="-13" width="56" height="10" rx="3" fill="#f7eac7"/><circle cx="-27" cy="17" r="8" fill="#51483e"/><circle cx="27" cy="17" r="8" fill="#51483e"/></g></svg></button>').join('')+'</div><button class="little-wide" data-repeat-question>🔊</button> <button class="little-wide" data-game="color">↻ '+tr('Again','שוב','Otra vez')+'</button>');say('find'+target.id)
 }
-function newSound(){const target=Math.random()<.5?'steam':'model';question={type:'sound',answer:target,done:false};
- setActivity(tr('Which train?','איזו רכבת?','¿Qué tren?'),'<p class="little-activity-note">'+esc(msg('listen'))+'</p><div style="text-align:center"><button class="little-wide little-horn" data-play-guess>🔊 '+tr('Listen','הקשיבו','Escucha')+'</button></div><div class="little-game-grid" style="grid-template-columns:1fr 1fr">'+(Math.random()<.5?['steam','model']:['model','steam']).map(k=>trainChoice(k,'data-answer="'+k+'"')).join('')+'</div><button class="little-wide" data-game="sound">↻ '+tr('Again','שוב','Otra vez')+'</button>');say('listen')
+let soundDeck=[],lastSoundTarget='';
+function soundIdentity(k){const s=museumRecordings(k)[0];return s?.originalUrl||s?.url||k}
+function shuffleSound(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function soundRound(){
+ const available=themes.filter(k=>museumRecordings(k)[0]?.local);
+ if(available.length<2)return null;
+ soundDeck=soundDeck.filter(k=>available.includes(k));
+ if(!soundDeck.length){soundDeck=shuffleSound(available);if(soundDeck[0]===lastSoundTarget&&soundDeck.length>1)[soundDeck[0],soundDeck[1]]=[soundDeck[1],soundDeck[0]]}
+ const target=soundDeck.shift();lastSoundTarget=target;
+ const others=available.filter(k=>k!==target&&soundIdentity(k)!==soundIdentity(target));
+ if(!others.length)return null;
+ const distractor=others[Math.floor(Math.random()*others.length)];
+ return {target,choices:shuffleSound([target,distractor])}
+}
+function newSound(){
+ const round=soundRound();
+ if(!round){question=null;setActivity(tr('Which train?','איזו רכבת?','¿Qué tren?'),'<p class="little-activity-note">'+esc(tr('Train recordings unavailable.','הקלטות הרכבת אינן זמינות.','Grabaciones no disponibles.'))+'</p>');return}
+ question={type:'sound',answer:round.target,done:false};
+ setActivity(tr('Which train?','איזו רכבת?','¿Qué tren?'),'<p class="little-activity-note">'+esc(msg('listen'))+'</p><div style="text-align:center"><button class="little-wide little-horn" data-play-guess>🔊 '+tr('Listen','הקשיבו','Escucha')+'</button></div><div class="little-game-grid" style="grid-template-columns:1fr 1fr">'+round.choices.map(k=>trainChoice(k,'data-answer="'+k+'"')).join('')+'</div><button class="little-wide" data-game="sound">↻ '+tr('Next train','רכבת הבאה','Siguiente tren')+'</button>');say('listen')
 }
 function playGuess(){stopGameAudio();cancelLessonSpeech();if(!question||question.type!=='sound'||!p.kidsAudio||quiet()||document.hidden)return;const s=museumRecordings(question.answer)[0];if(!s?.local)return;const a=new Audio(),gen=gameGeneration;gameAudio=a;a.volume=appVolume(.55);a.src=s.url+'?v=1.5.9';a.onended=()=>{if(gen===gameGeneration)stopGameAudio()};a.onerror=()=>{if(gen===gameGeneration)stopGameAudio()};try{a.play().catch(()=>{if(gen===gameGeneration)stopGameAudio()})}catch(err){stopGameAudio()}}
 function answer(b){if(!question||question.done)return;const id=b.dataset.answer;stopGameAudio();
- if(id===question.answer){question.done=true;b.classList.add('good');say(question.type==='color'?id:'found',question.type==='color');shortSceneSound('chime')}
+ if(id===question.answer){question.done=true;b.classList.add('good');say(id,question.type==='color');shortSceneSound('chime')}
  else{say(id,question.type==='color')}
 }
 function renderSignal(){setActivity(tr('Red and green','אדום וירוק','Rojo y verde'),'<div class="little-game-grid" style="grid-template-columns:1fr 1fr">'+choice('●',tr('Go','סע','Avanza'),'style="background:#4c7948;color:white" data-game-signal="go"')+choice('■',tr('Stop','עצור','Alto'),'style="background:#aa4438;color:white" data-game-signal="stop"')+'</div><p class="little-activity-note">'+esc(msg('signal'))+'</p>');say('signal')}
@@ -217,15 +234,23 @@ function openAdult(){cancelExtra();cancelLessonSpeech();if(p.playMode)pauseToy()
  $('littleZoom').onchange=()=>changeZoom($('littleZoom').value);
  $('littleSpeed').onchange=()=>{p.playSpeed=$('littleSpeed').value;save();render()};
  $('littleAdvancedPrefs').onclick=()=>{$('littleAdult').close();$('settings').click()};
- $('littleAdvanced').onclick=()=>{hideAllDialogs();p.littleMode=false;save();syncView();render();updateUI()};
+ $('littleAdvanced').onclick=()=>switchInterface(false);
  $('littleEnd').onclick=()=>{hideAllDialogs();endSession()};
  if(!$('littleAdult').open)$('littleAdult').showModal()
 }
 function endSession(){sessionEnded=true;if(p.playMode)pauseToy();stopAllSound(true);$('littleRest').showModal()}
 $('littleGrown').onclick=openAdult;hold($('littleResume'),()=>{sessionEnded=false;$('littleRest').close();status('')});
 $('littleRest').addEventListener('cancel',ev=>ev.preventDefault());
+function switchInterface(little){
+ hideAllDialogs();cancelExtra();cancelLessonSpeech();
+ p.littleMode=little;p.littleVisited=true;save();
+ try{const u=new URL(location.href);u.searchParams.delete('ui');history.replaceState(null,'',u.href)}catch(e){}
+ syncView();render();updateUI();
+}
+$('littleToAdvanced').onclick=()=>switchInterface(false);
+$('advancedToLittle').onclick=()=>switchInterface(true);
 // Existing advanced settings retains a direct path back to the toddler view.
-const back=document.createElement('button');back.type='button';back.textContent='Open Noam’s Little Railway';back.onclick=()=>{if($('prefs').open)$('prefs').close();p.littleMode=true;save();if(!p.playMode)setPlayMode(true);syncView();render();updateUI()};$('prefs').appendChild(back);
+const back=document.createElement('button');back.type='button';back.textContent='Open Noam’s Little Railway';back.onclick=()=>switchInterface(true);$('prefs').insertBefore(back,$('prefs').children[1]);
 for(const id of ['littlePicker','littleActivity','littleAdult']){
  const d=$(id);let down=null;d.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,target:ev.target}},{passive:true});
  d.addEventListener('pointercancel',()=>{down=null},{passive:true});

@@ -155,3 +155,7 @@ Default toddler interface with large Go/Stop/Horn/Turn controls, picture train p
 ## V2.0.1
 
 Tap gear opens grown-up settings directly. Recorded steam whistle and representative modern locomotive horn replace synthesized tones after horn workflow deployment; existing P5 is fallback and remains the diesel sound. Horn temporarily ducks the moving train recording. App volume and mute/quiet rules apply. Source credits retained. Syntax checked; tablet playback pending.
+
+## V2.0.2
+
+Direct Advanced button in toddler header and Toddler Mode button in advanced controls; both preserve the current railway view and remove stale UI query overrides. Existing settings switch moved near top. The listening game rotates through all seven available train models in shuffled cycles with two choices per round. Identical source recordings (TGV and Shinkansen) are excluded from the same round. JavaScript syntax and 280 randomized sound-round tests passed. Physical device layout and audio remain untested.
