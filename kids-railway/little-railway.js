@@ -42,7 +42,7 @@ function updateUI(){
  const on=isLittle();document.body.classList.toggle('little',on);
  for(const id of ['littleHeader','littleControls','littleNav','littleMessage'])$(id).hidden=!on;
  $('littleRealBanner').hidden=!on||p.playMode;
- $('littleControls').classList.toggle('three',!p.playMode);syncKidsAudio();
+ $('littleControls').classList.toggle('three',!p.playMode);$('littleControls').classList.toggle('compact-house',on&&!p.playMode&&point().id==='leo-marlon-house');syncKidsAudio();
  if(!on)return;
  $('littlePlace').textContent=p.playMode?NOAM_TRACKS.name():point().name;
  const key=[p.playMode,p.language].join('|');

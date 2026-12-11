@@ -191,3 +191,7 @@ The approved stylized house illustration is cropped to a small 180×93 WebP for 
 ## V2.1.6 shared master sound and standalone house
 
 Compact synchronized Sound on/off controls on both main interfaces and all eight dialogs. Master preference persists and stops speech, train audio, crossing effects and learning-game audio; turning it on resumes a running toy train when no dialog is open. Quiet-hours policy retained. Removed duplicate toddler and grown-up mute controls. House redrawn as a background-free native SVG building based on the approved illustration and original photo, matching station-art conventions (not pixel-identical to the illustration). It remains below the tracks with the 39% marker unchanged. Syntax and art routing checks passed; physical tablet and audio playback testing pending.
+
+## V2.1.7 house real-train layout
+
+Toddler house view uses the same compact button sizing as the bottom navigation for Station, Bell and Count. Highwood generic depot and Highland Park reference depot enlarged (scale .72 and .50 respectively). Toy crossing removed from the house real-train view, including full-line view; Ravinia and imaginary play crossings unchanged. Syntax checks passed; physical tablet layout pending.

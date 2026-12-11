@@ -61,12 +61,12 @@ body.little .little-wheel{transform-box:fill-box;transform-origin:center;animati
  #littleHeader:not([hidden]){flex:0 0 auto}
  .little-button{min-height:clamp(51px,13vh,98px)}
  .little-button .pic{font-size:clamp(25px,6.2vh,54px)}
- #littleNav .little-button{min-height:clamp(46px,9vh,68px);flex-direction:row}
- #littleNav .little-button .pic{font-size:clamp(23px,4.5vh,39px)}
+ #littleNav .little-button,#littleControls.compact-house .little-button{min-height:clamp(46px,9vh,68px);flex-direction:row}
+ #littleNav .little-button .pic,#littleControls.compact-house .little-button .pic{font-size:clamp(23px,4.5vh,39px)}
  #littleRealBanner svg{max-height:12vh}
  #littleMessage{flex:0 0 auto}
 }
-@media(max-height:430px) and (orientation:landscape){body.little main{gap:4px;padding:5px 10px}#littleHeader:not([hidden]){min-height:36px}#littleGrown{width:40px;height:40px;font-size:22px}#littleHeader strong{font-size:19px}#littleMessage{font-size:15px}.little-button{min-height:44px;flex-direction:row}.little-button .pic{font-size:25px}#littleNav .little-button{min-height:39px}}
+@media(max-height:430px) and (orientation:landscape){body.little main{gap:4px;padding:5px 10px}#littleHeader:not([hidden]){min-height:36px}#littleGrown{width:40px;height:40px;font-size:22px}#littleHeader strong{font-size:19px}#littleMessage{font-size:15px}.little-button{min-height:44px;flex-direction:row}.little-button .pic{font-size:25px}#littleNav .little-button,#littleControls.compact-house .little-button{min-height:39px}}
 @media(orientation:portrait){#littleTrainGrid,.little-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.little #diagram:not([hidden]){min-height:180px}body.little #playDiagram{min-height:150px}}
 
 /* Independent passenger touch targets, persistent boarded indicator. */
