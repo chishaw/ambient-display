@@ -9,9 +9,12 @@ const defs={
  tunnel:{name:['Mountain tunnel','מנהרה בהר','Túnel de montaña'],d:'M65 300Q145 300 190 210T350 140T510 210T635 100',loop:false},
  bridge:{name:['River bridge','גשר מעל נהר','Puente sobre río'],d:'M65 255Q150 255 230 190H470Q550 190 635 125',loop:false},
  station:{name:['Two stations','שתי תחנות','Dos estaciones'],d:'M65 240H635',loop:false},
- switch:{name:['Switching yard','מסילה מתפצלת','Desvío de vías'],d:'M65 190H280Q350 190 420 85H635',alt:'M65 190H280Q350 190 420 295H635',loop:false}
+ switch:{name:['Switching yard','מסילה מתפצלת','Desvío de vías'],d:'M65 190H280C330 190 370 85 420 85H635',alt:'M65 190H280C330 190 370 295 420 295H635',loop:false}
 };
 const ROUTE_WIDTH=1120,ROUTE_HEIGHT=380,ROUTE_STRETCH=ROUTE_WIDTH/700;
+const YARD_UP='M280 190C330 190 370 85 420 85H635',YARD_DOWN='M280 190C330 190 370 295 420 295H635',YARD_CLEAR=150;
+// Shared approach is 215 units long. Allow at least 65 units of clearance for the whole toy train.
+function canThrowYardSwitch(d){return d<=YARD_CLEAR}
 const $t=id=>document.getElementById(id);
 const lang=a=>a[['en','he','es'].indexOf(p.language)]||a[0];
 const id=()=>Object.prototype.hasOwnProperty.call(defs,p.littleTrack)?p.littleTrack:'country';
@@ -32,17 +35,37 @@ function scenery(k,preview=false){
  s+=target('sky',640,38,sky,35);
  for(const [x,y] of [[25,46],[90,345],[675,335],[680,80]])s+=target('tree',x,y,tree(x,y),32);
  if(k==='station'){s+=target('boarding',145,165,house(145,165),53)+target('boarding',555,165,house(555,165),53)}
+ else if(k==='switch')s+=target('house',145,110,house(145,110),52);
  else if(k!=='tunnel')s+=target('house',350,k==='bridge'?75:115,house(350,k==='bridge'?75:115),52);
  return s;
 }
+function yardRails(preview){
+ const down=preview?false:branch,wanted=preview?false:requestedBranch;
+ let s=rails(YARD_UP)+rails(YARD_DOWN)+rails('M65 190H280');
+ // Both branches are permanent; only the selected route's green guide changes.
+ s+='<path d="'+(down?YARD_DOWN:YARD_UP)+'" fill="none" stroke="#3e8651" stroke-width="3.5" stroke-linecap="round" pointer-events="none"/>';
+ // Movable point at the junction.
+ s+='<path d="M260 190Q295 190 316 '+(down?206:174)+'" fill="none" stroke="#f2d27d" stroke-width="6" stroke-linecap="round" pointer-events="none"/>';
+ for(const [lower,path,y] of [[false,YARD_UP,85],[true,YARD_DOWN,295]]){
+  const selected=lower===down,pending=wanted!==down&&lower===wanted,kind=lower?'yardDown':'yardUp';
+  const color=selected?'#438a52':pending?'#c68b2f':'#807a6b';
+  s+='<g role="button" tabindex="0" data-scene="'+kind+'" aria-label="'+lang(lower?['Choose lower track','בחרו מסילה תחתונה','Elige la vía inferior']:['Choose upper track','בחרו מסילה עליונה','Elige la vía superior'])+'" aria-pressed="'+selected+'"><path d="'+path+'" fill="none" stroke="transparent" stroke-width="40" pointer-events="stroke"/><rect x="540" y="'+(y-51)+'" width="72" height="39" rx="15" fill="'+color+'" stroke="#fff7e4" stroke-width="2"/><path d="M555 '+(y-31)+'H592m-10 -10l10 10 -10 10" fill="none" stroke="#fff7e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>';
+ }
+ return s;
+}
+function yardLever(preview){
+ const down=preview?false:branch,wanted=preview?false:requestedBranch,waiting=wanted!==down;
+ const tipY=wanted?220:160;
+ return target('switchTrack',435,190,'<rect x="396" y="149" width="78" height="83" rx="18" fill="#f8ebcf" stroke="#94632f" stroke-width="2"/><circle cx="415" cy="190" r="13" fill="#806b53"/><path d="M415 190L454 '+tipY+'" stroke="#805933" stroke-width="10" stroke-linecap="round"/><circle cx="454" cy="'+tipY+'" r="12" fill="'+(waiting?'#d59b36':'#be4e3b')+'" stroke="#fff3da" stroke-width="2"/><circle cx="405" cy="159" r="5" fill="'+(down?'#afa58f':'#438a52')+'"/><circle cx="405" cy="222" r="5" fill="'+(down?'#438a52':'#afa58f')+'"/>',55);
+}
 function art(k,preview=false){
  let s=scenery(k,preview);
- if(k==='switch')s+=rails(defs[k].alt);
+ if(k==='switch')s+=yardRails(preview);
  if(k==='bridge')s+='<rect x="224" y="165" width="252" height="50" rx="4" fill="#a87e58" stroke="#846448" stroke-width="4"/>';
- s+=rails(route(k,preview?false:branch));
+ if(k!=='switch')s+=rails(route(k,preview?false:branch));
  if(k==='eight')s+='<path d="M319 155L381 225" stroke="#987650" stroke-width="24"/>'+rails('M319 155L381 225');
  if(k==='bridge')s+='<path d="M229 164H471M229 216H471" stroke="#785e48" stroke-width="5"/>';
- if(k==='switch')s+=target('switchTrack',350,190,'<rect x="313" y="202" width="74" height="39" rx="9" fill="#f4e6c9" stroke="#94632f" stroke-width="2"/><path d="M335 230L'+(requestedBranch?'370 219':'350 209')+'" stroke="#96632F" stroke-width="8" stroke-linecap="round"/><circle cx="'+(requestedBranch?370:350)+'" cy="'+(requestedBranch?219:209)+'" r="10" fill="#b84c3b"/>',42);
+ if(k==='switch')s+=yardLever(preview);
  if(k==='station'||k==='oval'){
  const x=k==='station'?350:510,y=k==='station'?240:65;
  s+='<path d="M'+x+' '+(y-45)+'v90" stroke="#aaa89a" stroke-width="34"/>'+rails('M'+(x-25)+' '+y+'H'+(x+25));
@@ -100,7 +123,7 @@ function tick(at){
  play.frame=0;if(!active()||!play.running||document.hidden){play.last=0;return}
  if(!getMetric()){play.frame=requestAnimationFrame(playTick);return}
  const dt=play.last?Math.min(.1,(at-play.last)/1000):0;play.last=at;
- if(id()==='switch'&&distance<120&&branch!==requestedBranch){branch=requestedBranch;play.drawKey='';renderPlay();getMetric()}
+ if(id()==='switch'&&canThrowYardSwitch(distance)&&branch!==requestedBranch){branch=requestedBranch;play.drawKey='';renderPlay();getMetric()}
  const next=advance(distance,play.dir,dt*(PLAY_SPEEDS[p.playSpeed]||115)*.55,length,defs[id()].loop);
  distance=next.d;play.dir=next.dir;drawToyTrain(next.flip);
  if(crossing())renderPlay();
@@ -110,7 +133,14 @@ function tick(at){
 function reverse(){play.dir*=-1;drawToyTrain(true)}
 function action(k){
  if(k==='boarding'){window.NOAM_LITTLE.openPassengers();return true}
- if(k==='switchTrack'){requestedBranch=!requestedBranch;if(distance<120){branch=requestedBranch;metric=null}play.drawKey='';renderPlay();shortSceneSound('chime');return true}
+ if(id()==='switch'&&['switchTrack','yardUp','yardDown'].includes(k)){
+  requestedBranch=k==='switchTrack'?!requestedBranch:k==='yardDown';
+  const waiting=branch!==requestedBranch&&!canThrowYardSwitch(distance);
+  if(!waiting&&branch!==requestedBranch){branch=requestedBranch;metric=null}
+  play.drawKey='';renderPlay();shortSceneSound('chime');
+  if(window.NOAM_LITTLE)window.NOAM_LITTLE.trackStatus(waiting?lang(['Next trip!','בנסיעה הבאה!','¡En el próximo viaje!']):lang(requestedBranch?['Lower track!','מסילה תחתונה!','¡Vía inferior!']:['Upper track!','מסילה עליונה!','¡Vía superior!']));
+  return true;
+ }
  if(k==='gate'){manualGate=!manualGate;crossing(true);play.drawKey='';renderPlay();return true}
  if(k==='signal'){play.signal=!play.signal;if(play.signal){pauseToy();play.atSignal=true} else play.atSignal=false;play.drawKey='';renderPlay();playMessage(play.signal?'Red means stop.':'Green means go.',play.signal?'אדום פירושו עצור.':'ירוק פירושו סע.',play.signal?'Rojo significa alto.':'Verde significa avanzar.');return true}
  return false;

@@ -263,3 +263,7 @@ Toddler-first refinements: picture-dominant bottom buttons, train art opens exis
 ## V2.1.24
 
 Play Railway uses a 1120×380 wide canvas for the six alternative layouts, replacing the narrow centered 700×380 scene within the original 1400×378 viewport. Horizontal route/scenery expansion preserves train proportions and path tangent via compensated transforms. Toy train artwork and matching touch regions enlarged 15% on every layout; straight-track signal and crossing clearance updated and rails extend nearer the edges. Landscape side padding reduced. Real Trains unchanged. Syntax and 15 straight-track signal/crossing cases passed; browser rendering and tablet touch/audio not tested.
+
+## V2.1.25
+
+Switching yard now renders both permanent branches and shared approach independently; green route highlight, movable point and large two-position lever, with direct branch arrow selection. Changes requested while the train occupies the fork or a branch are queued until the entire train is back on the shared approach; amber indicates pending choice. Curves use smooth cubic transitions. Eight mocked state/render checks and syntax checks passed; physical tablet layout and animation not tested.
