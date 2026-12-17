@@ -259,3 +259,7 @@ Simplified Real Trains screen: borderless image selectors, icon-only house short
 ## V2.1.23
 
 Toddler-first refinements: picture-dominant bottom buttons, train art opens existing seven-train gallery, station art opens illustrated featured stations with house first and all locations in expandable adult list. Both real countdowns speak direction and expected arrival on tap, with simplified destination labels and large numbers; live/scheduled sources retained. House narration names Leo and Marlon. Existing engine/coach/station/tree/clock interactions preserved. Play screen retained. Syntax and stale-control reference checks passed; actual audio/browser/tablet layout untested.
+
+## V2.1.24
+
+Play Railway uses a 1120×380 wide canvas for the six alternative layouts, replacing the narrow centered 700×380 scene within the original 1400×378 viewport. Horizontal route/scenery expansion preserves train proportions and path tangent via compensated transforms. Toy train artwork and matching touch regions enlarged 15% on every layout; straight-track signal and crossing clearance updated and rails extend nearer the edges. Landscape side padding reduced. Real Trains unchanged. Syntax and 15 straight-track signal/crossing cases passed; browser rendering and tablet touch/audio not tested.

@@ -220,7 +220,7 @@ drawToyTrain=function(force=false){if(!isLittle()){baseDraw(force);return}const 
    targets+='<rect data-toy-part="wheel" x="'+x+'" y="10" width="'+unit+'" height="19" fill="transparent"/>';
   }
   const riders=p.mode==='model'&&passengerLoad.length?passengerLoad.map((id,i)=>seatedPerson(id,play.dir*(-width/2+unit*(.23+i*.27)),-4,.47)).join(''):'';
-  g.innerHTML='<g transform="scale(.8 1.45)">'+art+riders+targets+'</g>';
+  g.innerHTML='<g transform="scale(.92 1.6675)">'+art+riders+targets+'</g>';
  }
  if(NOAM_TRACKS.active())NOAM_TRACKS.position(g);else g.setAttribute('transform','translate('+play.x+' 245)');
 };
@@ -228,7 +228,7 @@ function addSceneDecoration(markup,cls,ttl=1600){const d=$('playDiagram');const 
 function part(b){if(!isLittle())return false;
  const kind=b.dataset.toyPart;if(kind==='engine')return false;
  if(kind==='wheel'){const g=$('toyMovingTrain');const x=Number(b.getAttribute('x'))+Number(b.getAttribute('width'))*.5;
-  const ns='http://www.w3.org/2000/svg',wheel=document.createElementNS(ns,'g');wheel.setAttribute('pointer-events','none');wheel.setAttribute('transform','translate('+(.8*x)+' 15)');wheel.innerHTML='<g class="little-wheel" stroke="#efddba" stroke-width="2.5"><circle r="9" fill="#605346"/><path d="M-8 0H8M0 -8V8M-5 -5L5 5M-5 5L5 -5"/></g>';g.appendChild(wheel);setTimeout(()=>wheel.remove(),1700);say('wheel');return true}
+  const ns='http://www.w3.org/2000/svg',wheel=document.createElementNS(ns,'g');wheel.setAttribute('pointer-events','none');wheel.setAttribute('transform','translate('+(.92*x)+' 17.25)');wheel.innerHTML='<g class="little-wheel" stroke="#efddba" stroke-width="2.5"><circle r="9" fill="#605346"/><path d="M-8 0H8M0 -8V8M-5 -5L5 5M-5 5L5 -5"/></g>';g.appendChild(wheel);setTimeout(()=>wheel.remove(),1700);say('wheel');return true}
  if(kind==='coach'){
   if(p.mode==='wood'){say((b.dataset.littleColor||'blue')+'car',true);shortSceneSound('clack')}
   else{const freight=p.mode==='freight';say(freight?'boxes':'passengers');const g=$('toyMovingTrain'),ns='http://www.w3.org/2000/svg',overlay=document.createElementNS(ns,'g');const x=.8*(Number(b.getAttribute('x'))+Number(b.getAttribute('width'))*.5);overlay.setAttribute('transform','translate('+x+' -46)');overlay.setAttribute('pointer-events','none');overlay.innerHTML=freight?'<rect x="-22" y="-23" width="44" height="30" rx="4" fill="#b68a54" stroke="#76563c" stroke-width="2"/><path d="M0 -23V7M-22 -8H22" stroke="#ecd7b3" stroke-width="4"/>':'<rect x="-25" y="-24" width="50" height="31" rx="6" fill="#e9f1eb" stroke="#60777b"/><circle cx="-10" cy="-12" r="7" fill="#c99672"/><circle cx="10" cy="-12" r="7" fill="#bf8966"/><path d="M-21 5Q-10 -11 1 5M0 5Q10 -11 21 5" fill="#4e88b4"/>';g.appendChild(overlay);setTimeout(()=>overlay.remove(),1800)}

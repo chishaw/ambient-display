@@ -11,6 +11,7 @@ const defs={
  station:{name:['Two stations','שתי תחנות','Dos estaciones'],d:'M65 240H635',loop:false},
  switch:{name:['Switching yard','מסילה מתפצלת','Desvío de vías'],d:'M65 190H280Q350 190 420 85H635',alt:'M65 190H280Q350 190 420 295H635',loop:false}
 };
+const ROUTE_WIDTH=1120,ROUTE_HEIGHT=380,ROUTE_STRETCH=ROUTE_WIDTH/700;
 const $t=id=>document.getElementById(id);
 const lang=a=>a[['en','he','es'].indexOf(p.language)]||a[0];
 const id=()=>Object.prototype.hasOwnProperty.call(defs,p.littleTrack)?p.littleTrack:'country';
@@ -52,8 +53,8 @@ function art(k,preview=false){
 }
 function scene(){
  const k=id();
- // Match the original wide SVG viewport with a nested 700x380 scene.
- return '<rect width="1400" height="378" rx="12" fill="'+(p.sceneryNight?'#a1b3b5':'#deead1')+'"/><svg x="0" y="0" width="1400" height="378" viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" id="littleRouteScene">'+art(k)+'<path id="littleRouteMetric" d="'+route()+'" fill="none" stroke="none"/><g id="toyMovingTrain" role="button" tabindex="0" aria-label="Toy train"></g>'+(k==='tunnel'?'<g pointer-events="none"><path d="M285 171L345 65L405 171L399 202H291Z" fill="#839188" stroke="#6b7b73" stroke-width="2"/><path d="M312 191V166A33 33 0 0 1 378 166V191" fill="#3e4a43" stroke="#a3afa5" stroke-width="6"/></g>':'')+'</svg>';
+ // Widen the route scenery; compensate train transforms to preserve its shape.
+ return '<svg x="0" y="0" width="'+ROUTE_WIDTH+'" height="'+ROUTE_HEIGHT+'" viewBox="0 0 700 380" preserveAspectRatio="none" id="littleRouteScene">'+art(k)+'<path id="littleRouteMetric" d="'+route()+'" fill="none" stroke="none"/><g id="toyMovingTrain" role="button" tabindex="0" aria-label="Toy train"></g>'+(k==='tunnel'?'<g pointer-events="none"><path d="M285 171L345 65L405 171L399 202H291Z" fill="#839188" stroke="#6b7b73" stroke-width="2"/><path d="M312 191V166A33 33 0 0 1 378 166V191" fill="#3e4a43" stroke="#a3afa5" stroke-width="6"/></g>':'')+'</svg>';
 }
 function getMetric(){
  const node=$t('littleRouteMetric');if(!node)return false;
@@ -64,9 +65,9 @@ function getMetric(){
 function position(g){
  if(!getMetric())return;
  const q=metric.getPointAtLength(distance),a=metric.getPointAtLength(Math.max(0,distance-1)),b=metric.getPointAtLength(Math.min(length,distance+1));
- const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+ const angle=Math.atan2(b.y-a.y,(b.x-a.x)*ROUTE_STRETCH)*180/Math.PI;
  // Train art already mirrors its nose according to play.dir.
- g.setAttribute('transform','translate('+q.x+' '+(q.y-4)+') rotate('+angle+') scale(.36)');
+ g.setAttribute('transform','translate('+q.x+' '+(q.y-4)+') scale('+(1/ROUTE_STRETCH)+' 1) rotate('+angle+') scale(.36)');
  const hidden=id()==='tunnel'&&q.x>300&&q.x<390;
  g.style.opacity=hidden?'0':'1';
 }
@@ -123,5 +124,5 @@ $t('littleTrackGrid').onclick=e=>{const b=e.target.closest('[data-track]');if(!b
  const running=play.running;
  stopCrossingBell();p.littleTrack=k;reset();play.x=PLAY_MIN;save();play.drawKey='';$t('littleTracks').close();renderPlay();if(running&&!toyMedia)startToyRecording();
 };
-window.NOAM_TRACKS={active,scene,position,tick,crossing,reverse,action,open,name:()=>lang(defs[id()].name),advance};
+window.NOAM_TRACKS={viewBox:'0 0 '+ROUTE_WIDTH+' '+ROUTE_HEIGHT,active,scene,position,tick,crossing,reverse,action,open,name:()=>lang(defs[id()].name),advance};
 })();
