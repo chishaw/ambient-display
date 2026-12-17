@@ -267,3 +267,7 @@ Play Railway uses a 1120×380 wide canvas for the six alternative layouts, repla
 ## V2.1.25
 
 Switching yard now renders both permanent branches and shared approach independently; green route highlight, movable point and large two-position lever, with direct branch arrow selection. Changes requested while the train occupies the fork or a branch are queued until the entire train is back on the shared approach; amber indicates pending choice. Curves use smooth cubic transitions. Eight mocked state/render checks and syntax checks passed; physical tablet layout and animation not tested.
+
+## V2.1.26
+
+Reviewed every toy layout. River bridge: station and platform on dry left bank, adjusted river banks and level deck spanning the river, smooth approach curves. Tunnel: level passage through a foreground mountain with portals; progressive occlusion instead of whole-train opacity toggling. Oval: crossing centered on straight top rail, interior station, signal relocated. Figure eight: removed extra diagonal rail and placed station inside lobe. Two stations: platforms and clearance, separate signals. Switching yard: both routes retained, station platform and signal clear of junction. Countryside: road extends to scene edge, crossing markings and larger signal hit area. Per-layout trees and signals avoid main routes; actual preview and live geometry checks for all seven, 24 checks plus syntax (device rendering and touch untested).

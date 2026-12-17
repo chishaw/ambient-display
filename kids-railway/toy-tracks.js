@@ -6,8 +6,8 @@ const defs={
  country:{name:['Countryside','כפר','Campo'],d:'M90 190H610',loop:false},
  oval:{name:['Oval loop','מסילה מעגלית','Circuito oval'],d:'M190 65H510C675 65 675 315 510 315H190C25 315 25 65 190 65Z',loop:true},
  eight:{name:['Figure eight','מסילת שמונה','Figura de ocho'],d:'M350 190C180 5 40 45 40 190S180 375 350 190S660 5 660 190S520 375 350 190Z',loop:true},
- tunnel:{name:['Mountain tunnel','מנהרה בהר','Túnel de montaña'],d:'M65 300Q145 300 190 210T350 140T510 210T635 100',loop:false},
- bridge:{name:['River bridge','גשר מעל נהר','Puente sobre río'],d:'M65 255Q150 255 230 190H470Q550 190 635 125',loop:false},
+ tunnel:{name:['Mountain tunnel','מנהרה בהר','Túnel de montaña'],d:'M65 285C155 285 165 200 245 200H455C535 200 545 115 635 115',loop:false},
+ bridge:{name:['River bridge','גשר מעל נהר','Puente sobre río'],d:'M65 255C155 255 175 190 250 190H450C525 190 545 125 635 125',loop:false},
  station:{name:['Two stations','שתי תחנות','Dos estaciones'],d:'M65 240H635',loop:false},
  switch:{name:['Switching yard','מסילה מתפצלת','Desvío de vías'],d:'M65 190H280C330 190 370 85 420 85H635',alt:'M65 190H280C330 190 370 295 420 295H635',loop:false}
 };
@@ -26,18 +26,54 @@ function rails(d){return '<path d="'+d+'" fill="none" stroke="#ac9475" stroke-wi
 function tree(x,y){return '<g transform="translate('+x+' '+y+')"><rect x="-4" y="0" width="8" height="24" fill="#876c4d"/><circle cy="-8" r="19" fill="#71955c"/><circle cx="-10" cy="2" r="12" fill="#63844e"/></g>'}
 function house(x,y){return '<g transform="translate('+x+' '+y+')"><rect x="-39" y="-23" width="78" height="42" rx="2" fill="#d7b78c" stroke="#947759"/><path d="M-47 -23L0 -54L47 -23Z" fill="#996047"/><rect x="-9" y="-10" width="18" height="29" fill="#785c40"/><rect x="-30" y="-12" width="15" height="15" fill="#ffe8a3"/><rect x="15" y="-12" width="15" height="15" fill="#ffe8a3"/></g>'}
 function target(kind,x,y,art,r=45){return '<g role="button" tabindex="0" data-scene="'+kind+'" aria-label="'+kind+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="transparent"/>'+art+'</g>'}
+// Layout-specific scenery avoids the rails, river, and operating controls.
+const sceneTrees={
+ country:[[25,55],[115,115],[585,110],[675,290]],
+ oval:[[25,46],[25,335],[675,335],[675,85]],
+ eight:[[25,46],[28,345],[675,340],[675,85]],
+ tunnel:[[25,46],[90,125],[615,290],[675,345]],
+ bridge:[[30,50],[70,135],[180,320],[595,285],[675,335]],
+ station:[[25,50],[55,335],[645,335],[680,85]],
+ switch:[[25,46],[80,335],[675,345],[675,170]]
+};
+function platform(x,y,w=115){
+ return '<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="15" rx="3" fill="#b5a58a" stroke="#887862"/><path d="M'+(x-w/2+4)+' '+(y+12)+'h'+(w-8)+'" stroke="#f8e2a2" stroke-width="3"/>';
+}
 function scenery(k,preview=false){
  const night=!preview&&p.sceneryNight;
  let s='<rect width="700" height="380" rx="15" fill="'+(night?'#a1b3b5':'#deead1')+'"/><path d="M0 110Q150 10 300 95T700 80V380H0Z" fill="'+(night?'#859f97':'#b9cda3')+'"/>';
- if(k==='tunnel')s+='<path d="M210 195L345 14L480 195Z" fill="#8d9b92"/><path d="M311 60L345 14L378 61L345 48Z" fill="#f6f0df"/>';
- if(k==='bridge')s+='<path d="M310 -20Q420 110 350 210T420 400" fill="none" stroke="#87b9c6" stroke-width="110"/><path d="M315 30l30 7m20 50l35 7m-40 210l30 6" stroke="#d3e8e5" stroke-width="4"/>';
+ if(k==='tunnel')s+='<path d="M215 210L350 16L485 210Z" fill="#99a49a"/><path d="M318 64L350 16L383 64L350 49Z" fill="#f6f0df"/>';
+ if(k==='bridge'){
+  // Fixed river banks with a level rail bridge fully spanning both banks.
+  s+='<path d="M310 0H400C415 95 395 145 405 190S420 310 400 380H310C330 300 295 240 300 190S325 95 310 0Z" fill="#87b9c6" stroke="#c2d9ce" stroke-width="4"/><path d="M333 30q15 5 30 0m-26 65q14 5 28 0m-35 155q20 6 40 0m-30 70q15 5 30 0" fill="none" stroke="#d3e8e5" stroke-width="4" stroke-linecap="round"/>';
+ }
  const sky=night?'<path d="M628 13a24 24 0 1 0 26 34A23 23 0 0 1 628 13Z" fill="#fff0c4"/>':'<circle cx="640" cy="38" r="23" fill="#e9c36e"/>';
- s+=target('sky',640,38,sky,35);
- for(const [x,y] of [[25,46],[90,345],[675,335],[680,80]])s+=target('tree',x,y,tree(x,y),32);
- if(k==='station'){s+=target('boarding',145,165,house(145,165),53)+target('boarding',555,165,house(555,165),53)}
- else if(k==='switch')s+=target('house',145,110,house(145,110),52);
- else if(k!=='tunnel')s+=target('house',350,k==='bridge'?75:115,house(350,k==='bridge'?75:115),52);
+ s+=target('sky',640,38,sky,32);
+ for(const [x,y] of sceneTrees[k])s+=target('tree',x,y,tree(x,y),29);
+ if(k==='station'){
+  for(const x of [145,555])s+=platform(x,204,125)+target('boarding',x,163,house(x,163),48);
+ }else if(k==='bridge'){
+  s+=platform(150,192,110)+target('house',150,140,house(150,140),48);
+ }else if(k==='switch'){
+  s+=platform(145,157,105)+target('house',145,110,house(145,110),48);
+ }else if(k==='oval'){
+  s+=platform(190,239,110)+target('house',190,190,house(190,190),48);
+ }else if(k==='eight'){
+  s+=target('house',175,190,house(175,190),45);
+ }else if(k==='country'){
+  s+=target('house',350,115,house(350,115),48);
+ }else if(k==='tunnel'){
+  s+=target('house',135,208,house(135,208),45);
+ }
  return s;
+}
+// The mountain is drawn in front of the train, so it enters and emerges
+// progressively rather than the entire train blinking out at a threshold.
+function tunnelForeground(){
+ return '<g pointer-events="none"><path d="M245 213L258 155L291 119L350 37L405 115L439 155L455 213V235H245Z" fill="#839188" stroke="#6b7b73" stroke-width="2"/><path d="M328 69L350 37L372 69L350 61Z" fill="#f6f0df"/><path d="M245 218V189Q245 169 261 169L274 180V218Z" fill="#46534b" stroke="#b8b7a7" stroke-width="5"/><path d="M426 218V180L439 169Q455 169 455 189V218Z" fill="#46534b" stroke="#b8b7a7" stroke-width="5"/><path d="M246 200h25m158 0h25" stroke="#b6a187" stroke-width="3"/><path d="M295 142l13-19m67 9l11 17M315 193l12-12m45 8l9 11" stroke="#748479" stroke-width="4" stroke-linecap="round"/></g>';
+}
+function bridgeDeck(){
+ return '<g pointer-events="none"><rect x="267" y="165" width="173" height="50" rx="4" fill="#a87e58" stroke="#846448" stroke-width="4"/><path d="M275 207V230m157-23V230" stroke="#846448" stroke-width="10"/><path d="M272 165H435M272 215H435" stroke="#785e48" stroke-width="5"/></g>';
 }
 function yardRails(preview){
  const down=preview?false:branch,wanted=preview?false:requestedBranch;
@@ -61,23 +97,25 @@ function yardLever(preview){
 function art(k,preview=false){
  let s=scenery(k,preview);
  if(k==='switch')s+=yardRails(preview);
- if(k==='bridge')s+='<rect x="224" y="165" width="252" height="50" rx="4" fill="#a87e58" stroke="#846448" stroke-width="4"/>';
+ if(k==='bridge')s+=bridgeDeck();
  if(k!=='switch')s+=rails(route(k,preview?false:branch));
- if(k==='eight')s+='<path d="M319 155L381 225" stroke="#987650" stroke-width="24"/>'+rails('M319 155L381 225');
- if(k==='bridge')s+='<path d="M229 164H471M229 216H471" stroke="#785e48" stroke-width="5"/>';
+ if(k==='eight')s+='<circle cx="350" cy="190" r="12" fill="none" stroke="#f0d48b" stroke-width="2" pointer-events="none"/>';
+
  if(k==='switch')s+=yardLever(preview);
  if(k==='station'||k==='oval'){
- const x=k==='station'?350:510,y=k==='station'?240:65;
+ const x=350,y=k==='station'?240:65;
  s+='<path d="M'+x+' '+(y-45)+'v90" stroke="#aaa89a" stroke-width="34"/>'+rails('M'+(x-25)+' '+y+'H'+(x+25));
  s+=target('gate',x+32,y-35,'<g transform="translate('+(x+32)+' '+(y-30)+')"><path d="M0 5V-25" stroke="#626961" stroke-width="5"/><g transform="rotate('+(gateDown?0:-65)+')"><path d="M0 0H-46" stroke="#fff2d6" stroke-width="7"/><path d="M-7 0h-9m-9 0h-9" stroke="#b84c3b" stroke-width="7"/></g><circle cy="-20" r="7" fill="'+(gateDown?'#bd4b3b':'#689451')+'"/></g>',38);
  }
- s+=target('signal',600,340,'<g transform="translate(600 340)"><rect x="-17" y="-30" width="34" height="49" rx="8" fill="#394740"/><circle cy="-18" r="9" fill="'+(play.signal?'#c34b3b':'#794a40')+'"/><circle cy="5" r="9" fill="'+(play.signal?'#435e49':'#73ac5b')+'"/></g>',32);
+ const [sx,sy]=({country:[600,335],oval:[350,270],eight:[350,340],tunnel:[560,290],bridge:[560,335],station:[480,335],switch:[215,290]})[k];
+ s+=target('signal',sx,sy,'<g transform="translate('+sx+' '+sy+')"><rect x="-17" y="-30" width="34" height="49" rx="8" fill="#394740"/><circle cy="-18" r="9" fill="'+(play.signal?'#c34b3b':'#794a40')+'"/><circle cy="5" r="9" fill="'+(play.signal?'#435e49':'#73ac5b')+'"/></g>',32);
+ if(preview&&k==='tunnel')s+=tunnelForeground();
  return s;
 }
 function scene(){
  const k=id();
  // Widen the route scenery; compensate train transforms to preserve its shape.
- return '<svg x="0" y="0" width="'+ROUTE_WIDTH+'" height="'+ROUTE_HEIGHT+'" viewBox="0 0 700 380" preserveAspectRatio="none" id="littleRouteScene">'+art(k)+'<path id="littleRouteMetric" d="'+route()+'" fill="none" stroke="none"/><g id="toyMovingTrain" role="button" tabindex="0" aria-label="Toy train"></g>'+(k==='tunnel'?'<g pointer-events="none"><path d="M285 171L345 65L405 171L399 202H291Z" fill="#839188" stroke="#6b7b73" stroke-width="2"/><path d="M312 191V166A33 33 0 0 1 378 166V191" fill="#3e4a43" stroke="#a3afa5" stroke-width="6"/></g>':'')+'</svg>';
+ return '<svg x="0" y="0" width="'+ROUTE_WIDTH+'" height="'+ROUTE_HEIGHT+'" viewBox="0 0 700 380" preserveAspectRatio="none" id="littleRouteScene">'+art(k)+'<path id="littleRouteMetric" d="'+route()+'" fill="none" stroke="none"/><g id="toyMovingTrain" role="button" tabindex="0" aria-label="Toy train"></g>'+(k==='tunnel'?tunnelForeground():'')+'</svg>';
 }
 function getMetric(){
  const node=$t('littleRouteMetric');if(!node)return false;
@@ -91,21 +129,20 @@ function position(g){
  const angle=Math.atan2(b.y-a.y,(b.x-a.x)*ROUTE_STRETCH)*180/Math.PI;
  // Train art already mirrors its nose according to play.dir.
  g.setAttribute('transform','translate('+q.x+' '+(q.y-4)+') scale('+(1/ROUTE_STRETCH)+' 1) rotate('+angle+') scale(.36)');
- const hidden=id()==='tunnel'&&q.x>300&&q.x<390;
- g.style.opacity=hidden?'0':'1';
+ g.style.opacity='1';
 }
 function feature(){
  if(!getMetric())return '';
  const q=metric.getPointAtLength(distance);
- if(id()==='tunnel'&&q.x>270&&q.x<425)return 'tunnel';
- if(id()==='bridge'&&q.x>230&&q.x<470)return 'bridge';
+ if(id()==='tunnel'&&q.x>=245&&q.x<=455)return 'tunnel';
+ if(id()==='bridge'&&q.x>=267&&q.x<=440)return 'bridge';
  return '';
 }
 function crossing(manual=false){
  if(!active())return false;
  if(!getMetric())return false;
  const k=id(),q=metric.getPointAtLength(distance);
- const near=(k==='station'&&Math.abs(q.x-350)<65)||(k==='oval'&&Math.abs(q.x-510)<65&&q.y<110);
+ const near=(k==='station'&&Math.abs(q.x-350)<80)||(k==='oval'&&Math.abs(q.x-350)<80&&q.y<110);
  const down=manualGate||near;
  if(down===gateDown)return false;
  gateDown=down;play.gate=down;
