@@ -44,11 +44,22 @@ function personArt(color){return '<svg viewBox="0 0 65 90" aria-hidden="true"><c
 function choice(icon,label,attrs=''){return '<button type="button" class="little-choice" '+attrs+'><span class="pic" aria-hidden="true">'+icon+'</span><span>'+esc(label)+'</span></button>'}
 function trainChoice(k,attrs=''){return '<button type="button" class="little-choice'+(p.mode===k?' selected':'')+'" '+attrs+'>'+trainPicture(k)+'<span>'+esc(local(themeLabel[k]))+'</span></button>'}
 function hideAllDialogs(){for(const id of ['littlePicker','littleStationPicker','littleActivity','littleAdult','littleTracks','trainMuseum','prefs']){const d=$(id);if(d?.open)d.close()}panel=''}
+function syncLittleSpeedDial(){
+ const dial=$('littleSpeedDial'),key=['slow','normal','fast'].includes(p.playSpeed)?p.playSpeed:'normal';
+ dial.hidden=!isLittle()||!p.playMode;
+ $('littleSpeedNeedle').style.transform='rotate('+({slow:-60,normal:0,fast:60}[key])+'deg)';
+ for(const el of dial.querySelectorAll('[data-little-speed]'))el.setAttribute('aria-pressed',String(el.dataset.littleSpeed===key));
+}
+function chooseLittleSpeed(key){
+ if(!p.playMode||!['slow','normal','fast'].includes(key))return;
+ const changed=p.playSpeed!==key;p.playSpeed=key;save();syncLittleSpeedDial();updatePlayControls();
+ if(changed&&p.kidsAudio&&!quiet()&&!document.hidden){const phrase=key==='slow'?tr('Slow!','לאט!','¡Despacio!'):key==='fast'?tr('Fast!','מהר!','¡Rápido!'):tr('Normal!','רגיל!','¡Normal!');cancelExtra();speakRailway(phrase,p.language)}
+}
 function updateUI(){
  const on=isLittle();document.body.classList.toggle('little',on);
  for(const id of ['littleHeader','littleNav'])$(id).hidden=!on;
  $('littleControls').hidden=!on||!p.playMode;$('littleMessage').hidden=!on||!p.playMode;if(p.playMode)$('littleRealFeedback').hidden=true;
- $('littleRealBanner').hidden=!on||p.playMode;
+ $('littleRealBanner').hidden=!on||p.playMode;syncLittleSpeedDial();
  const clockSlot=$(p.playMode?'littleClockHeaderSlot':'littleClockRealSlot'),railClock=$('littleRailClock');if(railClock.parentElement!==clockSlot)clockSlot.appendChild(railClock);
  $('littleControls').classList.toggle('three',!p.playMode);$('littleControls').classList.toggle('compact-real',on&&!p.playMode);syncKidsAudio();
  if(!on)return;
@@ -387,6 +398,11 @@ $('littleRailClock').onclick=()=>{
  if(!p.kidsAudio||quiet()||document.hidden)return;
  cancelExtra();speakRailway(phrase,p.language);
 };
+const speedDial=$('littleSpeedDial');let speedDown=null;
+speedDial.addEventListener('pointerdown',e=>{speedDown={x:e.clientX,y:e.clientY}},{passive:true});
+speedDial.addEventListener('pointercancel',()=>{speedDown=null},{passive:true});
+speedDial.addEventListener('click',e=>{const zone=e.target.closest('[data-little-speed]');if(zone&&(!speedDown||Math.hypot(e.clientX-speedDown.x,e.clientY-speedDown.y)<16))chooseLittleSpeed(zone.dataset.littleSpeed);speedDown=null});
+speedDial.addEventListener('keydown',e=>{const zone=e.target.closest('[data-little-speed]');if(zone&&(e.key==='Enter'||e.key===' ')){e.preventDefault();chooseLittleSpeed(zone.dataset.littleSpeed)}});
 updateRailroadClock();setInterval(updateRailroadClock,1000);
 document.addEventListener('visibilitychange',updateRailroadClock);
 updateUI();if(p.playMode){play.drawKey='';renderPlay()}else render();

@@ -161,7 +161,7 @@ function tick(at){
  if(!getMetric()){play.frame=requestAnimationFrame(playTick);return}
  const dt=play.last?Math.min(.1,(at-play.last)/1000):0;play.last=at;
  if(id()==='switch'&&canThrowYardSwitch(distance)&&branch!==requestedBranch){branch=requestedBranch;play.drawKey='';renderPlay();getMetric()}
- const next=advance(distance,play.dir,dt*(PLAY_SPEEDS[p.playSpeed]||115)*.55,length,defs[id()].loop);
+ const next=advance(distance,play.dir,dt*stepToySpeed(dt)*.55,length,defs[id()].loop);
  distance=next.d;play.dir=next.dir;drawToyTrain(next.flip);
  if(crossing())renderPlay();
  const f=feature();if(f!==lastFeature){lastFeature=f;if(f==='bridge')shortSceneSound('clack');if(f==='tunnel')shortSceneSound('chime')}

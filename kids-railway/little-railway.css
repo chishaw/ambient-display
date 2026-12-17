@@ -181,3 +181,19 @@ body.little:not(.play) #littleNav .little-button .pic{font-size:clamp(30px,5.7vh
 body.little #playDiagram.wide-route{aspect-ratio:1120/380}
 @media(orientation:landscape){body.little.play main{padding-left:clamp(5px,.65vw,10px);padding-right:clamp(5px,.65vw,10px)}}
 @media(orientation:landscape) and (min-width:601px){body.little #playDiagram.wide-route{aspect-ratio:auto}}
+
+/* V2.1.27: compact antique speed gauge centered in the play header. */
+.little-header-left,.little-header-right{display:contents}
+#littleSpeedDial:not([hidden]){display:block;width:clamp(84px,16vh,115px);flex:none;line-height:0;touch-action:manipulation}
+#littleSpeedDial svg{display:block;width:100%;height:auto;overflow:visible}
+.little-speed-zone{cursor:pointer;outline:none}
+.little-speed-zone:focus-visible{outline:2px solid #96632f;outline-offset:1px}
+#littleSpeedNeedle{transition:transform .3s ease;pointer-events:none}
+body.little.play #littleHeader:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+body.little.play .little-header-left{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+body.little.play .little-header-left strong{font-size:clamp(15px,2.55vw,32px);line-height:1.05}
+body.little.play #littlePlace{text-align:left;font-size:clamp(10px,1.4vw,16px);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.little.play .little-header-right{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+@media(max-width:600px){body.little.play #littleHeader:not([hidden]){gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr)}#littleSpeedDial:not([hidden]){width:clamp(64px,21vw,90px)}body.little.play .little-header-right{gap:3px}body.little.play .little-header-right .global-sound{font-size:0;min-width:30px;padding:3px}body.little.play .little-header-right .global-sound::before{content:'🔊';font-size:16px}body.little.play .little-header-right .global-sound[aria-pressed=false]::before{content:'🔇'}body.little.play #littleGrown{width:34px;height:34px;font-size:22px}}
+@media(orientation:landscape) and (max-height:430px){#littleSpeedDial:not([hidden]){width:84px}}
+@media(prefers-reduced-motion:reduce){#littleSpeedNeedle{transition:none}}

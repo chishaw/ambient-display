@@ -271,3 +271,7 @@ Switching yard now renders both permanent branches and shared approach independe
 ## V2.1.26
 
 Reviewed every toy layout. River bridge: station and platform on dry left bank, adjusted river banks and level deck spanning the river, smooth approach curves. Tunnel: level passage through a foreground mountain with portals; progressive occlusion instead of whole-train opacity toggling. Oval: crossing centered on straight top rail, interior station, signal relocated. Figure eight: removed extra diagonal rail and placed station inside lobe. Two stations: platforms and clearance, separate signals. Switching yard: both routes retained, station platform and signal clear of junction. Countryside: road extends to scene edge, crossing markings and larger signal hit area. Per-layout trees and signals avoid main routes; actual preview and live geometry checks for all seven, 24 checks plus syntax (device rendering and touch untested).
+
+## V2.1.27
+
+Play-only centered antique bronze railway speed gauge, approximately 115px wide on tablet. Cream face, green/gold/red tappable sectors, black tick marks, railway speed inscription, smooth needle, no animal icons or lower speed label. Keyboard-accessible sectors; existing speed settings remain synchronized. Shared acceleration/deceleration for all seven play tracks with conservative straight-line crossing lookahead. Optional localized spoken speed feedback honors mute/quiet hours. Real Trains unchanged. Syntax and three acceleration transitions tested; device layout/touch/audio not verified.
